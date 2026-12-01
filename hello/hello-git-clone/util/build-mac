@@ -1,8 +1,8 @@
 #!/bin/bash -e
-SDIR=$(cd "$(dirname "$0")" ; pwd -P)
+SDIR=$(cd "$(dirname "$0")" && pwd -P)
 
 T=$SDIR/step
 TARGET=hello-git-clone
 
 STEP=0
-source $T/buildMac $TARGET
+source "$T/buildMac" "$TARGET"

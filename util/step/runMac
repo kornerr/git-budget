@@ -1,0 +1,7 @@
+#!/bin/bash -e
+
+TARGET=$1
+STEP=$((STEP+1))
+echo -e "\n> > > > Step №$STEP. Run macOS app for '$TARGET'"
+
+"$SDIR/../ver-mac/.build/$TARGET"

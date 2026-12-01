@@ -1,0 +1,9 @@
+#!/bin/bash -e
+
+TARGET=$1
+STEP=$((STEP+1))
+echo -e "\n> > > > Step №$STEP. Build '$TARGET' for macOS"
+
+cd "$SDIR/../ver-mac"
+mkdir -p .build
+"${CC:-cc}" -std=c99 -O2 -Wall -Wextra -o ".build/$TARGET" src/main.c
