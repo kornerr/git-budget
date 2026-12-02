@@ -9,6 +9,6 @@ struct HGCApp: App {
         WindowGroup {
             HGCView(appDelegate.impl.hgcVM)
         }
-            .defaultSize(width: 640, height: 480)
+            .desktopSize([640, 480])
     }
 }
