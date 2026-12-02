@@ -17,9 +17,14 @@ let package = Package(
     targets: [
         .target(
             name: "allbri",
-            path: "src/allbri",
-            publicHeadersPath: "include",
-            cSettings: [.unsafeFlags(["-I", "\(libGit2Prefix)/include"])],
+            path: "src",
+            sources: ["allbri/allbri.c"],
+            publicHeadersPath: ".",
+            cSettings: [
+                .headerSearchPath("diabri"),
+                .headerSearchPath("gitbri"),
+                .unsafeFlags(["-I", "\(libGit2Prefix)/include"])
+            ],
             linkerSettings: [
                 .unsafeFlags(["-L", "\(libGit2Prefix)/lib"]),
                 .linkedLibrary("git2")
@@ -29,7 +34,7 @@ let package = Package(
             name: "hello-git-clone",
             dependencies: ["allbri"],
             path: "src",
-            exclude: ["allbri"]
+            exclude: ["allbri", "diabri", "gitbri"]
         )
     ],
     cLanguageStandard: .c99
