@@ -127,6 +127,37 @@ public struct F {
     public static let willSetupGit = "willSetupGit"
 
 }
+public struct GitContext: DialectContext {
+    public var didLaunch = Bool()
+    public var didSetup = Bool()
+
+    public var recentField = ""
+
+    public func field<T>(_ name: String) -> T {
+        if (name == "didLaunch") {
+            return didLaunch as! T
+        }
+        else if (name == "didSetup") {
+            return didSetup as! T
+        }
+
+        return "unknown-field-name" as! T
+    }
+
+    public mutating func setField(
+        _ name: String,
+        _ value: Any
+    ) {
+        if (name == "didLaunch") {
+            didLaunch = value as! Bool
+        }
+        else if (name == "didSetup") {
+            didSetup = value as! Bool
+        }
+
+    }
+}
+
 public struct HGCContext: DialectContext {
     public var count = Int()
     public var countText = String()
@@ -186,11 +217,36 @@ public struct HGCContext: DialectContext {
     }
 }
 
+public func gitSet(
+    _ key: String,
+    _ value: Any
+) {
+    GitComponent.singleton!.ctrl.set(key, value)
+}
+
 public func hgcSet(
     _ key: String,
     _ value: Any
 ) {
     HGCComponent.singleton!.ctrl.set(key, value)
+}
+
+func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Only once during the first setup */
+    if
+        c.recentField == F.didSetup &&
+        c.didLaunch == false
+    {
+        c.didLaunch = true
+        c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
 }
 
 func hgcShouldResetCount(_ c: HGCContext) -> HGCContext {
@@ -279,6 +335,15 @@ func hgcShouldResetWillSetupGit(_ c: HGCContext) -> HGCContext {
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
+}
+
+func gitRegisterShoulds(_ ctrl: DialectController) {
+    [
+        gitShouldResetDidLaunch,
+
+    ].forEach { f in
+        ctrl.registerFunction { c in f(c as! GitContext) }
+    }
 }
 
 func hgcRegisterShoulds(_ ctrl: DialectController) {
