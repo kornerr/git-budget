@@ -1,0 +1,1 @@
+../../../../../components/hgc/hgcEffect.swift
