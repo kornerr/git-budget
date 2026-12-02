@@ -1,0 +1,1 @@
+../../../../../../components/hgc/ios/view/HGCView.swift
