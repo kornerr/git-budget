@@ -1,6 +1,8 @@
 #ifndef GITBRI_H
 #define GITBRI_H
 
+#include <git2/global.h>
+
 typedef struct {
     int lastOperationReturn;
 } GitbriState;
@@ -13,8 +15,6 @@ void gitbriRegisterCallback(GitbriCallback callback);
 void gitbriShutdown(void);
 
 #if defined(GITBRI_IMPLEMENTATION)
-
-#include <git2/global.h>
 
 static GitbriCallback g_callback;
 
