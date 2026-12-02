@@ -18,7 +18,7 @@ HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
-        - willSetupGit: if let setupGit = HGCComponent.singleton!.onSetupGit { setupGit() }
+        - willSetupGit: hgcSetupGit()
     shoulds:
         count:
             1. Upon hitting 7:

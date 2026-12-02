@@ -1,7 +1,5 @@
 class HGCComponent {
     let ctrl = DialectController(HGCContext())
-    var onSetupGit: (() -> Void)?
-
     static private(set) weak var singleton: HGCComponent?
 
     init() {

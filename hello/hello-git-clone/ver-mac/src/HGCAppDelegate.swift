@@ -11,7 +11,6 @@ final class HGCAppDelegate:
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
 
-        impl.hgc.onSetupGit = hgcSetupGit
         impl.setup()
     }
 
