@@ -1,2 +1,1 @@
-#define GITBRI_IMPLEMENTATION
-#include "gitbri.h"
+../../../../../components/gitbri/gitbri.c
