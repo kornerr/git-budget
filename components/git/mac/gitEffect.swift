@@ -1,4 +1,4 @@
-import cbri
+import allbri
 
 func gitSetup() {
     gitbriRegisterCallback { state in

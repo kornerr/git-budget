@@ -16,8 +16,9 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "cbri",
-            path: "src/cbri",
+            name: "allbri",
+            path: "src/allbri",
+            publicHeadersPath: "include",
             cSettings: [.unsafeFlags(["-I", "\(libGit2Prefix)/include"])],
             linkerSettings: [
                 .unsafeFlags(["-L", "\(libGit2Prefix)/lib"]),
@@ -26,9 +27,9 @@ let package = Package(
         ),
         .executableTarget(
             name: "hello-git-clone",
-            dependencies: ["cbri"],
+            dependencies: ["allbri"],
             path: "src",
-            exclude: ["cbri"]
+            exclude: ["allbri"]
         )
     ],
     cLanguageStandard: .c99
