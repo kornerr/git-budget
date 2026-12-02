@@ -4,7 +4,7 @@ Git Budget allows you to track your spendings and see if you're in the budget
 
 | Component | Android | iOS | Linux | macOS | Windows | Description | Image |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-todo: cbri
+todo: allbri
 todo: cgitlib2
 | cui | X | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | N/A |
 todo: diabri

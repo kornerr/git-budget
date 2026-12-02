@@ -14,8 +14,6 @@ void gitbriShutdown(void);
 
 #if defined(GITBRI_IMPLEMENTATION)
 
-#include <git2/global.h>
-
 static GitbriCallback g_callback;
 
 static void gitbriReportResult(int result) {
