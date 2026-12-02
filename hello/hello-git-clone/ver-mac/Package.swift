@@ -7,9 +7,19 @@ let package = Package(
         .macOS(.v13)
     ],
     targets: [
+        .systemLibrary(name: "CLibGit2", path: "src/clibgit2", pkgConfig: "libgit2"),
+        .target(
+            name: "GitBridge",
+            dependencies: ["CLibGit2"],
+            path: "src/gitbri",
+            publicHeadersPath: "."
+        ),
         .executableTarget(
             name: "hello-git-clone",
-            path: "src"
+            dependencies: ["GitBridge"],
+            path: "src",
+            exclude: ["clibgit2", "gitbri"]
         )
-    ]
+    ],
+    cLanguageStandard: .c99
 )
