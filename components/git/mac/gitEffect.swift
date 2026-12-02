@@ -1,4 +1,4 @@
-import GitBridge
+import cbri
 
 func gitSetup() {
     gitbriRegisterCallback { state in

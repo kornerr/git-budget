@@ -1,1 +1,0 @@
-../../../../../components/gitbri/gitbri.c
