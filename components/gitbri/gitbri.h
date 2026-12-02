@@ -1,19 +1,40 @@
 #ifndef GITBRI_H
 #define GITBRI_H
 
-int gitbriInit(void);
-int gitbriShutdown(void);
+typedef struct {
+    int lastOperationReturn;
+} GitbriState;
+
+typedef void (*GitbriCallback)(GitbriState state);
+
+void gitbriInit(void);
+// Report results synchronously on the calling thread. Pass NULL to unregister
+void gitbriRegisterCallback(GitbriCallback callback);
+void gitbriShutdown(void);
 
 #if defined(GITBRI_IMPLEMENTATION)
 
 #include <git2/global.h>
 
-int gitbriInit(void) {
-    return git_libgit2_init();
+static GitbriCallback g_callback;
+
+static void gitbriReportResult(int result) {
+    if (g_callback) {
+        GitbriState state = {.lastOperationReturn = result};
+        g_callback(state);
+    }
 }
 
-int gitbriShutdown(void) {
-    return git_libgit2_shutdown();
+void gitbriInit(void) {
+    gitbriReportResult(git_libgit2_init());
+}
+
+void gitbriRegisterCallback(GitbriCallback callback) {
+    g_callback = callback;
+}
+
+void gitbriShutdown(void) {
+    gitbriReportResult(git_libgit2_shutdown());
 }
 
 #endif // GITBRI_IMPLEMENTATION
