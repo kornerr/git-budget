@@ -130,6 +130,7 @@ public struct F {
 public struct GitContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var willSetupGit = Bool()
 
     public var recentField = ""
 
@@ -139,6 +140,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "willSetupGit") {
+            return willSetupGit as! T
         }
 
         return "unknown-field-name" as! T
@@ -154,6 +158,9 @@ public struct GitContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
+        else if (name == "willSetupGit") {
+            willSetupGit = value as! Bool
+        }
 
     }
 }
@@ -164,7 +171,6 @@ public struct HGCContext: DialectContext {
     public var didClickIncrement = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
-    public var willSetupGit = Bool()
 
     public var recentField = ""
 
@@ -183,9 +189,6 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
-        }
-        else if (name == "willSetupGit") {
-            return willSetupGit as! T
         }
 
         return "unknown-field-name" as! T
@@ -209,9 +212,6 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
-        }
-        else if (name == "willSetupGit") {
-            willSetupGit = value as! Bool
         }
 
     }
@@ -241,6 +241,23 @@ func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     {
         c.didLaunch = true
         c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillSetupGit(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.willSetupGit = true
+        c.recentField = F.willSetupGit
         return c
     }
 
@@ -320,26 +337,10 @@ func hgcShouldResetDidLaunch(_ c: HGCContext) -> HGCContext {
     return c
 }
 
-func hgcShouldResetWillSetupGit(_ c: HGCContext) -> HGCContext {
-    var c = c
-
-    /* 1. Upon launch */
-    if
-        c.recentField == F.didLaunch
-    {
-        c.willSetupGit = true
-        c.recentField = F.willSetupGit
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
+        gitShouldResetWillSetupGit,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! GitContext) }
@@ -351,17 +352,22 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetCount,
         hgcShouldResetCountText,
         hgcShouldResetDidLaunch,
-        hgcShouldResetWillSetupGit,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGCContext) }
     }
 }
 
+func gitRegisterEffects(_ ctrl: DialectController) {
+    let _: GitContext? = registerOneliners(ctrl, [
+        F.willSetupGit, { (c: GitContext) in gitSetup() },
+
+    ])
+}
+
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
-        F.willSetupGit, { (c: HGCContext) in hgcSetupGit() },
 
     ])
 }

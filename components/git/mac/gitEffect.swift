@@ -1,8 +1,8 @@
 import GitBridge
 
-func hgcSetupGit() {
+func gitSetup() {
     gitbriRegisterCallback { state in
-        otherPrintStderr("ИГР hgcSG callback: '\(state)'")
+        otherPrintStderr("ИГР gitSetup callback: '\(state)'")
     }
     gitbriInit()
     gitbriShutdown()

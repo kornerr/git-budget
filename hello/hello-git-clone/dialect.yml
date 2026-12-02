@@ -9,9 +9,12 @@ GitContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        willSetupGit: Bool
 
 GitComponent:
     type: component
+    oneliners:
+        - willSetupGit: gitSetup()
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -20,6 +23,12 @@ GitComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        willSetupGit:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willSetupGit = true
 
 HGCContext:
     type: context
@@ -29,13 +38,11 @@ HGCContext:
         didClickIncrement: Bool
         didLaunch: Bool
         didSetup: Bool
-        willSetupGit: Bool
 
 HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
-        - willSetupGit: hgcSetupGit()
     shoulds:
         count:
             1. Upon hitting 7:
@@ -67,9 +74,3 @@ HGCComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        willSetupGit:
-            1. Upon launch:
-                if:
-                    c.recentField == F.didLaunch
-                then:
-                    c.willSetupGit = true

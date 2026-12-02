@@ -4,6 +4,7 @@ class GitComponent {
 
     init() {
         Self.singleton = self
+        gitRegisterEffects(ctrl)
         gitRegisterShoulds(ctrl)
     }
 
