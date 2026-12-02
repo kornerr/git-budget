@@ -1,12 +1,15 @@
 final class HGCAppImpl {
+    let git = GitComponent()
     let hgc = HGCComponent()
     let hgcVM = HGCVM()
-    let git = GitComponent()
+
+    init() {
+        otherSetupConsoleLogging(git.ctrl, "Git")
+        otherSetupConsoleLogging(hgc.ctrl, "HGC")
+    }
 
     func setup() {
-        otherSetupConsoleLogging(hgc.ctrl, "HGC")
         hgc.setup()
-        otherSetupConsoleLogging(git.ctrl, "Git")
         git.setup()
     }
 }

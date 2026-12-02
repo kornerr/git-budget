@@ -4,6 +4,23 @@ output:
     ver-mac/src/dialect.swift:
         type: swift
 
+GitContext:
+    type: context
+    fields:
+        didLaunch: Bool
+        didSetup: Bool
+
+GitComponent:
+    type: component
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+
 HGCContext:
     type: context
     fields:
@@ -56,20 +73,3 @@ HGCComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.willSetupGit = true
-
-GitContext:
-    type: context
-    fields:
-        didLaunch: Bool
-        didSetup: Bool
-
-GitComponent:
-    type: component
-    shoulds:
-        didLaunch:
-            1. Only once during the first setup:
-                if:
-                    c.recentField == F.didSetup &&
-                    c.didLaunch == false
-                then:
-                    c.didLaunch = true
