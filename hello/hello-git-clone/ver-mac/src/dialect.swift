@@ -296,7 +296,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
-        F.willSetupGit, { (c: HGCContext) in hgcSetupGit() },
+        F.willSetupGit, { (c: HGCContext) in if let setupGit = HGCComponent.singleton!.onSetupGit { setupGit() } },
 
     ])
 }

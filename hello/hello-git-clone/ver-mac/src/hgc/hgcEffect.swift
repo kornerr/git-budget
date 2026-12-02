@@ -1,1 +1,1 @@
-../../../../../components/hgc/hgcEffect.swift
+../../../../../components/hgc/mac/hgcEffect.swift
