@@ -34,7 +34,10 @@ let package = Package(
             name: "hello-git-clone",
             dependencies: ["allbri"],
             path: "src",
-            exclude: ["allbri", "diabri", "gitbri"]
+            exclude: ["allbri", "diabri", "gitbri"],
+            swiftSettings: [
+                .unsafeFlags(["-Xcc", "-I\(Context.packageDirectory)/src/diabri"])
+            ]
         )
     ],
     cLanguageStandard: .c99
