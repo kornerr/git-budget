@@ -1,0 +1,1 @@
+../../../../../components/hgc/hgcConst.swift
