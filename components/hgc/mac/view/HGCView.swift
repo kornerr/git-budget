@@ -23,28 +23,6 @@ struct HGCView: View {
     }
 
     var body: some View {
-        #if os(iOS)
-            if #available(iOS 16, *) {
-                splitView
-            } else {
-                NavigationView {
-                    List(HGCSection.allCases) { section in
-                        NavigationLink {
-                            detail(section)
-                        } label: {
-                            Text(section.rawValue)
-                        }
-                    }
-                    detail(.hello)
-                }
-            }
-        #else
-            splitView
-        #endif
-    }
-
-    @available(iOS 16, *)
-    private var splitView: some View {
         NavigationSplitView {
             List(HGCSection.allCases, selection: $selection) { section in
                 Text(section.rawValue)
