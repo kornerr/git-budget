@@ -1,5 +1,5 @@
-import allbri
 import AppKit
+import umbri
 
 final class HGCAppDelegate:
     NSObject,
@@ -20,6 +20,6 @@ final class HGCAppDelegate:
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        allbriTeardown()
+        umbriTeardown()
     }
 }

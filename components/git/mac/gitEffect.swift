@@ -1,5 +1,5 @@
-import allbri
+import umbri
 
 func gitSetup() {
-    allbriSetup()
+    umbriSetup()
 }

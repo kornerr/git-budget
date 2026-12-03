@@ -1,4 +1,4 @@
-#include "allbri.h"
+#include "umbri.h"
 
 #include <git2/global.h>
 #include <limits.h>
@@ -22,7 +22,7 @@
 #define GITBRI_IMPLEMENTATION
 #include "gitbri.h"
 
-void allbriSetup(void) {
+void umbriSetup(void) {
     var c = gitbriContextCreate();
     var ctrl = dialectControllerCreate((DialectContext*)c);
     gitbriComponent()->ctrl = ctrl;
@@ -33,7 +33,7 @@ void allbriSetup(void) {
     gitbriSet(F.didSetup, dialectValueBool(true));
 }
 
-void allbriTeardown(void) {
+void umbriTeardown(void) {
     var cmp = gitbriComponent();
     var ctrl = cmp->ctrl;
     var c = (GitbriContext*)ctrl->context;

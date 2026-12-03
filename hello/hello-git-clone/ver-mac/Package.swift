@@ -16,10 +16,10 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "allbri",
+            name: "umbri",
             path: "src",
-            sources: ["allbri/allbri.c"],
-            publicHeadersPath: "allbri",
+            sources: ["umbri/umbri.c"],
+            publicHeadersPath: "umbri",
             cSettings: [
                 .headerSearchPath("diabri"),
                 .headerSearchPath("gitbri"),
@@ -33,9 +33,9 @@ let package = Package(
         ),
         .executableTarget(
             name: "hello-git-clone",
-            dependencies: ["allbri"],
+            dependencies: ["umbri"],
             path: "src",
-            exclude: ["allbri", "diabri", "gitbri"],
+            exclude: ["diabri", "gitbri", "umbri"],
             swiftSettings: [
                 .unsafeFlags([
                     "-Xcc", "-I\(Context.packageDirectory)/src/diabri",
