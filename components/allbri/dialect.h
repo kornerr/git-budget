@@ -1,9 +1,9 @@
 #ifndef DIALECT_H
 #define DIALECT_H
 
-#include <DialectContext.h>
-#include <DialectController.h>
-#include <registerOneliners.h>
+#include "../diabri/DialectContext.h"
+#include "../diabri/DialectController.h"
+#include "../diabri/registerOneliners.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +26,7 @@ struct DialectValue {
 #define DIALECT_STD_FUN_IMPLEMENTATION_BOOL
 #define DIALECT_STD_FUN_IMPLEMENTATION_INT
 #define DIALECT_STD_FUN_IMPLEMENTATION_STRING
-#include <dialectStdFun.h>
+#include "../diabri/dialectStdFun.h"
 
 // F declaration
 
@@ -81,3 +81,5 @@ void gitbriSet(
 );
 
 DialectContext* shouldChangeDidLaunch(DialectContext* dc);
+
+#endif // DIALECT_H
