@@ -23,14 +23,9 @@
 #include "gitbri.h"
 
 void allbriSetup(void) {
-    var cmp = gitbriComponent();
-    if (cmp->ctrl != NULL) {
-        return;
-    }
-
     var c = gitbriContextCreate();
     var ctrl = dialectControllerCreate(&c->base);
-    cmp->ctrl = ctrl;
+    gitbriComponent()->ctrl = ctrl;
     gitbriRegisterEffects(ctrl);
     gitbriRegisterShoulds(ctrl);
     dialectControllerRegisterCallback(ctrl, gitbriLog);
@@ -41,10 +36,6 @@ void allbriSetup(void) {
 void allbriTeardown(void) {
     var cmp = gitbriComponent();
     var ctrl = cmp->ctrl;
-    if (ctrl == NULL) {
-        return;
-    }
-
     var c = (GitbriContext*)ctrl->context;
     if (c->resultInitGit > 0) {
         git_libgit2_shutdown();
