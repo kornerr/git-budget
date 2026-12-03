@@ -6,8 +6,6 @@
 
 struct HGCView: View {
     @CUIObservedObject var vm: HGCVM
-    @State private var selectedItemId: Int = 0
-    private let items = ["Hello", "Settings"]
 
     init(_ vm: HGCVM) {
         self.vm = vm
@@ -16,26 +14,21 @@ struct HGCView: View {
     var body: some View {
         NavigationSplitView {
             List(
-                items.indices,
+                vm.sidebarItems.indices,
                 id: \.self,
                 selection: Binding<Int?>(
-                    get: { selectedItemId },
-                    set: { selectedItemId = $0 ?? selectedItemId }
+                    get: { vm.selectedSidebarItemId },
+                    set: { hgcSet(F.userSelectedSidebarItemId, $0 ?? 0) }
                 )
-            ) { itemId in
-                Text(items[itemId])
+            ) { id in
+                Text(vm.sidebarItems[id])
             }
         } detail: {
-            detail(selectedItemId)
-        }
-    }
-
-    @ViewBuilder
-    private func detail(_ itemId: Int) -> some View {
-        if itemId == 0 {
-            HGCHelloView(vm)
-        } else {
-            HGCSettingsView()
+            if vm.selectedSidebarItemId == 0 {
+                HGCHelloView(vm)
+            } else {
+                HGCSettingsView()
+            }
         }
     }
 }
