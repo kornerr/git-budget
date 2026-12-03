@@ -37,9 +37,7 @@ void allbriTeardown(void) {
     var cmp = gitbriComponent();
     var ctrl = cmp->ctrl;
     var c = (GitbriContext*)ctrl->context;
-    if (c->resultInitGit > 0) {
-        git_libgit2_shutdown();
-    }
+    git_libgit2_shutdown();
     dialectControllerDestroy(ctrl);
     gitbriContextDestroy(c);
     cmp->ctrl = NULL;
