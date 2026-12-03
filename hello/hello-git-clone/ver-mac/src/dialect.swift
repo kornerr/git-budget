@@ -124,6 +124,9 @@ public struct F {
     public static let didClickIncrement = "didClickIncrement"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
+    public static let selectedSidebarItemId = "selectedSidebarItemId"
+    public static let sidebarItems = "sidebarItems"
+    public static let userSelectedSidebarItemId = "userSelectedSidebarItemId"
     public static let willSetupGit = "willSetupGit"
 
 }
@@ -171,6 +174,9 @@ public struct HGCContext: DialectContext {
     public var didClickIncrement = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var selectedSidebarItemId = Int()
+    public var sidebarItems = [String]()
+    public var userSelectedSidebarItemId = Int()
 
     public var recentField = ""
 
@@ -189,6 +195,15 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "selectedSidebarItemId") {
+            return selectedSidebarItemId as! T
+        }
+        else if (name == "sidebarItems") {
+            return sidebarItems as! T
+        }
+        else if (name == "userSelectedSidebarItemId") {
+            return userSelectedSidebarItemId as! T
         }
 
         return "unknown-field-name" as! T
@@ -212,6 +227,15 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "selectedSidebarItemId") {
+            selectedSidebarItemId = value as! Int
+        }
+        else if (name == "sidebarItems") {
+            sidebarItems = value as! [String]
+        }
+        else if (name == "userSelectedSidebarItemId") {
+            userSelectedSidebarItemId = value as! Int
         }
 
     }
@@ -337,6 +361,49 @@ func hgcShouldResetDidLaunch(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetSelectedSidebarItemId(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.selectedSidebarItemId = 0
+        c.recentField = F.selectedSidebarItemId
+        return c
+    }
+
+    /* 2. Upon user selection */
+    if
+        c.recentField == F.userSelectedSidebarItemId
+    {
+        c.selectedSidebarItemId = c.userSelectedSidebarItemId
+        c.recentField = F.selectedSidebarItemId
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetSidebarItems(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.sidebarItems = HGC_SIDEBAR_ITEMS
+        c.recentField = F.sidebarItems
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -352,6 +419,8 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetCount,
         hgcShouldResetCountText,
         hgcShouldResetDidLaunch,
+        hgcShouldResetSelectedSidebarItemId,
+        hgcShouldResetSidebarItems,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGCContext) }
@@ -368,6 +437,8 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
+        F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
+        F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
 
     ])
 }
