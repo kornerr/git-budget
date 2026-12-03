@@ -6,11 +6,5 @@ TARGET=hello-git-clone
 
 STEP=0
 source "$T/generateDialect" "$TARGET"
-
-# Pass the SDK path to Clang so Swift Build records the linked SDK version
-HGC_MACOS_SDK=$(xcrun --sdk macosx --show-sdk-path)
-source "$T/buildMac" "$TARGET" \
-    -Xswiftc -Xclang-linker -Xswiftc -isysroot \
-    -Xswiftc -Xclang-linker -Xswiftc "$HGC_MACOS_SDK"
-
+source "$T/buildMac" "$TARGET"
 source "$T/packageMac" "$TARGET" hello-git-clone

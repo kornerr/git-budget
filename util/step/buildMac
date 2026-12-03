@@ -5,4 +5,9 @@ STEP=$((STEP+1))
 echo -e "\n> > > > Step №$STEP. Build '$TARGET' release for macOS"
 
 cd "$SDIR/../ver-mac"
-swift build --configuration release "${@:2}"
+
+# Pass the SDK path to Clang so Swift Build records the linked SDK version
+MACOS_BUILD_SDK=$(xcrun --sdk macosx --show-sdk-path)
+swift build --configuration release \
+    -Xswiftc -Xclang-linker -Xswiftc -isysroot \
+    -Xswiftc -Xclang-linker -Xswiftc "$MACOS_BUILD_SDK"
