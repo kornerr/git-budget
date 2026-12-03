@@ -1,3 +1,7 @@
+#if os(macOS)
+    import umbri
+#endif
+
 final class HGCAppImpl {
     let git = GitComponent()
     let hgc = HGCComponent()
@@ -11,5 +15,11 @@ final class HGCAppImpl {
     func setup() {
         hgc.setup()
         git.setup()
+    }
+
+    func teardown() {
+        #if os(macOS)
+            umbriTeardown()
+        #endif
     }
 }
