@@ -15,7 +15,6 @@ private enum HGCSection: String, CaseIterable, Identifiable {
 
 struct HGCView: View {
     @CUIObservedObject var vm: HGCVM
-    @State private var repositoryURL = ""
     @State private var selection: HGCSection? = .hello
 
     init(_ vm: HGCVM) {
@@ -36,21 +35,9 @@ struct HGCView: View {
     private func detail(_ section: HGCSection) -> some View {
         switch section {
         case .hello:
-            VStack(spacing: 16) {
-                Text("Hello, git clone!")
-                    .font(.largeTitle)
-                Text(vm.countText)
-                    .font(.title3.monospaced())
-                Button("Increment") {
-                    hgcSet(F.didClickIncrement, true)
-                }
-            }
-                .padding(40)
+            HGCHelloView(vm)
         case .settings:
-            TextField("Repository URL", text: $repositoryURL)
-                .frame(maxWidth: 420)
-                .padding(40)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            HGCSettingsView()
         }
     }
 }
