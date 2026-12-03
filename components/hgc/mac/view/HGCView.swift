@@ -4,18 +4,10 @@
     import SwiftUI
 #endif
 
-private enum HGCSection: String, CaseIterable, Identifiable {
-    case hello = "Hello"
-    case settings = "Settings"
-
-    var id: Self {
-        return self
-    }
-}
-
 struct HGCView: View {
     @CUIObservedObject var vm: HGCVM
-    @State private var selection: HGCSection? = .hello
+    @State private var selectedItemId: Int = 0
+    private let items = ["Hello", "Settings"]
 
     init(_ vm: HGCVM) {
         self.vm = vm
@@ -23,20 +15,26 @@ struct HGCView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(HGCSection.allCases, selection: $selection) { section in
-                Text(section.rawValue)
+            List(
+                items.indices,
+                id: \.self,
+                selection: Binding<Int?>(
+                    get: { selectedItemId },
+                    set: { selectedItemId = $0 ?? selectedItemId }
+                )
+            ) { itemId in
+                Text(items[itemId])
             }
         } detail: {
-            detail(selection ?? .hello)
+            detail(selectedItemId)
         }
     }
 
     @ViewBuilder
-    private func detail(_ section: HGCSection) -> some View {
-        switch section {
-        case .hello:
+    private func detail(_ itemId: Int) -> some View {
+        if itemId == 0 {
             HGCHelloView(vm)
-        case .settings:
+        } else {
             HGCSettingsView()
         }
     }
