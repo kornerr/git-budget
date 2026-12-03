@@ -81,8 +81,12 @@ void gitbriSet(
 );
 
 DialectContext* shouldChangeDidLaunch(DialectContext* dc);
+DialectContext* shouldChangeWillInitGit(DialectContext* dc);
 
-#if defined(DIALECT_IMPLEMENTATION)
+#endif // DIALECT_H
+
+#if defined(DIALECT_IMPLEMENTATION) && !defined(DIALECT_IMPLEMENTATION_ONCE)
+#define DIALECT_IMPLEMENTATION_ONCE
 
 void dialectValueFree(DialectValue* v) {
     if (
@@ -237,6 +241,18 @@ DialectContext* shouldChangeDidLaunch(DialectContext* dc) {
     return dc;
 }
 
+DialectContext* shouldChangeWillInitGit(DialectContext* dc) {
+    var c = (GitbriContext*)dc;
+    if (c->recentField == F.didLaunch) {
+        c->willInitGit = true;
+        c->recentField = F.willInitGit;
+        return dc;
+    }
+
+    c->recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE;
+    return dc;
+}
+
 void gitbriRegisterEffects(DialectController* ctrl) {
     const DialectOneliner oneliners[] = {
         {F.willInitGit, gitbriWillInitGit},
@@ -246,8 +262,7 @@ void gitbriRegisterEffects(DialectController* ctrl) {
 
 void gitbriRegisterShoulds(DialectController* ctrl) {
     dialectControllerRegisterFunction(ctrl, shouldChangeDidLaunch);
+    dialectControllerRegisterFunction(ctrl, shouldChangeWillInitGit);
 }
 
 #endif // DIALECT_IMPLEMENTATION
-
-#endif // DIALECT_H

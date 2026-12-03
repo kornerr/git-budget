@@ -1,11 +1,18 @@
 #ifndef OTHER_H
 #define OTHER_H
 
-#include "dialect.h"
+#include "DialectContext.h"
 
 void otherLog(
     DialectContext* dc,
-    const char *prefix
+    const char* prefix
+);
+
+#if defined(OTHER_IMPLEMENTATION)
+
+void otherLog(
+    DialectContext* dc,
+    const char* prefix
 ) {
     int key = dc->recentField(dc);
     var value = dc->field(dc, key);
@@ -30,5 +37,7 @@ void otherLog(
     );
     dialectValueFree(&value);
 }
+
+#endif // OTHER_IMPLEMENTATION
 
 #endif // OTHER_H

@@ -19,10 +19,11 @@ let package = Package(
             name: "allbri",
             path: "src",
             sources: ["allbri/allbri.c"],
-            publicHeadersPath: ".",
+            publicHeadersPath: "allbri",
             cSettings: [
                 .headerSearchPath("diabri"),
                 .headerSearchPath("gitbri"),
+                .headerSearchPath("other"),
                 .unsafeFlags(["-I", "\(libGit2Prefix)/include"])
             ],
             linkerSettings: [
@@ -36,7 +37,10 @@ let package = Package(
             path: "src",
             exclude: ["allbri", "diabri", "gitbri"],
             swiftSettings: [
-                .unsafeFlags(["-Xcc", "-I\(Context.packageDirectory)/src/diabri"])
+                .unsafeFlags([
+                    "-Xcc", "-I\(Context.packageDirectory)/src/diabri",
+                    "-Xcc", "-I\(Context.packageDirectory)/src/gitbri"
+                ])
             ]
         )
     ],

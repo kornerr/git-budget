@@ -1,6 +1,7 @@
 #ifndef ALLBRI_H
 #define ALLBRI_H
 
+#include "dialect.h"
 #include "gitbri.h"
 
 void allbriSetup(void);

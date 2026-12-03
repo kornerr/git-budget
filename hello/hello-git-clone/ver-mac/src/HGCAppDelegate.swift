@@ -1,3 +1,4 @@
+import allbri
 import AppKit
 
 final class HGCAppDelegate:
@@ -16,5 +17,9 @@ final class HGCAppDelegate:
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        allbriTeardown()
     }
 }
