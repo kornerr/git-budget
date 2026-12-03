@@ -5,4 +5,4 @@ STEP=$((STEP+1))
 echo -e "\n> > > > Step №$STEP. Build '$TARGET' release for macOS"
 
 cd "$SDIR/../ver-mac"
-swift build --configuration release
+swift build --configuration release "${@:2}"
