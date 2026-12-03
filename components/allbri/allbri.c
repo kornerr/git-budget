@@ -24,7 +24,7 @@
 
 void allbriSetup(void) {
     var c = gitbriContextCreate();
-    var ctrl = dialectControllerCreate(&c->base);
+    var ctrl = dialectControllerCreate((DialectContext*)c);
     gitbriComponent()->ctrl = ctrl;
     gitbriRegisterEffects(ctrl);
     gitbriRegisterShoulds(ctrl);

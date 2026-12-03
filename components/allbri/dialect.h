@@ -131,7 +131,7 @@ DialectContext* gitbriContextCopy(const DialectContext* dc) {
     var orig = (const GitbriContext*)dc;
     var copy = gitbriContextCreate();
     *copy = *orig;
-    return &copy->base;
+    return (DialectContext*)copy;
 }
 
 GitbriContext* gitbriContextCreate(void) {
