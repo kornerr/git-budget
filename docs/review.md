@@ -5106,7 +5106,7 @@ through its normal termination path. See R052, R064, R075, and R145.
 
 **Scoped · Runtime**
 
-Use the shared `NavigationSplitView` for Hello and Settings. Keep the
+Use the shared `NavigationSplitView` for Hello and Repository. Keep the
 detail views in their own shared files and symlink them into each
 consuming target. The iOS deployment target is 16.0, which supports the
 shared split view directly.

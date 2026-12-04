@@ -27,7 +27,7 @@ struct HGCView: View {
             if vm.selectedSidebarItemId == 0 {
                 HGCHelloView(vm)
             } else {
-                HGCSettingsView(vm)
+                HGCRepositoryView(vm)
             }
         }
     }

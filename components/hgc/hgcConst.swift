@@ -1,1 +1,1 @@
-let HGC_SIDEBAR_ITEMS = ["Hello", "Settings"]
+let HGC_SIDEBAR_ITEMS = ["Hello", "Repository"]

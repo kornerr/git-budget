@@ -1,1 +1,0 @@
-../../../../../../components/hgc/mac/view/HGCSettingsView.swift

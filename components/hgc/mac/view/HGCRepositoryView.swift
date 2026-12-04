@@ -4,7 +4,7 @@
     import SwiftUI
 #endif
 
-struct HGCSettingsView: View {
+struct HGCRepositoryView: View {
     @CUIObservedObject var vm: HGCVM
 
     init(_ vm: HGCVM) {
