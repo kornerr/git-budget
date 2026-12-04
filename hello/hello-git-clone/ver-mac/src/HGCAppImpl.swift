@@ -9,7 +9,11 @@ final class HGCAppImpl {
 
     init() {
         otherSetupConsoleLogging(git.ctrl, "Git")
-        otherSetupConsoleLogging(hgc.ctrl, "HGC")
+        otherSetupConsoleLogging(
+            hgc.ctrl,
+            "HGC",
+            excluding: [F.inputRepoURL, F.repoURL]
+        )
     }
 
     func setup() {

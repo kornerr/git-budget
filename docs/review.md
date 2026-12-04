@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 155 rules and decisions from the sibling `mj` project and
+This guide records 156 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R155)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R156)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
 ## Formatting and declaration order
@@ -5114,7 +5114,7 @@ shared split view directly.
 Keep the sidebar labels in `HGC_SIDEBAR_ITEMS` in `hgcConst.swift` and
 use their array indices as integer row IDs. On launch, Dialect publishes
 `sidebarItems` and selects Hello at index `0`. The view sends
-`userSelectedSidebarItemId`. Dialect updates `selectedSidebarItemId`
+`inputSidebarItemId`. Dialect updates `selectedSidebarItemId`
 and publishes it through `HGCVM`. The list binding treats deselection as
 index `0`.
 
@@ -5154,6 +5154,30 @@ the actual window when reviewing an appearance fix. [Swift Build issue](https://
 **Evidence** Git Budget `21ddef8` `6d43b37` · Both macOS release
 executables recorded SDK 27.2 and deployment target 13.0. The macOS 26.6
 launch of `hello-git-clone` showed the floating sidebar.
+
+### R156 Maximum control-flow nesting depth
+
+**Active · Review**
+
+Apply these limits to each function or closure in scope.
+
+| Scope | Maximum depth |
+| --- | ---: |
+| Dialect shoulds | 2 |
+| Dialect effects, including effect callbacks and oneliners | 1 |
+| SwiftUI view code, including view bodies and callbacks | 2 |
+
+**Review check and exceptions**
+
+Start each function or closure body at depth 1. Each enclosing control-flow
+block adds one level. Sibling branches share the same level. For example, two
+top-level `if` statements reach depth 2, and an `if` inside another `if`
+reaches depth 3. Compound conditions, ternaries, and line wrapping leave the
+block depth unchanged.
+
+Check generated shoulds and effects at their schema source (R054).
+
+**Evidence** Chat · Maximum nesting depth for shoulds, effects, and SwiftUI.
 
 ## Git Budget Windows verification record
 

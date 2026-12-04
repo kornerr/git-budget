@@ -18,7 +18,7 @@ struct HGCView: View {
                 id: \.self,
                 selection: Binding<Int?>(
                     get: { vm.selectedSidebarItemId },
-                    set: { hgcSet(F.userSelectedSidebarItemId, $0 ?? 0) }
+                    set: { hgcSet(F.inputSidebarItemId, $0 ?? 0) }
                 )
             ) { id in
                 Text(vm.sidebarItems[id])
@@ -27,7 +27,7 @@ struct HGCView: View {
             if vm.selectedSidebarItemId == 0 {
                 HGCHelloView(vm)
             } else {
-                HGCSettingsView()
+                HGCSettingsView(vm)
             }
         }
     }

@@ -38,14 +38,18 @@ HGCContext:
         didClickIncrement: Bool
         didLaunch: Bool
         didSetup: Bool
+        inputRepoURL: String
+        inputSidebarItemId: Int
+        repoURL: String
         selectedSidebarItemId: Int
         sidebarItems: [String]
-        userSelectedSidebarItemId: Int
 
 HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
+        - inputRepoURL: HGCVM.shared!.inputRepoURL = c.inputRepoURL
+        - repoURL: HGCVM.shared!.repoURL = c.repoURL
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
     shoulds:
@@ -79,6 +83,12 @@ HGCComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        repoURL:
+            1. Upon editing the repository URL:
+                if:
+                    c.recentField == F.inputRepoURL
+                then:
+                    c.repoURL = hgcValidatedRepoURL(c.inputRepoURL)
         selectedSidebarItemId:
             1. Upon launch:
                 if:
@@ -87,9 +97,9 @@ HGCComponent:
                     c.selectedSidebarItemId = 0
             2. Upon user selection:
                 if:
-                    c.recentField == F.userSelectedSidebarItemId
+                    c.recentField == F.inputSidebarItemId
                 then:
-                    c.selectedSidebarItemId = c.userSelectedSidebarItemId
+                    c.selectedSidebarItemId = c.inputSidebarItemId
         sidebarItems:
             1. Upon launch:
                 if:
