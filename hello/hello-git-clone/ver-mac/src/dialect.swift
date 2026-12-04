@@ -547,11 +547,11 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
-        F.inputPassword, { (c: HGCContext) in HGCVM.shared!.inputPassword = c.inputPassword },
-        F.inputRepoURL, { (c: HGCContext) in HGCVM.shared!.inputRepoURL = c.inputRepoURL },
-        F.inputUsername, { (c: HGCContext) in HGCVM.shared!.inputUsername = c.inputUsername },
+        F.password, { (c: HGCContext) in HGCVM.shared!.password = c.password },
+        F.repoURL, { (c: HGCContext) in HGCVM.shared!.repoURL = c.repoURL },
         F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
         F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
+        F.username, { (c: HGCContext) in HGCVM.shared!.username = c.username },
 
     ])
 }

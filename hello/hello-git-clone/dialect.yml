@@ -53,11 +53,11 @@ HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
-        - inputPassword: HGCVM.shared!.inputPassword = c.inputPassword
-        - inputRepoURL: HGCVM.shared!.inputRepoURL = c.inputRepoURL
-        - inputUsername: HGCVM.shared!.inputUsername = c.inputUsername
+        - password: HGCVM.shared!.password = c.password
+        - repoURL: HGCVM.shared!.repoURL = c.repoURL
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
+        - username: HGCVM.shared!.username = c.username
     shoulds:
         count:
             1. Upon hitting 7:

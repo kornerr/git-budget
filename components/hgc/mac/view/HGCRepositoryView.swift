@@ -18,7 +18,7 @@ struct HGCRepositoryView: View {
             TextField(
                 "Enter URL or local path",
                 text: Binding(
-                    get: { vm.inputRepoURL },
+                    get: { vm.repoURL },
                     set: { hgcSet(F.inputRepoURL, $0) }
                 )
             )
@@ -27,7 +27,7 @@ struct HGCRepositoryView: View {
             TextField(
                 "Enter username",
                 text: Binding(
-                    get: { vm.inputUsername },
+                    get: { vm.username },
                     set: { hgcSet(F.inputUsername, $0) }
                 )
             )
@@ -36,7 +36,7 @@ struct HGCRepositoryView: View {
             SecureField(
                 "Enter password or token",
                 text: Binding(
-                    get: { vm.inputPassword },
+                    get: { vm.password },
                     set: { hgcSet(F.inputPassword, $0) }
                 )
             )
