@@ -48,13 +48,15 @@ struct HGCRepositoryView: View {
                     set: { hgcSet(F.inputPassword, $0) }
                 )
             )
-            Button("Save") {
-                hgcSet(F.didClickSave, true)
-            }
             Button("Sync") {
                 hgcSet(F.didClickSync, true)
             }
         }
+            .toolbar(primaryAction: {
+                Button("Save") {
+                    hgcSet(F.didClickSave, true)
+                }
+            })
             .frame(maxWidth: 420)
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
