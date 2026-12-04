@@ -9,7 +9,7 @@ final class HGCAppImpl {
 
     init() {
         otherSetupConsoleLogging(git.ctrl, "Git")
-        otherSetupConsoleLogging(hgc.ctrl, "HGC", [F.inputPassword])
+        otherSetupConsoleLogging(hgc.ctrl, "HGC", [F.inputPassword, F.password])
     }
 
     func setup() {

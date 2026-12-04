@@ -43,8 +43,11 @@ HGCContext:
         inputRepoURL: String
         inputSidebarItemId: Int
         inputUsername: String
+        password: String
+        repoURL: String
         selectedSidebarItemId: Int
         sidebarItems: [String]
+        username: String
 
 HGCComponent:
     type: component
@@ -86,6 +89,18 @@ HGCComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        password:
+            1. Upon editing the password:
+                if:
+                    c.recentField == F.inputPassword
+                then:
+                    c.password = c.inputPassword
+        repoURL:
+            1. Upon editing the repository location:
+                if:
+                    c.recentField == F.inputRepoURL
+                then:
+                    c.repoURL = c.inputRepoURL
         selectedSidebarItemId:
             1. Upon launch:
                 if:
@@ -103,3 +118,9 @@ HGCComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.sidebarItems = HGC_SIDEBAR_ITEMS
+        username:
+            1. Upon editing the username:
+                if:
+                    c.recentField == F.inputUsername
+                then:
+                    c.username = c.inputUsername

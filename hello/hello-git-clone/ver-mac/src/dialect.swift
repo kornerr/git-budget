@@ -129,8 +129,11 @@ public struct F {
     public static let inputRepoURL = "inputRepoURL"
     public static let inputSidebarItemId = "inputSidebarItemId"
     public static let inputUsername = "inputUsername"
+    public static let password = "password"
+    public static let repoURL = "repoURL"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
+    public static let username = "username"
     public static let willSetupGit = "willSetupGit"
 
 }
@@ -183,8 +186,11 @@ public struct HGCContext: DialectContext {
     public var inputRepoURL = String()
     public var inputSidebarItemId = Int()
     public var inputUsername = String()
+    public var password = String()
+    public var repoURL = String()
     public var selectedSidebarItemId = Int()
     public var sidebarItems = [String]()
+    public var username = String()
 
     public var recentField = ""
 
@@ -219,11 +225,20 @@ public struct HGCContext: DialectContext {
         else if (name == "inputUsername") {
             return inputUsername as! T
         }
+        else if (name == "password") {
+            return password as! T
+        }
+        else if (name == "repoURL") {
+            return repoURL as! T
+        }
         else if (name == "selectedSidebarItemId") {
             return selectedSidebarItemId as! T
         }
         else if (name == "sidebarItems") {
             return sidebarItems as! T
+        }
+        else if (name == "username") {
+            return username as! T
         }
 
         return "unknown-field-name" as! T
@@ -263,11 +278,20 @@ public struct HGCContext: DialectContext {
         else if (name == "inputUsername") {
             inputUsername = value as! String
         }
+        else if (name == "password") {
+            password = value as! String
+        }
+        else if (name == "repoURL") {
+            repoURL = value as! String
+        }
         else if (name == "selectedSidebarItemId") {
             selectedSidebarItemId = value as! Int
         }
         else if (name == "sidebarItems") {
             sidebarItems = value as! [String]
+        }
+        else if (name == "username") {
+            username = value as! String
         }
 
     }
@@ -393,6 +417,40 @@ func hgcShouldResetDidLaunch(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetPassword(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing the password */
+    if
+        c.recentField == F.inputPassword
+    {
+        c.password = c.inputPassword
+        c.recentField = F.password
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetRepoURL(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing the repository location */
+    if
+        c.recentField == F.inputRepoURL
+    {
+        c.repoURL = c.inputRepoURL
+        c.recentField = F.repoURL
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func hgcShouldResetSelectedSidebarItemId(_ c: HGCContext) -> HGCContext {
     var c = c
 
@@ -436,6 +494,23 @@ func hgcShouldResetSidebarItems(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetUsername(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing the username */
+    if
+        c.recentField == F.inputUsername
+    {
+        c.username = c.inputUsername
+        c.recentField = F.username
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -451,8 +526,11 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetCount,
         hgcShouldResetCountText,
         hgcShouldResetDidLaunch,
+        hgcShouldResetPassword,
+        hgcShouldResetRepoURL,
         hgcShouldResetSelectedSidebarItemId,
         hgcShouldResetSidebarItems,
+        hgcShouldResetUsername,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGCContext) }
