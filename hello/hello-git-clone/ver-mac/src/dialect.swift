@@ -127,12 +127,12 @@ public struct F {
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
     public static let inputPassword = "inputPassword"
-    public static let inputRepoURL = "inputRepoURL"
+    public static let inputRepository = "inputRepository"
     public static let inputSidebarItemId = "inputSidebarItemId"
     public static let inputSkipCertValidation = "inputSkipCertValidation"
     public static let inputUsername = "inputUsername"
     public static let password = "password"
-    public static let repoURL = "repoURL"
+    public static let repository = "repository"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
@@ -187,12 +187,12 @@ public struct HGCContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
     public var inputPassword = String()
-    public var inputRepoURL = String()
+    public var inputRepository = String()
     public var inputSidebarItemId = Int()
     public var inputSkipCertValidation = Bool()
     public var inputUsername = String()
     public var password = String()
-    public var repoURL = String()
+    public var repository = String()
     public var selectedSidebarItemId = Int()
     public var sidebarItems = [String]()
     public var skipCertValidation = Bool()
@@ -225,8 +225,8 @@ public struct HGCContext: DialectContext {
         else if (name == "inputPassword") {
             return inputPassword as! T
         }
-        else if (name == "inputRepoURL") {
-            return inputRepoURL as! T
+        else if (name == "inputRepository") {
+            return inputRepository as! T
         }
         else if (name == "inputSidebarItemId") {
             return inputSidebarItemId as! T
@@ -240,8 +240,8 @@ public struct HGCContext: DialectContext {
         else if (name == "password") {
             return password as! T
         }
-        else if (name == "repoURL") {
-            return repoURL as! T
+        else if (name == "repository") {
+            return repository as! T
         }
         else if (name == "selectedSidebarItemId") {
             return selectedSidebarItemId as! T
@@ -287,8 +287,8 @@ public struct HGCContext: DialectContext {
         else if (name == "inputPassword") {
             inputPassword = value as! String
         }
-        else if (name == "inputRepoURL") {
-            inputRepoURL = value as! String
+        else if (name == "inputRepository") {
+            inputRepository = value as! String
         }
         else if (name == "inputSidebarItemId") {
             inputSidebarItemId = value as! Int
@@ -302,8 +302,8 @@ public struct HGCContext: DialectContext {
         else if (name == "password") {
             password = value as! String
         }
-        else if (name == "repoURL") {
-            repoURL = value as! String
+        else if (name == "repository") {
+            repository = value as! String
         }
         else if (name == "selectedSidebarItemId") {
             selectedSidebarItemId = value as! Int
@@ -458,15 +458,15 @@ func hgcShouldResetPassword(_ c: HGCContext) -> HGCContext {
     return c
 }
 
-func hgcShouldResetRepoURL(_ c: HGCContext) -> HGCContext {
+func hgcShouldResetRepository(_ c: HGCContext) -> HGCContext {
     var c = c
 
     /* 1. Upon editing the repository location */
     if
-        c.recentField == F.inputRepoURL
+        c.recentField == F.inputRepository
     {
-        c.repoURL = c.inputRepoURL
-        c.recentField = F.repoURL
+        c.repository = c.inputRepository
+        c.recentField = F.repository
         return c
     }
 
@@ -568,7 +568,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetCountText,
         hgcShouldResetDidLaunch,
         hgcShouldResetPassword,
-        hgcShouldResetRepoURL,
+        hgcShouldResetRepository,
         hgcShouldResetSelectedSidebarItemId,
         hgcShouldResetSidebarItems,
         hgcShouldResetSkipCertValidation,
@@ -589,8 +589,9 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
+        F.didClickSave, { (c: HGCContext) in hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.password, { (c: HGCContext) in HGCVM.shared!.password = c.password },
-        F.repoURL, { (c: HGCContext) in HGCVM.shared!.repoURL = c.repoURL },
+        F.repository, { (c: HGCContext) in HGCVM.shared!.repository = c.repository },
         F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
         F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
         F.skipCertValidation, { (c: HGCContext) in HGCVM.shared!.skipCertValidation = c.skipCertValidation },

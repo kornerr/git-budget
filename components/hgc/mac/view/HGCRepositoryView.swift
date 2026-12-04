@@ -18,8 +18,8 @@ struct HGCRepositoryView: View {
             TextField(
                 "Enter URL or local path",
                 text: Binding(
-                    get: { vm.repoURL },
-                    set: { hgcSet(F.inputRepoURL, $0) }
+                    get: { vm.repository },
+                    set: { hgcSet(F.inputRepository, $0) }
                 )
             )
             Toggle(

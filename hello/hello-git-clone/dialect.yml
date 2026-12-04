@@ -41,12 +41,12 @@ HGCContext:
         didLaunch: Bool
         didSetup: Bool
         inputPassword: String
-        inputRepoURL: String
+        inputRepository: String
         inputSidebarItemId: Int
         inputSkipCertValidation: Bool
         inputUsername: String
         password: String
-        repoURL: String
+        repository: String
         selectedSidebarItemId: Int
         sidebarItems: [String]
         skipCertValidation: Bool
@@ -56,8 +56,9 @@ HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
+        - didClickSave: hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - password: HGCVM.shared!.password = c.password
-        - repoURL: HGCVM.shared!.repoURL = c.repoURL
+        - repository: HGCVM.shared!.repository = c.repository
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
         - skipCertValidation: HGCVM.shared!.skipCertValidation = c.skipCertValidation
@@ -99,12 +100,12 @@ HGCComponent:
                     c.recentField == F.inputPassword
                 then:
                     c.password = c.inputPassword
-        repoURL:
+        repository:
             1. Upon editing the repository location:
                 if:
-                    c.recentField == F.inputRepoURL
+                    c.recentField == F.inputRepository
                 then:
-                    c.repoURL = c.inputRepoURL
+                    c.repository = c.inputRepository
         selectedSidebarItemId:
             1. Upon launch:
                 if:
