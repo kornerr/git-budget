@@ -42,11 +42,13 @@ HGCContext:
         inputPassword: String
         inputRepoURL: String
         inputSidebarItemId: Int
+        inputSkipCertValidation: Bool
         inputUsername: String
         password: String
         repoURL: String
         selectedSidebarItemId: Int
         sidebarItems: [String]
+        skipCertValidation: Bool
         username: String
 
 HGCComponent:
@@ -57,6 +59,7 @@ HGCComponent:
         - repoURL: HGCVM.shared!.repoURL = c.repoURL
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
+        - skipCertValidation: HGCVM.shared!.skipCertValidation = c.skipCertValidation
         - username: HGCVM.shared!.username = c.username
     shoulds:
         count:
@@ -118,6 +121,12 @@ HGCComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.sidebarItems = HGC_SIDEBAR_ITEMS
+        skipCertValidation:
+            1. Upon toggling certificate validation:
+                if:
+                    c.recentField == F.inputSkipCertValidation
+                then:
+                    c.skipCertValidation = c.inputSkipCertValidation
         username:
             1. Upon editing the username:
                 if:

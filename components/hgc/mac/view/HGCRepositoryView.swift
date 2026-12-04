@@ -22,6 +22,14 @@ struct HGCRepositoryView: View {
                     set: { hgcSet(F.inputRepoURL, $0) }
                 )
             )
+            Toggle(
+                "Do not validate server certificate",
+                isOn: Binding(
+                    get: { vm.skipCertValidation },
+                    set: { hgcSet(F.inputSkipCertValidation, $0) }
+                )
+            )
+                .toggleStyle(.switch)
             Text("Username")
                 .font(.subheadline)
             TextField(

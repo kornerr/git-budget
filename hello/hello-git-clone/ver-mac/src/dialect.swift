@@ -128,11 +128,13 @@ public struct F {
     public static let inputPassword = "inputPassword"
     public static let inputRepoURL = "inputRepoURL"
     public static let inputSidebarItemId = "inputSidebarItemId"
+    public static let inputSkipCertValidation = "inputSkipCertValidation"
     public static let inputUsername = "inputUsername"
     public static let password = "password"
     public static let repoURL = "repoURL"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
+    public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
     public static let willSetupGit = "willSetupGit"
 
@@ -185,11 +187,13 @@ public struct HGCContext: DialectContext {
     public var inputPassword = String()
     public var inputRepoURL = String()
     public var inputSidebarItemId = Int()
+    public var inputSkipCertValidation = Bool()
     public var inputUsername = String()
     public var password = String()
     public var repoURL = String()
     public var selectedSidebarItemId = Int()
     public var sidebarItems = [String]()
+    public var skipCertValidation = Bool()
     public var username = String()
 
     public var recentField = ""
@@ -222,6 +226,9 @@ public struct HGCContext: DialectContext {
         else if (name == "inputSidebarItemId") {
             return inputSidebarItemId as! T
         }
+        else if (name == "inputSkipCertValidation") {
+            return inputSkipCertValidation as! T
+        }
         else if (name == "inputUsername") {
             return inputUsername as! T
         }
@@ -236,6 +243,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "sidebarItems") {
             return sidebarItems as! T
+        }
+        else if (name == "skipCertValidation") {
+            return skipCertValidation as! T
         }
         else if (name == "username") {
             return username as! T
@@ -275,6 +285,9 @@ public struct HGCContext: DialectContext {
         else if (name == "inputSidebarItemId") {
             inputSidebarItemId = value as! Int
         }
+        else if (name == "inputSkipCertValidation") {
+            inputSkipCertValidation = value as! Bool
+        }
         else if (name == "inputUsername") {
             inputUsername = value as! String
         }
@@ -289,6 +302,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "sidebarItems") {
             sidebarItems = value as! [String]
+        }
+        else if (name == "skipCertValidation") {
+            skipCertValidation = value as! Bool
         }
         else if (name == "username") {
             username = value as! String
@@ -494,6 +510,23 @@ func hgcShouldResetSidebarItems(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetSkipCertValidation(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon toggling certificate validation */
+    if
+        c.recentField == F.inputSkipCertValidation
+    {
+        c.skipCertValidation = c.inputSkipCertValidation
+        c.recentField = F.skipCertValidation
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func hgcShouldResetUsername(_ c: HGCContext) -> HGCContext {
     var c = c
 
@@ -530,6 +563,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetRepoURL,
         hgcShouldResetSelectedSidebarItemId,
         hgcShouldResetSidebarItems,
+        hgcShouldResetSkipCertValidation,
         hgcShouldResetUsername,
 
     ].forEach { f in
@@ -551,6 +585,7 @@ func hgcRegisterEffects(_ ctrl: DialectController) {
         F.repoURL, { (c: HGCContext) in HGCVM.shared!.repoURL = c.repoURL },
         F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
         F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
+        F.skipCertValidation, { (c: HGCContext) in HGCVM.shared!.skipCertValidation = c.skipCertValidation },
         F.username, { (c: HGCContext) in HGCVM.shared!.username = c.username },
 
     ])

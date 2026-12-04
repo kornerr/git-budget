@@ -10,6 +10,7 @@ final class HGCVM: ObservableObject {
     @Published var repoURL = ""
     @Published var selectedSidebarItemId = 0
     @Published var sidebarItems = [String]()
+    @Published var skipCertValidation = false
     @Published var username = ""
 
     static private(set) weak var shared: HGCVM?
