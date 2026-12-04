@@ -122,11 +122,13 @@ public struct F {
     public static let count = "count"
     public static let countText = "countText"
     public static let didClickIncrement = "didClickIncrement"
+    public static let didClickSync = "didClickSync"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
+    public static let inputPassword = "inputPassword"
     public static let inputRepoURL = "inputRepoURL"
     public static let inputSidebarItemId = "inputSidebarItemId"
-    public static let repoURL = "repoURL"
+    public static let inputUsername = "inputUsername"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let willSetupGit = "willSetupGit"
@@ -174,11 +176,13 @@ public struct HGCContext: DialectContext {
     public var count = Int()
     public var countText = String()
     public var didClickIncrement = Bool()
+    public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var inputPassword = String()
     public var inputRepoURL = String()
     public var inputSidebarItemId = Int()
-    public var repoURL = String()
+    public var inputUsername = String()
     public var selectedSidebarItemId = Int()
     public var sidebarItems = [String]()
 
@@ -194,11 +198,17 @@ public struct HGCContext: DialectContext {
         else if (name == "didClickIncrement") {
             return didClickIncrement as! T
         }
+        else if (name == "didClickSync") {
+            return didClickSync as! T
+        }
         else if (name == "didLaunch") {
             return didLaunch as! T
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "inputPassword") {
+            return inputPassword as! T
         }
         else if (name == "inputRepoURL") {
             return inputRepoURL as! T
@@ -206,8 +216,8 @@ public struct HGCContext: DialectContext {
         else if (name == "inputSidebarItemId") {
             return inputSidebarItemId as! T
         }
-        else if (name == "repoURL") {
-            return repoURL as! T
+        else if (name == "inputUsername") {
+            return inputUsername as! T
         }
         else if (name == "selectedSidebarItemId") {
             return selectedSidebarItemId as! T
@@ -232,11 +242,17 @@ public struct HGCContext: DialectContext {
         else if (name == "didClickIncrement") {
             didClickIncrement = value as! Bool
         }
+        else if (name == "didClickSync") {
+            didClickSync = value as! Bool
+        }
         else if (name == "didLaunch") {
             didLaunch = value as! Bool
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "inputPassword") {
+            inputPassword = value as! String
         }
         else if (name == "inputRepoURL") {
             inputRepoURL = value as! String
@@ -244,8 +260,8 @@ public struct HGCContext: DialectContext {
         else if (name == "inputSidebarItemId") {
             inputSidebarItemId = value as! Int
         }
-        else if (name == "repoURL") {
-            repoURL = value as! String
+        else if (name == "inputUsername") {
+            inputUsername = value as! String
         }
         else if (name == "selectedSidebarItemId") {
             selectedSidebarItemId = value as! Int
@@ -377,23 +393,6 @@ func hgcShouldResetDidLaunch(_ c: HGCContext) -> HGCContext {
     return c
 }
 
-func hgcShouldResetRepoURL(_ c: HGCContext) -> HGCContext {
-    var c = c
-
-    /* 1. Upon editing the repository location */
-    if
-        c.recentField == F.inputRepoURL
-    {
-        c.repoURL = c.inputRepoURL
-        c.recentField = F.repoURL
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
 func hgcShouldResetSelectedSidebarItemId(_ c: HGCContext) -> HGCContext {
     var c = c
 
@@ -452,7 +451,6 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetCount,
         hgcShouldResetCountText,
         hgcShouldResetDidLaunch,
-        hgcShouldResetRepoURL,
         hgcShouldResetSelectedSidebarItemId,
         hgcShouldResetSidebarItems,
 
@@ -471,8 +469,9 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
+        F.inputPassword, { (c: HGCContext) in HGCVM.shared!.inputPassword = c.inputPassword },
         F.inputRepoURL, { (c: HGCContext) in HGCVM.shared!.inputRepoURL = c.inputRepoURL },
-        F.repoURL, { (c: HGCContext) in HGCVM.shared!.repoURL = c.repoURL },
+        F.inputUsername, { (c: HGCContext) in HGCVM.shared!.inputUsername = c.inputUsername },
         F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
         F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
 

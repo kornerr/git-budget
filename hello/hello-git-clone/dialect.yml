@@ -36,10 +36,13 @@ HGCContext:
         count: Int
         countText: String
         didClickIncrement: Bool
+        didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
+        inputPassword: String
         inputRepoURL: String
         inputSidebarItemId: Int
+        inputUsername: String
         selectedSidebarItemId: Int
         sidebarItems: [String]
 
@@ -47,7 +50,9 @@ HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
+        - inputPassword: HGCVM.shared!.inputPassword = c.inputPassword
         - inputRepoURL: HGCVM.shared!.inputRepoURL = c.inputRepoURL
+        - inputUsername: HGCVM.shared!.inputUsername = c.inputUsername
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
     shoulds:

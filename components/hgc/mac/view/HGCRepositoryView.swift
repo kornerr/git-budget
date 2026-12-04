@@ -31,17 +31,17 @@ struct HGCRepositoryView: View {
                     set: { hgcSet(F.inputUsername, $0) }
                 )
             )
-            SecureText("Password")
+            Text("Password")
                 .font(.callout)
-            TextField(
+            SecureField(
                 "Enter password or token",
                 text: Binding(
                     get: { vm.inputPassword },
                     set: { hgcSet(F.inputPassword, $0) }
                 )
             )
-            Button(action: hgcSet(F.didPressSync, true) }) {
-                Text("Sync")
+            Button("Sync") {
+                hgcSet(F.didClickSync, true)
             }
         }
             .frame(maxWidth: 420)
