@@ -7,7 +7,6 @@
 final class HGCVM: ObservableObject {
     @Published var countText = ""
     @Published var inputRepoURL = ""
-    @Published var repoURL = ""
     @Published var selectedSidebarItemId = 0
     @Published var sidebarItems = [String]()
 

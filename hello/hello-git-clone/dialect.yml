@@ -40,7 +40,6 @@ HGCContext:
         didSetup: Bool
         inputRepoURL: String
         inputSidebarItemId: Int
-        repoURL: String
         selectedSidebarItemId: Int
         sidebarItems: [String]
 
@@ -49,7 +48,6 @@ HGCComponent:
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
         - inputRepoURL: HGCVM.shared!.inputRepoURL = c.inputRepoURL
-        - repoURL: HGCVM.shared!.repoURL = c.repoURL
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
     shoulds:
@@ -83,12 +81,6 @@ HGCComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        repoURL:
-            1. Upon editing the repository location:
-                if:
-                    c.recentField == F.inputRepoURL
-                then:
-                    c.repoURL = c.inputRepoURL
         selectedSidebarItemId:
             1. Upon launch:
                 if:

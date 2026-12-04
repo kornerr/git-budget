@@ -16,12 +16,33 @@ struct HGCRepositoryView: View {
             Text("Repository")
                 .font(.headline)
             TextField(
-                "URL or local path",
+                "Enter URL or local path",
                 text: Binding(
                     get: { vm.inputRepoURL },
                     set: { hgcSet(F.inputRepoURL, $0) }
                 )
             )
+            Text("Username")
+                .font(.subheadline)
+            TextField(
+                "Enter username",
+                text: Binding(
+                    get: { vm.inputUsername },
+                    set: { hgcSet(F.inputUsername, $0) }
+                )
+            )
+            SecureText("Password")
+                .font(.callout)
+            TextField(
+                "Enter password or token",
+                text: Binding(
+                    get: { vm.inputPassword },
+                    set: { hgcSet(F.inputPassword, $0) }
+                )
+            )
+            Button(action: hgcSet(F.didPressSync, true) }) {
+                Text("Sync")
+            }
         }
             .frame(maxWidth: 420)
             .padding(40)
