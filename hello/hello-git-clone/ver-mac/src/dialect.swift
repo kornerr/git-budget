@@ -380,11 +380,11 @@ func hgcShouldResetDidLaunch(_ c: HGCContext) -> HGCContext {
 func hgcShouldResetRepoURL(_ c: HGCContext) -> HGCContext {
     var c = c
 
-    /* 1. Upon editing the repository URL */
+    /* 1. Upon editing the repository location */
     if
         c.recentField == F.inputRepoURL
     {
-        c.repoURL = hgcValidatedRepoURL(c.inputRepoURL)
+        c.repoURL = c.inputRepoURL
         c.recentField = F.repoURL
         return c
     }

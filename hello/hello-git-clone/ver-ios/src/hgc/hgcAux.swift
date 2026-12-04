@@ -1,1 +1,0 @@
-../../../../../components/hgc/hgcAux.swift

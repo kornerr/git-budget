@@ -84,11 +84,11 @@ HGCComponent:
                 then:
                     c.didLaunch = true
         repoURL:
-            1. Upon editing the repository URL:
+            1. Upon editing the repository location:
                 if:
                     c.recentField == F.inputRepoURL
                 then:
-                    c.repoURL = hgcValidatedRepoURL(c.inputRepoURL)
+                    c.repoURL = c.inputRepoURL
         selectedSidebarItemId:
             1. Upon launch:
                 if:
