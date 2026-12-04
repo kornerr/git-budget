@@ -36,6 +36,7 @@ HGCContext:
         count: Int
         countText: String
         didClickIncrement: Bool
+        didClickSave: Bool
         didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool

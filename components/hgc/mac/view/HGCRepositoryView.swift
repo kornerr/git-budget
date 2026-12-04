@@ -31,7 +31,7 @@ struct HGCRepositoryView: View {
             )
                 .toggleStyle(.switch)
             Text("Username")
-                .font(.subheadline)
+                .font(.body)
             TextField(
                 "Enter username",
                 text: Binding(
@@ -40,7 +40,7 @@ struct HGCRepositoryView: View {
                 )
             )
             Text("Password")
-                .font(.callout)
+                .font(.body)
             SecureField(
                 "Enter password or token",
                 text: Binding(
@@ -48,6 +48,9 @@ struct HGCRepositoryView: View {
                     set: { hgcSet(F.inputPassword, $0) }
                 )
             )
+            Button("Save") {
+                hgcSet(F.didClickSave, true)
+            }
             Button("Sync") {
                 hgcSet(F.didClickSync, true)
             }

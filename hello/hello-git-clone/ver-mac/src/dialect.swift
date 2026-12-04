@@ -122,6 +122,7 @@ public struct F {
     public static let count = "count"
     public static let countText = "countText"
     public static let didClickIncrement = "didClickIncrement"
+    public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
@@ -181,6 +182,7 @@ public struct HGCContext: DialectContext {
     public var count = Int()
     public var countText = String()
     public var didClickIncrement = Bool()
+    public var didClickSave = Bool()
     public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -207,6 +209,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didClickIncrement") {
             return didClickIncrement as! T
+        }
+        else if (name == "didClickSave") {
+            return didClickSave as! T
         }
         else if (name == "didClickSync") {
             return didClickSync as! T
@@ -266,6 +271,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didClickIncrement") {
             didClickIncrement = value as! Bool
+        }
+        else if (name == "didClickSave") {
+            didClickSave = value as! Bool
         }
         else if (name == "didClickSync") {
             didClickSync = value as! Bool
