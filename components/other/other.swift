@@ -10,10 +10,14 @@ func otherPrintStderr(_ txt: String) {
 /// Print each key/value processed by a controller into stderr
 func otherSetupConsoleLogging(
     _ ctrl: DialectController,
-    _ prefix: String
+    _ prefix: String,
+    _ redactedFields: Set<String> = []
 ) {
     ctrl.registerCallback { c -> Void in
-        let value = c.fieldAny(c.recentField)
+        var value = c.fieldAny(c.recentField)
+        if redactedFields.contains(c.recentField) {
+            value = "<redacted>"
+        }
         let line = "ИГР \(prefix) k/v: '\(c.recentField)'/'\(value)'"
         otherPrintStderr(line)
     }

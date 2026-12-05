@@ -122,16 +122,159 @@ public struct F {
     public static let count = "count"
     public static let countText = "countText"
     public static let didClickIncrement = "didClickIncrement"
+    public static let didClickSave = "didClickSave"
+    public static let didClickSync = "didClickSync"
+    public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
+    public static let error = "error"
+    public static let hasDstDir = "hasDstDir"
+    public static let inputPassword = "inputPassword"
+    public static let inputRepository = "inputRepository"
+    public static let inputSidebarItemId = "inputSidebarItemId"
+    public static let inputSkipCertValidation = "inputSkipCertValidation"
+    public static let inputUsername = "inputUsername"
+    public static let password = "password"
+    public static let repository = "repository"
+    public static let selectedSidebarItemId = "selectedSidebarItemId"
+    public static let sidebarItems = "sidebarItems"
+    public static let skipCertValidation = "skipCertValidation"
+    public static let username = "username"
+    public static let willCheckDstDir = "willCheckDstDir"
+    public static let willCreateDstDir = "willCreateDstDir"
+    public static let willLoadRepoDetails = "willLoadRepoDetails"
+    public static let willSetupGit = "willSetupGit"
+    public static let willSync = "willSync"
 
 }
+public struct GitContext: DialectContext {
+    public var didCreateDstDir = Bool()
+    public var didLaunch = Bool()
+    public var didSetup = Bool()
+    public var error = String()
+    public var hasDstDir = Bool()
+    public var password = String()
+    public var repository = String()
+    public var skipCertValidation = Bool()
+    public var username = String()
+    public var willCheckDstDir = Bool()
+    public var willCreateDstDir = Bool()
+    public var willSetupGit = Bool()
+    public var willSync = Bool()
+
+    public var recentField = ""
+
+    public func field<T>(_ name: String) -> T {
+        if (name == "didCreateDstDir") {
+            return didCreateDstDir as! T
+        }
+        else if (name == "didLaunch") {
+            return didLaunch as! T
+        }
+        else if (name == "didSetup") {
+            return didSetup as! T
+        }
+        else if (name == "error") {
+            return error as! T
+        }
+        else if (name == "hasDstDir") {
+            return hasDstDir as! T
+        }
+        else if (name == "password") {
+            return password as! T
+        }
+        else if (name == "repository") {
+            return repository as! T
+        }
+        else if (name == "skipCertValidation") {
+            return skipCertValidation as! T
+        }
+        else if (name == "username") {
+            return username as! T
+        }
+        else if (name == "willCheckDstDir") {
+            return willCheckDstDir as! T
+        }
+        else if (name == "willCreateDstDir") {
+            return willCreateDstDir as! T
+        }
+        else if (name == "willSetupGit") {
+            return willSetupGit as! T
+        }
+        else if (name == "willSync") {
+            return willSync as! T
+        }
+
+        return "unknown-field-name" as! T
+    }
+
+    public mutating func setField(
+        _ name: String,
+        _ value: Any
+    ) {
+        if (name == "didCreateDstDir") {
+            didCreateDstDir = value as! Bool
+        }
+        else if (name == "didLaunch") {
+            didLaunch = value as! Bool
+        }
+        else if (name == "didSetup") {
+            didSetup = value as! Bool
+        }
+        else if (name == "error") {
+            error = value as! String
+        }
+        else if (name == "hasDstDir") {
+            hasDstDir = value as! Bool
+        }
+        else if (name == "password") {
+            password = value as! String
+        }
+        else if (name == "repository") {
+            repository = value as! String
+        }
+        else if (name == "skipCertValidation") {
+            skipCertValidation = value as! Bool
+        }
+        else if (name == "username") {
+            username = value as! String
+        }
+        else if (name == "willCheckDstDir") {
+            willCheckDstDir = value as! Bool
+        }
+        else if (name == "willCreateDstDir") {
+            willCreateDstDir = value as! Bool
+        }
+        else if (name == "willSetupGit") {
+            willSetupGit = value as! Bool
+        }
+        else if (name == "willSync") {
+            willSync = value as! Bool
+        }
+
+    }
+}
+
 public struct HGCContext: DialectContext {
     public var count = Int()
     public var countText = String()
     public var didClickIncrement = Bool()
+    public var didClickSave = Bool()
+    public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var inputPassword = String()
+    public var inputRepository = String()
+    public var inputSidebarItemId = Int()
+    public var inputSkipCertValidation = Bool()
+    public var inputUsername = String()
+    public var password = String()
+    public var repository = String()
+    public var selectedSidebarItemId = Int()
+    public var sidebarItems = [String]()
+    public var skipCertValidation = Bool()
+    public var username = String()
+    public var willLoadRepoDetails = Bool()
 
     public var recentField = ""
 
@@ -145,11 +288,53 @@ public struct HGCContext: DialectContext {
         else if (name == "didClickIncrement") {
             return didClickIncrement as! T
         }
+        else if (name == "didClickSave") {
+            return didClickSave as! T
+        }
+        else if (name == "didClickSync") {
+            return didClickSync as! T
+        }
         else if (name == "didLaunch") {
             return didLaunch as! T
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "inputPassword") {
+            return inputPassword as! T
+        }
+        else if (name == "inputRepository") {
+            return inputRepository as! T
+        }
+        else if (name == "inputSidebarItemId") {
+            return inputSidebarItemId as! T
+        }
+        else if (name == "inputSkipCertValidation") {
+            return inputSkipCertValidation as! T
+        }
+        else if (name == "inputUsername") {
+            return inputUsername as! T
+        }
+        else if (name == "password") {
+            return password as! T
+        }
+        else if (name == "repository") {
+            return repository as! T
+        }
+        else if (name == "selectedSidebarItemId") {
+            return selectedSidebarItemId as! T
+        }
+        else if (name == "sidebarItems") {
+            return sidebarItems as! T
+        }
+        else if (name == "skipCertValidation") {
+            return skipCertValidation as! T
+        }
+        else if (name == "username") {
+            return username as! T
+        }
+        else if (name == "willLoadRepoDetails") {
+            return willLoadRepoDetails as! T
         }
 
         return "unknown-field-name" as! T
@@ -168,14 +353,63 @@ public struct HGCContext: DialectContext {
         else if (name == "didClickIncrement") {
             didClickIncrement = value as! Bool
         }
+        else if (name == "didClickSave") {
+            didClickSave = value as! Bool
+        }
+        else if (name == "didClickSync") {
+            didClickSync = value as! Bool
+        }
         else if (name == "didLaunch") {
             didLaunch = value as! Bool
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
+        else if (name == "inputPassword") {
+            inputPassword = value as! String
+        }
+        else if (name == "inputRepository") {
+            inputRepository = value as! String
+        }
+        else if (name == "inputSidebarItemId") {
+            inputSidebarItemId = value as! Int
+        }
+        else if (name == "inputSkipCertValidation") {
+            inputSkipCertValidation = value as! Bool
+        }
+        else if (name == "inputUsername") {
+            inputUsername = value as! String
+        }
+        else if (name == "password") {
+            password = value as! String
+        }
+        else if (name == "repository") {
+            repository = value as! String
+        }
+        else if (name == "selectedSidebarItemId") {
+            selectedSidebarItemId = value as! Int
+        }
+        else if (name == "sidebarItems") {
+            sidebarItems = value as! [String]
+        }
+        else if (name == "skipCertValidation") {
+            skipCertValidation = value as! Bool
+        }
+        else if (name == "username") {
+            username = value as! String
+        }
+        else if (name == "willLoadRepoDetails") {
+            willLoadRepoDetails = value as! Bool
+        }
 
     }
+}
+
+public func gitSet(
+    _ key: String,
+    _ value: Any
+) {
+    GitComponent.singleton!.ctrl.set(key, value)
 }
 
 public func hgcSet(
@@ -183,6 +417,105 @@ public func hgcSet(
     _ value: Any
 ) {
     HGCComponent.singleton!.ctrl.set(key, value)
+}
+
+func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Only once during the first setup */
+    if
+        c.recentField == F.didSetup &&
+        c.didLaunch == false
+    {
+        c.didLaunch = true
+        c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetError(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon dst dir creation failure */
+    if
+        c.recentField == F.didCreateDstDir &&
+        !c.didCreateDstDir
+    {
+        c.error = "Could not create destination directory"
+        c.recentField = F.error
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillCheckDstDir(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon first sync */
+    if
+        c.recentField == F.willSync &&
+        !c.hasDstDir
+    {
+        c.willCheckDstDir = true
+        c.recentField = F.willCheckDstDir
+        return c
+    }
+
+    /* 2. Upon dst dir creation */
+    if
+        c.recentField == F.didCreateDstDir &&
+        c.didCreateDstDir
+    {
+        c.willCheckDstDir = true
+        c.recentField = F.willCheckDstDir
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillCreateDstDir(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon no dst dir */
+    if
+        c.recentField == F.hasDstDir &&
+        !c.hasDstDir
+    {
+        c.willCreateDstDir = true
+        c.recentField = F.willCreateDstDir
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillSetupGit(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.willSetupGit = true
+        c.recentField = F.willSetupGit
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
 }
 
 func hgcShouldResetCount(_ c: HGCContext) -> HGCContext {
@@ -256,20 +589,191 @@ func hgcShouldResetDidLaunch(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetPassword(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing the password */
+    if
+        c.recentField == F.inputPassword
+    {
+        c.password = c.inputPassword
+        c.recentField = F.password
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetRepository(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing the repository location */
+    if
+        c.recentField == F.inputRepository
+    {
+        c.repository = c.inputRepository
+        c.recentField = F.repository
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetSelectedSidebarItemId(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.selectedSidebarItemId = 0
+        c.recentField = F.selectedSidebarItemId
+        return c
+    }
+
+    /* 2. Upon user selection */
+    if
+        c.recentField == F.inputSidebarItemId
+    {
+        c.selectedSidebarItemId = c.inputSidebarItemId
+        c.recentField = F.selectedSidebarItemId
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetSidebarItems(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.sidebarItems = HGC_SIDEBAR_ITEMS
+        c.recentField = F.sidebarItems
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetSkipCertValidation(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon toggling certificate validation */
+    if
+        c.recentField == F.inputSkipCertValidation
+    {
+        c.skipCertValidation = c.inputSkipCertValidation
+        c.recentField = F.skipCertValidation
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetUsername(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing the username */
+    if
+        c.recentField == F.inputUsername
+    {
+        c.username = c.inputUsername
+        c.recentField = F.username
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func hgcShouldResetWillLoadRepoDetails(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.willLoadRepoDetails = true
+        c.recentField = F.willLoadRepoDetails
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitRegisterShoulds(_ ctrl: DialectController) {
+    [
+        gitShouldResetDidLaunch,
+        gitShouldResetError,
+        gitShouldResetWillCheckDstDir,
+        gitShouldResetWillCreateDstDir,
+        gitShouldResetWillSetupGit,
+
+    ].forEach { f in
+        ctrl.registerFunction { c in f(c as! GitContext) }
+    }
+}
+
 func hgcRegisterShoulds(_ ctrl: DialectController) {
     [
         hgcShouldResetCount,
         hgcShouldResetCountText,
         hgcShouldResetDidLaunch,
+        hgcShouldResetPassword,
+        hgcShouldResetRepository,
+        hgcShouldResetSelectedSidebarItemId,
+        hgcShouldResetSidebarItems,
+        hgcShouldResetSkipCertValidation,
+        hgcShouldResetUsername,
+        hgcShouldResetWillLoadRepoDetails,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGCContext) }
     }
 }
 
+func gitRegisterEffects(_ ctrl: DialectController) {
+    let _: GitContext? = registerOneliners(ctrl, [
+        F.error, { (c: GitContext) in gitReportError(c.error) },
+        F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
+        F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir() },
+        F.willSetupGit, { (c: GitContext) in gitSetup() },
+
+    ])
+}
+
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
+        F.didClickSave, { (c: HGCContext) in hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
+        F.didClickSync, { (c: HGCContext) in gitSet(F.willSync, true) },
+        F.password, { (c: HGCContext) in HGCVM.shared!.password = c.password },
+        F.password, { (c: HGCContext) in gitSet(F.password, c.password) },
+        F.repository, { (c: HGCContext) in HGCVM.shared!.repository = c.repository },
+        F.repository, { (c: HGCContext) in gitSet(F.repository, c.repository) },
+        F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
+        F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
+        F.skipCertValidation, { (c: HGCContext) in HGCVM.shared!.skipCertValidation = c.skipCertValidation },
+        F.skipCertValidation, { (c: HGCContext) in gitSet(F.skipCertValidation, c.skipCertValidation) },
+        F.username, { (c: HGCContext) in HGCVM.shared!.username = c.username },
+        F.username, { (c: HGCContext) in gitSet(F.username, c.username) },
+        F.willLoadRepoDetails, { (c: HGCContext) in hgcLoadRepoDetails() },
 
     ])
 }

@@ -4,19 +4,112 @@ output:
     ver-mac/src/dialect.swift:
         type: swift
 
+GitContext:
+    type: context
+    fields:
+        didCreateDstDir: Bool
+        didLaunch: Bool
+        didSetup: Bool
+        error: String
+        hasDstDir: Bool
+        password: String
+        repository: String
+        skipCertValidation: Bool
+        username: String
+        willCheckDstDir: Bool
+        willCreateDstDir: Bool
+        willSetupGit: Bool
+        willSync: Bool
+
+GitComponent:
+    type: component
+    oneliners:
+        - error: gitReportError(c.error)
+        - willCheckDstDir: gitCheckDstDir()
+        - willCreateDstDir: gitCreateDstDir()
+        - willSetupGit: gitSetup()
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+        error:
+            1. Upon dst dir creation failure:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    !c.didCreateDstDir
+                then:
+                    c.error = "Could not create destination directory"
+        willCheckDstDir:
+            1. Upon first sync:
+                if:
+                    c.recentField == F.willSync &&
+                    !c.hasDstDir
+                then:
+                    c.willCheckDstDir = true
+            2. Upon dst dir creation:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    c.didCreateDstDir
+                then:
+                    c.willCheckDstDir = true
+        willCreateDstDir:
+            1. Upon no dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    !c.hasDstDir
+                then:
+                    c.willCreateDstDir = true
+        willSetupGit:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willSetupGit = true
+
 HGCContext:
     type: context
     fields:
         count: Int
         countText: String
         didClickIncrement: Bool
+        didClickSave: Bool
+        didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
+        inputPassword: String
+        inputRepository: String
+        inputSidebarItemId: Int
+        inputSkipCertValidation: Bool
+        inputUsername: String
+        password: String
+        repository: String
+        selectedSidebarItemId: Int
+        sidebarItems: [String]
+        skipCertValidation: Bool
+        username: String
+        willLoadRepoDetails: Bool
 
 HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
+        - didClickSave: hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
+        - didClickSync: gitSet(F.willSync, true)
+        - password: HGCVM.shared!.password = c.password
+        - password: gitSet(F.password, c.password)
+        - repository: HGCVM.shared!.repository = c.repository
+        - repository: gitSet(F.repository, c.repository)
+        - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
+        - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
+        - skipCertValidation: HGCVM.shared!.skipCertValidation = c.skipCertValidation
+        - skipCertValidation: gitSet(F.skipCertValidation, c.skipCertValidation)
+        - username: HGCVM.shared!.username = c.username
+        - username: gitSet(F.username, c.username)
+        - willLoadRepoDetails: hgcLoadRepoDetails()
     shoulds:
         count:
             1. Upon hitting 7:
@@ -48,3 +141,50 @@ HGCComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        password:
+            1. Upon editing the password:
+                if:
+                    c.recentField == F.inputPassword
+                then:
+                    c.password = c.inputPassword
+        repository:
+            1. Upon editing the repository location:
+                if:
+                    c.recentField == F.inputRepository
+                then:
+                    c.repository = c.inputRepository
+        selectedSidebarItemId:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.selectedSidebarItemId = 0
+            2. Upon user selection:
+                if:
+                    c.recentField == F.inputSidebarItemId
+                then:
+                    c.selectedSidebarItemId = c.inputSidebarItemId
+        sidebarItems:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.sidebarItems = HGC_SIDEBAR_ITEMS
+        skipCertValidation:
+            1. Upon toggling certificate validation:
+                if:
+                    c.recentField == F.inputSkipCertValidation
+                then:
+                    c.skipCertValidation = c.inputSkipCertValidation
+        username:
+            1. Upon editing the username:
+                if:
+                    c.recentField == F.inputUsername
+                then:
+                    c.username = c.inputUsername
+        willLoadRepoDetails:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willLoadRepoDetails = true

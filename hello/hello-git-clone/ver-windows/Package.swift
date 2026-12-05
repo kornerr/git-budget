@@ -17,6 +17,9 @@ let package = Package(
                 .product(name: "WinUIBackend", package: "swift-cross-ui")
             ],
             path: "src",
+            resources: [
+                .copy("res/SyncIcon.png")
+            ],
             linkerSettings: [
                 .unsafeFlags(["-Xlinker", "\(resDir)/AppIcon.res"])
             ]
