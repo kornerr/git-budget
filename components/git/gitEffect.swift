@@ -10,7 +10,10 @@ func gitCheckDstDir() {
         .appendingPathComponent(GIT_APP_DIR, isDirectory: true)
         .appendingPathComponent(GIT_REPO, isDirectory: true)
     var isDirectory: ObjCBool = false
-    let exists = dstDir.map { fm.fileExists(atPath: $0.path, isDirectory: &isDirectory) } ?? false
+    var exists = false
+    if let dstDir {
+        exists = fm.fileExists(atPath: dstDir.path, isDirectory: &isDirectory)
+    }
     gitSet(F.hasDstDir, exists && isDirectory.boolValue)
 }
 
