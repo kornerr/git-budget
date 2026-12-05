@@ -7,6 +7,7 @@ output:
 GitContext:
     type: context
     fields:
+        didCreateDstDir: Bool
         didLaunch: Bool
         didSetup: Bool
         hasDstDir: Bool
@@ -15,6 +16,7 @@ GitContext:
         skipCertValidation: Bool
         username: String
         willCheckDstDir: Bool
+        willCreateDstDir: Bool
         willSetupGit: Bool
         willSync: Bool
 
@@ -22,6 +24,7 @@ GitComponent:
     type: component
     oneliners:
         - willCheckDstDir: gitCheckDstDir()
+        - willCreateDstDir: gitCreateDstDir()
         - willSetupGit: gitSetup()
     shoulds:
         didLaunch:
@@ -32,11 +35,25 @@ GitComponent:
                 then:
                     c.didLaunch = true
         willCheckDstDir:
-            1. Upon sync:
+            1. Upon first sync:
                 if:
-                    c.recentField == F.willSync
+                    c.recentField == F.willSync &&
+                    !c.hasDstDir
                 then:
                     c.willCheckDstDir = true
+            2. Upon dst dir creation:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    c.didCreateDstDir
+                then:
+                    c.willCheckDstDir = true
+        willCreateDstDir:
+            1. Upon no dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    !c.hasDstDir
+                then:
+                    c.willCreateDstDir = true
         willSetupGit:
             1. Upon launch:
                 if:

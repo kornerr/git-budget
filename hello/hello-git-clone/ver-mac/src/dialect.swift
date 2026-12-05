@@ -124,6 +124,7 @@ public struct F {
     public static let didClickIncrement = "didClickIncrement"
     public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
+    public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
     public static let hasDstDir = "hasDstDir"
@@ -139,12 +140,14 @@ public struct F {
     public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
     public static let willCheckDstDir = "willCheckDstDir"
+    public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
 
 }
 public struct GitContext: DialectContext {
+    public var didCreateDstDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
     public var hasDstDir = Bool()
@@ -153,13 +156,17 @@ public struct GitContext: DialectContext {
     public var skipCertValidation = Bool()
     public var username = String()
     public var willCheckDstDir = Bool()
+    public var willCreateDstDir = Bool()
     public var willSetupGit = Bool()
     public var willSync = Bool()
 
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didLaunch") {
+        if (name == "didCreateDstDir") {
+            return didCreateDstDir as! T
+        }
+        else if (name == "didLaunch") {
             return didLaunch as! T
         }
         else if (name == "didSetup") {
@@ -183,6 +190,9 @@ public struct GitContext: DialectContext {
         else if (name == "willCheckDstDir") {
             return willCheckDstDir as! T
         }
+        else if (name == "willCreateDstDir") {
+            return willCreateDstDir as! T
+        }
         else if (name == "willSetupGit") {
             return willSetupGit as! T
         }
@@ -197,7 +207,10 @@ public struct GitContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didLaunch") {
+        if (name == "didCreateDstDir") {
+            didCreateDstDir = value as! Bool
+        }
+        else if (name == "didLaunch") {
             didLaunch = value as! Bool
         }
         else if (name == "didSetup") {
@@ -220,6 +233,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCheckDstDir") {
             willCheckDstDir = value as! Bool
+        }
+        else if (name == "willCreateDstDir") {
+            willCreateDstDir = value as! Bool
         }
         else if (name == "willSetupGit") {
             willSetupGit = value as! Bool
@@ -416,12 +432,41 @@ func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
 func gitShouldResetWillCheckDstDir(_ c: GitContext) -> GitContext {
     var c = c
 
-    /* 1. Upon sync */
+    /* 1. Upon first sync */
     if
-        c.recentField == F.willSync
+        c.recentField == F.willSync &&
+        !c.hasDstDir
     {
         c.willCheckDstDir = true
         c.recentField = F.willCheckDstDir
+        return c
+    }
+
+    /* 2. Upon dst dir creation */
+    if
+        c.recentField == F.didCreateDstDir &&
+        c.didCreateDstDir
+    {
+        c.willCheckDstDir = true
+        c.recentField = F.willCheckDstDir
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillCreateDstDir(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon no dst dir */
+    if
+        c.recentField == F.hasDstDir &&
+        !c.hasDstDir
+    {
+        c.willCreateDstDir = true
+        c.recentField = F.willCreateDstDir
         return c
     }
 
@@ -650,6 +695,7 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
         gitShouldResetWillCheckDstDir,
+        gitShouldResetWillCreateDstDir,
         gitShouldResetWillSetupGit,
 
     ].forEach { f in
@@ -678,6 +724,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
+        F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 
     ])
