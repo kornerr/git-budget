@@ -126,6 +126,7 @@ public struct F {
     public static let didClickSync = "didClickSync"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
+    public static let hasDstDir = "hasDstDir"
     public static let inputPassword = "inputPassword"
     public static let inputRepository = "inputRepository"
     public static let inputSidebarItemId = "inputSidebarItemId"
@@ -137,18 +138,23 @@ public struct F {
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
+    public static let willCheckDstDir = "willCheckDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willSetupGit = "willSetupGit"
+    public static let willSync = "willSync"
 
 }
 public struct GitContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var hasDstDir = Bool()
     public var password = String()
     public var repository = String()
     public var skipCertValidation = Bool()
     public var username = String()
+    public var willCheckDstDir = Bool()
     public var willSetupGit = Bool()
+    public var willSync = Bool()
 
     public var recentField = ""
 
@@ -158,6 +164,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "hasDstDir") {
+            return hasDstDir as! T
         }
         else if (name == "password") {
             return password as! T
@@ -171,8 +180,14 @@ public struct GitContext: DialectContext {
         else if (name == "username") {
             return username as! T
         }
+        else if (name == "willCheckDstDir") {
+            return willCheckDstDir as! T
+        }
         else if (name == "willSetupGit") {
             return willSetupGit as! T
+        }
+        else if (name == "willSync") {
+            return willSync as! T
         }
 
         return "unknown-field-name" as! T
@@ -188,6 +203,9 @@ public struct GitContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
+        else if (name == "hasDstDir") {
+            hasDstDir = value as! Bool
+        }
         else if (name == "password") {
             password = value as! String
         }
@@ -200,8 +218,14 @@ public struct GitContext: DialectContext {
         else if (name == "username") {
             username = value as! String
         }
+        else if (name == "willCheckDstDir") {
+            willCheckDstDir = value as! Bool
+        }
         else if (name == "willSetupGit") {
             willSetupGit = value as! Bool
+        }
+        else if (name == "willSync") {
+            willSync = value as! Bool
         }
 
     }
@@ -381,6 +405,23 @@ func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     {
         c.didLaunch = true
         c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillCheckDstDir(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon sync */
+    if
+        c.recentField == F.willSync
+    {
+        c.willCheckDstDir = true
+        c.recentField = F.willCheckDstDir
         return c
     }
 
@@ -608,6 +649,7 @@ func hgcShouldResetWillLoadRepoDetails(_ c: HGCContext) -> HGCContext {
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
+        gitShouldResetWillCheckDstDir,
         gitShouldResetWillSetupGit,
 
     ].forEach { f in
@@ -635,6 +677,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
 
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
+        F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 
     ])
@@ -644,6 +687,7 @@ func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
         F.didClickSave, { (c: HGCContext) in hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
+        F.didClickSync, { (c: HGCContext) in gitSet(F.willSync, true) },
         F.password, { (c: HGCContext) in HGCVM.shared!.password = c.password },
         F.password, { (c: HGCContext) in gitSet(F.password, c.password) },
         F.repository, { (c: HGCContext) in HGCVM.shared!.repository = c.repository },

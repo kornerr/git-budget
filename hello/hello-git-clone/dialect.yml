@@ -9,15 +9,19 @@ GitContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        hasDstDir: Bool
         password: String
         repository: String
         skipCertValidation: Bool
         username: String
+        willCheckDstDir: Bool
         willSetupGit: Bool
+        willSync: Bool
 
 GitComponent:
     type: component
     oneliners:
+        - willCheckDstDir: gitCheckDstDir()
         - willSetupGit: gitSetup()
     shoulds:
         didLaunch:
@@ -27,6 +31,12 @@ GitComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        willCheckDstDir:
+            1. Upon sync:
+                if:
+                    c.recentField == F.willSync
+                then:
+                    c.willCheckDstDir = true
         willSetupGit:
             1. Upon launch:
                 if:
@@ -62,6 +72,7 @@ HGCComponent:
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
         - didClickSave: hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
+        - didClickSync: gitSet(F.willSync, true)
         - password: HGCVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HGCVM.shared!.repository = c.repository
