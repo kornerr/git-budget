@@ -1,1 +1,1 @@
-../../../../../components/git/mac/gitEffect.swift
+../../../../../components/git/gitEffect.swift
