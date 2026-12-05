@@ -17,11 +17,11 @@ func gitCheckDstDir() {
 
 func gitCreateDstDir() {
     let fm = FileManager.default
-    var created = false
+    var ok = false
     if let dstDir = gitDstDir(fm) {
-        created = (try? fm.createDirectory(at: dstDir, withIntermediateDirectories: true)) != nil
+        ok = (try? fm.createDirectory(at: dstDir, withIntermediateDirectories: true)) != nil
     }
-    gitSet(F.didCreateDstDir, created)
+    gitSet(F.didCreateDstDir, ok)
 }
 
 func gitSetup() {
