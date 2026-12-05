@@ -51,6 +51,7 @@ HGCContext:
         sidebarItems: [String]
         skipCertValidation: Bool
         username: String
+        willLoadRepoDetails: Bool
 
 HGCComponent:
     type: component
@@ -63,6 +64,7 @@ HGCComponent:
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
         - skipCertValidation: HGCVM.shared!.skipCertValidation = c.skipCertValidation
         - username: HGCVM.shared!.username = c.username
+        - willLoadRepoDetails: hgcLoadRepoDetails()
     shoulds:
         count:
             1. Upon hitting 7:
@@ -135,3 +137,9 @@ HGCComponent:
                     c.recentField == F.inputUsername
                 then:
                     c.username = c.inputUsername
+        willLoadRepoDetails:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willLoadRepoDetails = true

@@ -137,6 +137,7 @@ public struct F {
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
+    public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willSetupGit = "willSetupGit"
 
 }
@@ -197,6 +198,7 @@ public struct HGCContext: DialectContext {
     public var sidebarItems = [String]()
     public var skipCertValidation = Bool()
     public var username = String()
+    public var willLoadRepoDetails = Bool()
 
     public var recentField = ""
 
@@ -254,6 +256,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "username") {
             return username as! T
+        }
+        else if (name == "willLoadRepoDetails") {
+            return willLoadRepoDetails as! T
         }
 
         return "unknown-field-name" as! T
@@ -316,6 +321,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "username") {
             username = value as! String
+        }
+        else if (name == "willLoadRepoDetails") {
+            willLoadRepoDetails = value as! Bool
         }
 
     }
@@ -552,6 +560,23 @@ func hgcShouldResetUsername(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetWillLoadRepoDetails(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.willLoadRepoDetails = true
+        c.recentField = F.willLoadRepoDetails
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -573,6 +598,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetSidebarItems,
         hgcShouldResetSkipCertValidation,
         hgcShouldResetUsername,
+        hgcShouldResetWillLoadRepoDetails,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGCContext) }
@@ -596,6 +622,7 @@ func hgcRegisterEffects(_ ctrl: DialectController) {
         F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
         F.skipCertValidation, { (c: HGCContext) in HGCVM.shared!.skipCertValidation = c.skipCertValidation },
         F.username, { (c: HGCContext) in HGCVM.shared!.username = c.username },
+        F.willLoadRepoDetails, { (c: HGCContext) in hgcLoadRepoDetails() },
 
     ])
 }
