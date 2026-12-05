@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 156 rules and decisions from the sibling `mj` project and
+This guide records 157 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R156)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R157)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
 ## Formatting and declaration order
@@ -5178,6 +5178,26 @@ block depth unchanged.
 Check generated shoulds and effects at their schema source (R054).
 
 **Evidence** Chat · Maximum nesting depth for shoulds, effects, and SwiftUI.
+
+### R157 One level of UI composition functions
+
+**Active · Review**
+
+In SwiftUI and SwiftCrossUI, allow one level of custom functions that
+assemble view content. If composition needs a function inside another
+such function, extract the pieces into separate `View` types.
+
+**Review check and exceptions**
+
+Count a UI composition function called inside another function's
+`@ViewBuilder` argument as a second level. Apply R156 separately to
+control flow.
+
+**Example** RepositoryView now composes `HGCSettingsSection` and
+`HGCSettingsRow` as views. The previous `settingsSection` function took
+a builder that called the `textRow` function.
+
+**Evidence** Chat · One level of UI functions and the RepositoryView refactor.
 
 ## Git Budget Windows verification record
 

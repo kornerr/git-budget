@@ -28,12 +28,12 @@ struct HGCRepositoryView: View {
             })
             .frame(maxWidth: 420)
             .padding(40)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     private var authenticationSection: some View {
-        settingsSection("Authentication") {
-            textRow("Username") {
+        HGCSettingsSection("Authentication") {
+            HGCSettingsRow("Username") {
                 TextField(
                     "Enter username",
                     text: Binding(
@@ -43,7 +43,7 @@ struct HGCRepositoryView: View {
                 )
             }
             Divider()
-            textRow("Password") {
+            HGCSettingsRow("Password") {
                 SecureField(
                     "Enter password or token",
                     text: Binding(
@@ -56,8 +56,8 @@ struct HGCRepositoryView: View {
     }
 
     private var connectionSection: some View {
-        settingsSection("Connection") {
-            textRow("URL or local path") {
+        HGCSettingsSection("Connection") {
+            HGCSettingsRow("URL or local path") {
                 TextField(
                     "Enter URL or local path",
                     text: Binding(
@@ -77,36 +77,5 @@ struct HGCRepositoryView: View {
                 .frame(minHeight: 36)
                 .padding(.vertical, 4)
         }
-    }
-
-    private func settingsSection<Content: View>(
-        _ title: String,
-        @ViewBuilder _ content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .padding(.leading, 12)
-            VStack(spacing: 0) {
-                content()
-            }
-                .padding(.horizontal, 12)
-                .background(Color.gray.opacity(0.085))
-                .cornerRadius(12)
-        }
-    }
-
-    private func textRow<Field: View>(
-        _ title: String,
-        @ViewBuilder _ field: () -> Field
-    ) -> some View {
-        HStack(spacing: 12) {
-            Text(title)
-                .layoutPriority(1)
-            field()
-                .tfBorderlessRightAligned()
-        }
-            .frame(minHeight: 36)
-            .padding(.vertical, 4)
     }
 }
