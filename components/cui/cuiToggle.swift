@@ -4,7 +4,7 @@
     import SwiftUI
 #endif
 
-public struct CUISettingsToggle: View {
+public struct CUIToggle: View {
     let isOn: Binding<Bool>
     let title: String
 
@@ -29,17 +29,6 @@ public struct CUISettingsToggle: View {
                     .labelsHidden()
                     .toggleStyle(.switch)
             }
-        #endif
-    }
-}
-
-public extension View {
-    func settingsTextFieldStyle() -> some View {
-        #if os(Linux) || os(Windows)
-            return self
-        #else
-            return textFieldStyle(.plain)
-                .multilineTextAlignment(.trailing)
         #endif
     }
 }

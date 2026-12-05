@@ -67,7 +67,7 @@ struct HGCRepositoryView: View {
                 )
             }
             Divider()
-            CUISettingsToggle(
+            CUIToggle(
                 "Do not validate server certificate",
                 isOn: Binding(
                     get: { vm.skipCertValidation },
@@ -104,7 +104,7 @@ struct HGCRepositoryView: View {
             Text(title)
                 .layoutPriority(1)
             field()
-                .settingsTextFieldStyle()
+                .tfBorderlessRightAligned()
         }
             .frame(minHeight: 36)
             .padding(.vertical, 4)
