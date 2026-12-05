@@ -127,6 +127,7 @@ public struct F {
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
+    public static let error = "error"
     public static let hasDstDir = "hasDstDir"
     public static let inputPassword = "inputPassword"
     public static let inputRepository = "inputRepository"
@@ -150,6 +151,7 @@ public struct GitContext: DialectContext {
     public var didCreateDstDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var error = String()
     public var hasDstDir = Bool()
     public var password = String()
     public var repository = String()
@@ -171,6 +173,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "error") {
+            return error as! T
         }
         else if (name == "hasDstDir") {
             return hasDstDir as! T
@@ -215,6 +220,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "error") {
+            error = value as! String
         }
         else if (name == "hasDstDir") {
             hasDstDir = value as! Bool
@@ -421,6 +429,24 @@ func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     {
         c.didLaunch = true
         c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetError(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon dst dir creation failure */
+    if
+        c.recentField == F.didCreateDstDir &&
+        !c.didCreateDstDir
+    {
+        c.error = "Could not create destination directory"
+        c.recentField = F.error
         return c
     }
 
@@ -694,6 +720,7 @@ func hgcShouldResetWillLoadRepoDetails(_ c: HGCContext) -> HGCContext {
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
+        gitShouldResetError,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCreateDstDir,
         gitShouldResetWillSetupGit,
@@ -723,6 +750,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
 
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
+        F.error, { (c: GitContext) in gitReportError(c.error) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },

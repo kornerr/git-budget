@@ -1,6 +1,7 @@
 import Foundation
 
 #if os(macOS)
+    import AppKit
     import umbri
 #endif
 
@@ -22,6 +23,21 @@ func gitCreateDstDir() {
         ok = (try? fm.createDirectory(at: dstDir, withIntermediateDirectories: true)) != nil
     }
     gitSet(F.didCreateDstDir, ok)
+}
+
+func gitReportError(_ error: String) {
+    #if os(macOS)
+        Task { @MainActor in
+            let report = NSError(
+                domain: GIT_APP_DIR,
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: error]
+            )
+            _ = NSApplication.shared.presentError(report)
+        }
+    #else
+        otherPrintStderr("ИГР Git error: \(error)")
+    #endif
 }
 
 func gitSetup() {

@@ -10,6 +10,7 @@ GitContext:
         didCreateDstDir: Bool
         didLaunch: Bool
         didSetup: Bool
+        error: String
         hasDstDir: Bool
         password: String
         repository: String
@@ -23,6 +24,7 @@ GitContext:
 GitComponent:
     type: component
     oneliners:
+        - error: gitReportError(c.error)
         - willCheckDstDir: gitCheckDstDir()
         - willCreateDstDir: gitCreateDstDir()
         - willSetupGit: gitSetup()
@@ -34,6 +36,13 @@ GitComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        error:
+            1. Upon dst dir creation failure:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    !c.didCreateDstDir
+                then:
+                    c.error = "Could not create destination directory"
         willCheckDstDir:
             1. Upon first sync:
                 if:
