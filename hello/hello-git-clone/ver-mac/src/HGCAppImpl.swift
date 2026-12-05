@@ -8,7 +8,7 @@ final class HGCAppImpl {
     let hgcVM = HGCVM()
 
     init() {
-        otherSetupConsoleLogging(git.ctrl, "Git")
+        otherSetupConsoleLogging(git.ctrl, "Git", [F.password])
         otherSetupConsoleLogging(hgc.ctrl, "HGC", [F.inputPassword, F.password])
     }
 

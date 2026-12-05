@@ -144,6 +144,10 @@ public struct F {
 public struct GitContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var password = String()
+    public var repository = String()
+    public var skipCertValidation = Bool()
+    public var username = String()
     public var willSetupGit = Bool()
 
     public var recentField = ""
@@ -154,6 +158,18 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "password") {
+            return password as! T
+        }
+        else if (name == "repository") {
+            return repository as! T
+        }
+        else if (name == "skipCertValidation") {
+            return skipCertValidation as! T
+        }
+        else if (name == "username") {
+            return username as! T
         }
         else if (name == "willSetupGit") {
             return willSetupGit as! T
@@ -171,6 +187,18 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "password") {
+            password = value as! String
+        }
+        else if (name == "repository") {
+            repository = value as! String
+        }
+        else if (name == "skipCertValidation") {
+            skipCertValidation = value as! Bool
+        }
+        else if (name == "username") {
+            username = value as! String
         }
         else if (name == "willSetupGit") {
             willSetupGit = value as! Bool
@@ -617,11 +645,15 @@ func hgcRegisterEffects(_ ctrl: DialectController) {
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
         F.didClickSave, { (c: HGCContext) in hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.password, { (c: HGCContext) in HGCVM.shared!.password = c.password },
+        F.password, { (c: HGCContext) in gitSet(F.password, c.password) },
         F.repository, { (c: HGCContext) in HGCVM.shared!.repository = c.repository },
+        F.repository, { (c: HGCContext) in gitSet(F.repository, c.repository) },
         F.selectedSidebarItemId, { (c: HGCContext) in HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId },
         F.sidebarItems, { (c: HGCContext) in HGCVM.shared!.sidebarItems = c.sidebarItems },
         F.skipCertValidation, { (c: HGCContext) in HGCVM.shared!.skipCertValidation = c.skipCertValidation },
+        F.skipCertValidation, { (c: HGCContext) in gitSet(F.skipCertValidation, c.skipCertValidation) },
         F.username, { (c: HGCContext) in HGCVM.shared!.username = c.username },
+        F.username, { (c: HGCContext) in gitSet(F.username, c.username) },
         F.willLoadRepoDetails, { (c: HGCContext) in hgcLoadRepoDetails() },
 
     ])

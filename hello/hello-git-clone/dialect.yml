@@ -9,6 +9,10 @@ GitContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        password: String
+        repository: String
+        skipCertValidation: Bool
+        username: String
         willSetupGit: Bool
 
 GitComponent:
@@ -59,11 +63,15 @@ HGCComponent:
         - countText: HGCVM.shared!.countText = c.countText
         - didClickSave: hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - password: HGCVM.shared!.password = c.password
+        - password: gitSet(F.password, c.password)
         - repository: HGCVM.shared!.repository = c.repository
+        - repository: gitSet(F.repository, c.repository)
         - selectedSidebarItemId: HGCVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: HGCVM.shared!.sidebarItems = c.sidebarItems
         - skipCertValidation: HGCVM.shared!.skipCertValidation = c.skipCertValidation
+        - skipCertValidation: gitSet(F.skipCertValidation, c.skipCertValidation)
         - username: HGCVM.shared!.username = c.username
+        - username: gitSet(F.username, c.username)
         - willLoadRepoDetails: hgcLoadRepoDetails()
     shoulds:
         count:
