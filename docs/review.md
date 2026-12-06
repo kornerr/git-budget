@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 165 rules and decisions from the sibling `mj` project and
+This guide records 166 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R165)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R166)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -5336,19 +5336,22 @@ populated checkout. See R131 and R160.
 
 **Scoped · Review**
 
-Use libgit2's normal certificate validation by default. Scope the
-`skipCertValidation` opt-in to HTTPS certificate handling and keep SSH
-host-key verification. Use the separate username and password or token
-when libgit2 requests a supported credential. Bound credential attempts
-so rejected credentials can return an error and the user can retry.
+Use libgit2's normal certificate and host-key verification by default.
+When `skipCertValidation` is enabled, accept every certificate and host
+key presented to the libgit2 callback. Use the separate username and
+password or token when libgit2 requests a supported credential. Bound
+credential attempts so rejected credentials can return an error and the
+user can retry.
 
 **Review check and exceptions**
 
 Keep passwords and tokens out of HGC, Git, and Gitbri logs, including
 credentials embedded in a repository URL. Preserve the event with a
-redacted value when it contains a secret. Check default rejection of an
-untrusted HTTPS certificate, explicit opt-in, rejected credentials, and
-a successful authenticated retry. R149 covers the prototype's test CA.
+redacted value when it contains a secret. Check that the default uses
+libgit2's verdict and the explicit opt-in accepts both untrusted HTTPS
+certificates and SSH host keys. Check rejected credentials and a successful
+authenticated retry. See R149 for the prototype's test CA and R166 for
+the scope of explicit overrides.
 
 **Evidence** Git Budget `0d40f97` `53da09e` `655fc7d` · Chat · Password
 redaction, explicit certificate opt-in, and libgit2 authentication.
@@ -5390,6 +5393,32 @@ scheduling and handle failures returned by the operation itself. See
 R060, R075, and R160.
 
 **Evidence** Chat · Removal of the repeated `willClone` check.
+
+### R166 Explicit overrides follow the requested scope
+
+**Active · Review**
+
+Apply an explicit override to every case in the scope the user specified.
+Treat the example that motivated the setting as context. Base any
+exception on an explicit requirement or a technical constraint, and
+state how it affects the setting's behavior. Evaluate the default and
+the opt-in separately.
+
+**Review check and exceptions**
+
+Trace the setting from its label and Dialect field through every branch
+that handles it. Check both states against the requested behavior for
+each affected transport, platform, or input type. Review documentation
+for exceptions that were inferred from an example or copied from the
+implementation without a supporting requirement.
+
+**Evidence** Chat · Local Gitea motivated `skipCertValidation`. The
+implementation inferred an HTTPS-only scope and returned
+`GIT_PASSTHROUGH` for SSH host keys even with the flag enabled. That
+kept SSH verification active and carried the inferred exception into
+R163. The user clarified that skip covers every certificate and host
+key. The flag now registers a callback that accepts every input, and
+libgit2 applies its usual verification when the flag is off.
 
 ## Git Budget macOS clone verification record
 
