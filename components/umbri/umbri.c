@@ -11,6 +11,9 @@
 
 #define var __auto_type
 
+#define OTHER_IMPLEMENTATION
+#include "other.h"
+
 #define DIALECT_IMPLEMENTATION
 #define DIALECT_STD_FUN_IMPLEMENTATION
 #include "dialect.h"
@@ -20,9 +23,6 @@
 #define REGISTER_ONELINERS_IMPLEMENTATION
 #include "DialectController.h"
 #include "registerOneliners.h"
-
-#define OTHER_IMPLEMENTATION
-#include "other.h"
 
 #define GITBRI_IMPLEMENTATION
 #include "gitbri.h"

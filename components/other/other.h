@@ -2,13 +2,24 @@
 #define OTHER_H
 
 #include "DialectContext.h"
+#include <stdlib.h>
+#include <string.h>
 
+char* otherCopyString(const char* value);
 void otherLog(
     DialectContext* dc,
     const char* prefix
 );
+void otherReplaceString(
+    char** field,
+    const char* value
+);
 
 #if defined(OTHER_IMPLEMENTATION)
+
+char* otherCopyString(const char* value) {
+    return value != NULL ? strdup(value) : NULL;
+}
 
 void otherLog(
     DialectContext* dc,
@@ -36,6 +47,15 @@ void otherLog(
         text ? text : ""
     );
     dialectValueFree(&value);
+}
+
+void otherReplaceString(
+    char** field,
+    const char* value
+) {
+    char* copy = otherCopyString(value);
+    free(*field);
+    *field = copy;
 }
 
 #endif // OTHER_IMPLEMENTATION

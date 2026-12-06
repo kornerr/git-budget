@@ -180,27 +180,14 @@ const char* dialectFString(int field) {
     return "unknown-field-name";
 }
 
-static char* gitbriCopyString(const char* value) {
-    return value != NULL ? strdup(value) : NULL;
-}
-
-static void gitbriReplaceString(
-    char** field,
-    const char* value
-) {
-    char* copy = gitbriCopyString(value);
-    free(*field);
-    *field = copy;
-}
-
 DialectContext* gitbriContextCopy(const DialectContext* dc) {
     var orig = (const GitbriContext*)dc;
     var copy = gitbriContextCreate();
     *copy = *orig;
-    copy->dstDir = gitbriCopyString(orig->dstDir);
-    copy->password = gitbriCopyString(orig->password);
-    copy->repository = gitbriCopyString(orig->repository);
-    copy->username = gitbriCopyString(orig->username);
+    copy->dstDir = otherCopyString(orig->dstDir);
+    copy->password = otherCopyString(orig->password);
+    copy->repository = otherCopyString(orig->repository);
+    copy->username = otherCopyString(orig->username);
     return (DialectContext*)copy;
 }
 
@@ -300,13 +287,13 @@ void gitbriContextSetField(
         c->didSetup = value.as.boolean;
     }
     else if (field == F.dstDir) {
-        gitbriReplaceString(&c->dstDir, value.as.str);
+        otherReplaceString(&c->dstDir, value.as.str);
     }
     else if (field == F.password) {
-        gitbriReplaceString(&c->password, value.as.str);
+        otherReplaceString(&c->password, value.as.str);
     }
     else if (field == F.repository) {
-        gitbriReplaceString(&c->repository, value.as.str);
+        otherReplaceString(&c->repository, value.as.str);
     }
     else if (field == F.resultClone) {
         c->resultClone = value.as.integer;
@@ -318,7 +305,7 @@ void gitbriContextSetField(
         c->skipCertValidation = value.as.boolean;
     }
     else if (field == F.username) {
-        gitbriReplaceString(&c->username, value.as.str);
+        otherReplaceString(&c->username, value.as.str);
     }
     else if (field == F.willClone) {
         c->willClone = value.as.boolean;
