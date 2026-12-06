@@ -5091,10 +5091,11 @@ In `hello-git-clone`, order the declaration groups by component name,
 with Git before HGC. In `HGCAppImpl.setup()`, call HGC setup before Git
 setup. Register logging once before the first setup event. The Git
 component owns `willSetupGit` and its oneliner calls `gitSetup()`
-directly. On macOS, `HGCComponent.setup()` calls `umbriSetup()` before
-dispatching HGC `didSetup`, since loading repository preferences forwards
-fields to C. `umbriSetup()` creates the controller and registers the
-Swift clone-result handler. `gitSetup()` then publishes C `didSetup`.
+directly. On macOS, `HGCComponent.setup()` calls argumentless
+`umbriSetup()` to create the controller, then registers the clone-result
+handler with `umbriSetupGitbriFieldCallback`. Both calls precede HGC
+`didSetup`, since loading repository preferences forwards fields to C.
+`gitSetup()` then publishes C `didSetup`.
 
 **Review check and exceptions**
 
@@ -5271,7 +5272,7 @@ one schema oneliner per field, calling `gitbriSet` with the qualified
 `umbri.F` identifier and the appropriate `dialectValue*` constructor.
 Forward `willClone` as the operation trigger. C Dialect runs the native
 clone from that event and publishes `resultClone` through the callback
-registered by `umbriSetup()`.
+registered with `umbriSetupGitbriFieldCallback`.
 
 **Review check and exceptions**
 

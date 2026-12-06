@@ -27,14 +27,21 @@
 #define GITBRI_IMPLEMENTATION
 #include "gitbri.h"
 
-void umbriSetup(DialectCallback onResultClone) {
+void umbriSetup(void) {
     var c = gitbriContextCreate();
     var ctrl = dialectControllerCreate((DialectContext*)c);
     gitbriComponent()->ctrl = ctrl;
     gitbriRegisterEffects(ctrl);
     gitbriRegisterShoulds(ctrl);
     dialectControllerRegisterCallback(ctrl, gitbriLog);
-    dialectControllerRegisterFieldCallback(ctrl, F.resultClone, onResultClone);
+}
+
+void umbriSetupGitbriFieldCallback(
+    int field,
+    DialectCallback cb
+) {
+    var ctrl = gitbriComponent()->ctrl;
+    dialectControllerRegisterFieldCallback(ctrl, field, cb);
 }
 
 void umbriTeardown(void) {
