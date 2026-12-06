@@ -127,6 +127,7 @@ public struct F {
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
     public static let didSetup = "didSetup"
+    public static let dstDir = "dstDir"
     public static let error = "error"
     public static let hasDstDir = "hasDstDir"
     public static let inputPassword = "inputPassword"
@@ -147,6 +148,7 @@ public struct F {
     public static let willClone = "willClone"
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
+    public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
 
@@ -155,6 +157,7 @@ public struct GitContext: DialectContext {
     public var didCreateDstDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var dstDir = String()
     public var error = String()
     public var hasDstDir = Bool()
     public var isDstDirEmpty = Bool()
@@ -167,6 +170,7 @@ public struct GitContext: DialectContext {
     public var willCheckIfDstDirEmpty = Bool()
     public var willClone = Bool()
     public var willCreateDstDir = Bool()
+    public var willResolveDstDir = Bool()
     public var willSetupGit = Bool()
     public var willSync = Bool()
 
@@ -181,6 +185,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "dstDir") {
+            return dstDir as! T
         }
         else if (name == "error") {
             return error as! T
@@ -218,6 +225,9 @@ public struct GitContext: DialectContext {
         else if (name == "willCreateDstDir") {
             return willCreateDstDir as! T
         }
+        else if (name == "willResolveDstDir") {
+            return willResolveDstDir as! T
+        }
         else if (name == "willSetupGit") {
             return willSetupGit as! T
         }
@@ -240,6 +250,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "dstDir") {
+            dstDir = value as! String
         }
         else if (name == "error") {
             error = value as! String
@@ -276,6 +289,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
+        }
+        else if (name == "willResolveDstDir") {
+            willResolveDstDir = value as! Bool
         }
         else if (name == "willSetupGit") {
             willSetupGit = value as! Bool
@@ -596,6 +612,23 @@ func gitShouldResetWillCreateDstDir(_ c: GitContext) -> GitContext {
     return c
 }
 
+func gitShouldResetWillResolveDstDir(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.willResolveDstDir = true
+        c.recentField = F.willResolveDstDir
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitShouldResetWillSetupGit(_ c: GitContext) -> GitContext {
     var c = c
 
@@ -821,6 +854,7 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,
         gitShouldResetWillCreateDstDir,
+        gitShouldResetWillResolveDstDir,
         gitShouldResetWillSetupGit,
 
     ].forEach { f in
@@ -848,11 +882,17 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
 
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
+        F.dstDir, { (c: GitContext) in gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir)) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
-        F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
-        F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty() },
-        F.willClone, { (c: GitContext) in gitClone(c.repository, c.skipCertValidation, c.username, c.password) },
-        F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir() },
+        F.password, { (c: GitContext) in gitbriSet(umbri.F.password, dialectValueString(c.password)) },
+        F.repository, { (c: GitContext) in gitbriSet(umbri.F.repository, dialectValueString(c.repository)) },
+        F.skipCertValidation, { (c: GitContext) in gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation)) },
+        F.username, { (c: GitContext) in gitbriSet(umbri.F.username, dialectValueString(c.username)) },
+        F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
+        F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
+        F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
+        F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
+        F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 
     ])

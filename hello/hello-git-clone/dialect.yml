@@ -10,6 +10,7 @@ GitContext:
         didCreateDstDir: Bool
         didLaunch: Bool
         didSetup: Bool
+        dstDir: String
         error: String
         hasDstDir: Bool
         isDstDirEmpty: Bool
@@ -22,17 +23,24 @@ GitContext:
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
         willCreateDstDir: Bool
+        willResolveDstDir: Bool
         willSetupGit: Bool
         willSync: Bool
 
 GitComponent:
     type: component
     oneliners:
+        - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
         - error: gitReportError(c.error)
-        - willCheckDstDir: gitCheckDstDir()
-        - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty()
-        - willClone: gitClone(c.repository, c.skipCertValidation, c.username, c.password)
-        - willCreateDstDir: gitCreateDstDir()
+        - password: gitbriSet(umbri.F.password, dialectValueString(c.password))
+        - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
+        - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
+        - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - willCheckDstDir: gitCheckDstDir(c.dstDir)
+        - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
+        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
+        - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSetup()
     shoulds:
         didLaunch:
@@ -95,6 +103,12 @@ GitComponent:
                     !c.hasDstDir
                 then:
                     c.willCreateDstDir = true
+        willResolveDstDir:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willResolveDstDir = true
         willSetupGit:
             1. Upon launch:
                 if:

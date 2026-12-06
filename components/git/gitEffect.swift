@@ -2,45 +2,24 @@ import Foundation
 
 #if os(macOS)
     import AppKit
-    import umbri
+    @_exported import umbri
 #endif
 
-func gitCheckDstDir() {
+func gitCheckDstDir(_ dstDir: String) {
     let fm = FileManager.default
-    let dstDir = gitDstDir(fm)
     var isDirectory: ObjCBool = false
-    var exists = false
-    if let dstDir {
-        exists = fm.fileExists(atPath: dstDir.path, isDirectory: &isDirectory)
-    }
+    let exists = !dstDir.isEmpty && fm.fileExists(atPath: dstDir, isDirectory: &isDirectory)
     gitSet(F.hasDstDir, exists && isDirectory.boolValue)
 }
 
-func gitCheckIfDstDirEmpty() {
-    gitSet(F.isDstDirEmpty, gitIsDstDirEmpty(FileManager.default))
+func gitCheckIfDstDirEmpty(_ dstDir: String) {
+    gitSet(F.isDstDirEmpty, gitIsDstDirEmpty(dstDir))
 }
 
-func gitClone(
-    _ repository: String,
-    _ skipCertValidation: Bool,
-    _ username: String,
-    _ password: String
-) {
-    let dstDir = gitDstDir(FileManager.default)!.path
-    gitbriSet(umbri.F.dstDir, dialectValueString(dstDir))
-    gitbriSet(umbri.F.password, dialectValueString(password))
-    gitbriSet(umbri.F.repository, dialectValueString(repository))
-    gitbriSet(umbri.F.skipCertValidation, dialectValueBool(skipCertValidation))
-    gitbriSet(umbri.F.username, dialectValueString(username))
-    gitbriSet(umbri.F.willClone, dialectValueBool(true))
-}
-
-func gitCreateDstDir() {
+func gitCreateDstDir(_ dstDir: String) {
     let fm = FileManager.default
-    var ok = false
-    if let dstDir = gitDstDir(fm) {
-        ok = (try? fm.createDirectory(at: dstDir, withIntermediateDirectories: true)) != nil
-    }
+    let ok = !dstDir.isEmpty &&
+        (try? fm.createDirectory(atPath: dstDir, withIntermediateDirectories: true)) != nil
     gitSet(F.didCreateDstDir, ok)
 }
 
@@ -57,6 +36,18 @@ func gitReportError(_ error: String) {
     #else
         otherPrintStderr("ИГР Git error: \(error)")
     #endif
+}
+
+func gitResolveDstDir() {
+    let urls =
+        FileManager.default.urls(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask
+        )
+    let url = urls.first?
+        .appendingPathComponent(GIT_APP_DIR, isDirectory: true)
+        .appendingPathComponent(GIT_REPO, isDirectory: true)
+    gitSet(F.dstDir, url?.path ?? "")
 }
 
 func gitSetup() {
