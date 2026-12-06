@@ -4,7 +4,7 @@
 #include "dialect.h"
 #include "gitbri.h"
 
-void umbriSetup(void);
+void umbriSetup(DialectCallback onResultClone);
 void umbriTeardown(void);
 
 #endif // UMBRI_H

@@ -5085,13 +5085,15 @@ In `hello-git-clone`, order the declaration groups by component name,
 with Git before HGC. In `HGCAppImpl.setup()`, call HGC setup before Git
 setup. Register logging once before the first setup event. The Git
 component owns `willSetupGit` and its oneliner calls `gitSetup()`
-directly. Link the macOS effect to `umbriSetup()` and use the shared
-no-op on iOS and Windows.
+directly. On macOS, `HGCComponent.setup()` calls `umbriSetup()` to
+create the C controller and register the clone-result callback before
+`gitSetup()` dispatches the C `didSetup` event.
 
 **Review check and exceptions**
 
-The macOS delegate calls `impl.teardown()` on quit, and `HGCAppImpl`
-calls `umbriTeardown()` on macOS. This sample expects a single setup
+The macOS delegate calls `impl.teardown()` on quit. `HGCAppImpl`
+forwards to `HGCComponent.teardown()`, which calls `umbriTeardown()`
+on macOS. This sample expects a single setup
 followed by a single teardown. Its teardown calls
 `git_libgit2_shutdown()` directly without branching on the recorded
 init result. Keep this policy scoped to the sample. On startup, confirm

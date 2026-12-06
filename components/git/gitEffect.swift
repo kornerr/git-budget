@@ -61,12 +61,6 @@ func gitReportError(_ error: String) {
 
 func gitSetup() {
     #if os(macOS)
-        umbriSetup()
-        let ctrl = gitbriComponent().pointee.ctrl
-        dialectControllerRegisterFieldCallback(ctrl, umbri.F.resultClone) { c in
-            let result = gitbriContextField(c, umbri.F.resultClone)
-            gitSet(F.resultClone, Int(result.as.integer))
-        }
         gitbriSet(umbri.F.didSetup, dialectValueBool(true))
     #endif
 }
