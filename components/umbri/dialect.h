@@ -41,7 +41,6 @@ typedef struct {
     int skipCertValidation;
     int username;
     int willClone;
-    int willCloneRepository;
     int willInitGit;
 } DialectFields;
 
@@ -64,7 +63,6 @@ typedef struct {
     bool skipCertValidation;
     char* username;
     bool willClone;
-    bool willCloneRepository;
     bool willInitGit;
 
     int recentField;
@@ -104,8 +102,6 @@ void gitbriSet(
 #if defined(DIALECT_IMPLEMENTATION) && !defined(DIALECT_IMPLEMENTATION_ONCE)
 #define DIALECT_IMPLEMENTATION_ONCE
 
-static void gitbriWillCloneRepository(DialectContext* dc);
-
 void dialectValueFree(DialectValue* v) {
     if (
         v != NULL &&
@@ -129,7 +125,6 @@ const DialectFields F = {
     .skipCertValidation = 9,
     .username = 10,
     .willClone = 11,
-    .willCloneRepository = 12,
     .willInitGit = 4,
 };
 
@@ -163,9 +158,6 @@ const char* dialectFString(int field) {
     }
     if (field == F.willClone) {
         return "willClone";
-    }
-    if (field == F.willCloneRepository) {
-        return "willCloneRepository";
     }
     if (field == F.willInitGit) {
         return "willInitGit";
@@ -256,9 +248,6 @@ DialectValue gitbriContextField(
     else if (field == F.willClone) {
         return dialectValueBool(c->willClone);
     }
-    else if (field == F.willCloneRepository) {
-        return dialectValueBool(c->willCloneRepository);
-    }
     else if (field == F.willInitGit) {
         return dialectValueBool(c->willInitGit);
     }
@@ -307,9 +296,6 @@ void gitbriContextSetField(
     else if (field == F.willClone) {
         c->willClone = value.as.boolean;
     }
-    else if (field == F.willCloneRepository) {
-        c->willCloneRepository = value.as.boolean;
-    }
     else if (field == F.willInitGit) {
         c->willInitGit = value.as.boolean;
     }
@@ -348,21 +334,6 @@ DialectContext* shouldChangeDidLaunch(DialectContext* dc) {
     return dc;
 }
 
-static DialectContext* shouldChangeWillCloneRepository(DialectContext* dc) {
-    var c = (GitbriContext*)dc;
-    if (
-        c->recentField == F.willClone &&
-        c->willClone
-    ) {
-        c->willCloneRepository = true;
-        c->recentField = F.willCloneRepository;
-        return dc;
-    }
-
-    c->recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE;
-    return dc;
-}
-
 DialectContext* shouldChangeWillInitGit(DialectContext* dc) {
     var c = (GitbriContext*)dc;
     if (c->recentField == F.didLaunch) {
@@ -377,7 +348,7 @@ DialectContext* shouldChangeWillInitGit(DialectContext* dc) {
 
 void gitbriRegisterEffects(DialectController* ctrl) {
     const DialectOneliner oneliners[] = {
-        {F.willCloneRepository, gitbriWillCloneRepository},
+        {F.willClone, gitbriWillClone},
         {F.willInitGit, gitbriWillInitGit},
     };
     dialectRegisterOneliners(ctrl, oneliners, sizeof(oneliners) / sizeof(oneliners[0]));
@@ -385,7 +356,6 @@ void gitbriRegisterEffects(DialectController* ctrl) {
 
 void gitbriRegisterShoulds(DialectController* ctrl) {
     dialectControllerRegisterFunction(ctrl, shouldChangeDidLaunch);
-    dialectControllerRegisterFunction(ctrl, shouldChangeWillCloneRepository);
     dialectControllerRegisterFunction(ctrl, shouldChangeWillInitGit);
 }
 

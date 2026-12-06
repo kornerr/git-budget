@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 157 rules and decisions from the sibling `mj` project and
+This guide records 165 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,8 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R157)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R165)
+- [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
 ## Formatting and declaration order
@@ -5002,7 +5003,8 @@ certificate and the requested hostname.
 
 Check the configured TLS and credential callbacks for clone, fetch, and
 push. Keep the test CA scoped to the local prototype. Use standard TLS
-validation by default for app connections.
+validation by default for app connections. See R163 for the app's
+transport and log checks.
 
 **Evidence** Git Budget `65e1dbe` · Chat · Local Gitea TLS and the
 distinction between prototype trust and app defaults.
@@ -5074,8 +5076,12 @@ such as `"DialectContext.h"`. Confirm that `import umbri` resolves both
 sets of declarations. Keep libgit2 linkage in the C target and use
 `LIBGIT2_PREFIX` for a custom installation. See R045, R046, and R131.
 
-**Evidence** Git Budget `6bf6815` `b0f0ae0` `f4b50ce` `de5ffaa` ·
-Chat · Umbrella ownership, sibling directories, and quoted includes.
+The macOS executable currently uses `@_exported import umbri` in
+`gitEffect.swift` to make the C declarations visible to generated Swift.
+Regenerate after editing the oneliners and build the actual Swift importer.
+
+**Evidence** Git Budget `6bf6815` `b0f0ae0` `f4b50ce` `de5ffaa` `9639268`
+· Chat · Umbrella ownership, quoted includes, and direct bridge oneliners.
 
 ### R153 Git component startup and teardown
 
@@ -5085,16 +5091,17 @@ In `hello-git-clone`, order the declaration groups by component name,
 with Git before HGC. In `HGCAppImpl.setup()`, call HGC setup before Git
 setup. Register logging once before the first setup event. The Git
 component owns `willSetupGit` and its oneliner calls `gitSetup()`
-directly. On macOS, `HGCComponent.setup()` calls `umbriSetup()` to
-create the C controller and register the clone-result callback before
-`gitSetup()` dispatches the C `didSetup` event.
+directly. On macOS, `HGCComponent.setup()` calls `umbriSetup()` before
+dispatching HGC `didSetup`, since loading repository preferences forwards
+fields to C. `umbriSetup()` creates the controller and registers the
+Swift clone-result handler. `gitSetup()` then publishes C `didSetup`.
 
 **Review check and exceptions**
 
 The macOS delegate calls `impl.teardown()` on quit. `HGCAppImpl`
 forwards to `HGCComponent.teardown()`, which calls `umbriTeardown()`
-on macOS. This sample expects a single setup
-followed by a single teardown. Its teardown calls
+on macOS. This sample expects a single setup followed by a single
+teardown. Its teardown calls
 `git_libgit2_shutdown()` directly without branching on the recorded
 init result. Keep this policy scoped to the sample. On startup, confirm
 that the C controller dispatches `didSetup`, `didLaunch`,
@@ -5102,7 +5109,8 @@ that the C controller dispatches `didSetup`, `didLaunch`,
 through its normal termination path. See R052, R064, R075, and R145.
 
 **Evidence** Git Budget `e0b1190` `cae8beb` `2478196` `7d45b96`
-`0c3dd55` · Chat · Component ordering, platform effects, and shutdown.
+`0c3dd55` `a66ba27` · Chat · Component ordering, callback registration,
+and shutdown.
 
 ### R154 HGC sidebar and selection flow
 
@@ -5178,8 +5186,12 @@ reaches depth 3. Compound conditions, ternaries, and line wrapping leave the
 block depth unchanged.
 
 Check generated shoulds and effects at their schema source (R054).
+The explicitly requested Git directory branches used a single top-level
+`if let` statement. For those branches, keep statement form in place of
+an optional `map` or an `if` expression.
 
-**Evidence** Chat · Maximum nesting depth for shoulds, effects, and SwiftUI.
+**Evidence** Git Budget `ebd5d4d` `0baa4aa` · Chat · Maximum nesting depth
+and statement-form directory checks.
 
 ### R157 One level of UI composition functions
 
@@ -5200,6 +5212,210 @@ control flow.
 a builder that called the `textRow` function.
 
 **Evidence** Chat · One level of UI functions and the RepositoryView refactor.
+
+### R158 Repository settings bindings and storage
+
+**Scoped · Review**
+
+In `hello-git-clone`, the Repository view sends user edits through the
+Dialect `input*` fields. Bind reads to the derived `repository`,
+`username`, `password`, and `skipCertValidation` values published by
+`HGCVM`. Keep `input*` values in Dialect. The repository input accepts
+both Git URLs and local paths. Save and Sync send `didClickSave` and
+`didClickSync`.
+
+**Review check and exceptions**
+
+Save all four settings as separate entries in `UserDefaults`, including
+the password for this sample. Use the `HGC_STORAGE_*` constants in
+`hgcConst.swift` with stable PascalCase values, independent of `F` and
+field renames. Load on launch through the same `input*` events. Check
+that saving and reopening round-trips the settings, that an unset
+certificate option defaults to `false`, and that edits reach Git before
+Sync. See R054, R062, and R163.
+
+**Evidence** Git Budget `7ab4395` `34287f1` `ff7c2ad` `c4d0c0b`
+`e8fd475` `53da09e` · Chat · Local paths, derived bindings, and storage keys.
+
+### R159 Repository layout, CUI controls, and Sync assets
+
+**Scoped · Review**
+
+Keep Connection and Authentication in separate `HGCSettingsSection`
+views with rounded backgrounds and row dividers. Use `HGCSettingsRow`
+for the labeled text fields, `CUIToggle` for the certificate option,
+and `.cuiTFBorderlessRightAligned()` for the text field appearance.
+Keep Save prominent in the form and the icon-only Sync action in the
+primary toolbar position through CUI.
+
+**Review check and exceptions**
+
+Apply R045, R077, R078, and R157 to the shared views and adapters. Keep
+the accessible Sync name and verify the asset in the built target. Use
+the template `SyncIcon.pdf` on Apple platforms and the PNG SwiftPM
+resource on Windows. The Windows toolbar PNG ships in its resource
+bundle alongside the executable. Apply R121 to the separate Windows
+shell icon. Preserve the icon's attribution when converting or
+packaging the assets.
+
+**Evidence** Git Budget `b95d93b` `77e6f0d` `a473108` `d9c8d72`
+· Chat · Grouped settings, CUI naming, Save prominence, and Sync icon.
+
+### R160 Swift-to-C Dialect field forwarding
+
+**Scoped · Review**
+
+Forward `dstDir`, `repository`, `username`, `password`, and
+`skipCertValidation` when each corresponding Swift field changes. Use
+one schema oneliner per field, calling `gitbriSet` with the qualified
+`umbri.F` identifier and the appropriate `dialectValue*` constructor.
+Forward `willClone` as the operation trigger. C Dialect runs the native
+clone from that event and publishes `resultClone` through the callback
+registered by `umbriSetup()`.
+
+**Review check and exceptions**
+
+Use a should when an event derives distinct state or a concrete action,
+as `didLaunch` derives `willInitGit`. For an event that already names the
+operation, register the effect directly. Each write to C `willClone`
+triggers one clone attempt. Swift publishes `true` when it requests a
+clone. Check that changing settings sends fields independently and that
+each request yields one result.
+See R057, R060, R152, R153, and R165.
+
+**Evidence** Git Budget `2d329c6` `a66ba27` `9639268` · Chat · Direct
+field forwarding and removal of the duplicate clone event.
+
+### R161 C Dialect string ownership and declarations
+
+**Scoped · Review**
+
+`gitbriSet` consumes the `DialectValue` supplied by its caller. The C
+context owns its string fields. Give each context copy independent
+strings with `otherCopyString`, replace owned fields with
+`otherReplaceString`, and release them at teardown. Keep the reusable
+string helpers in `other.h`.
+
+**Review check and exceptions**
+
+Trace values through both the queued snapshot and the live context.
+Check repeated field replacement and teardown. Put helper definitions
+or declarations before their C callers. Keep forward declarations for
+functions used earlier in the translation unit and declarations for
+the Swift-facing interface. See R150, R151, and R164.
+
+**Evidence** Git Budget `655fc7d` `fb710c5` `6dc3706` · Chat · Copied
+strings, shared helpers, and redundant declarations.
+
+### R162 Checkout destination and Sync transitions
+
+**Scoped · Runtime**
+
+Resolve the checkout path once on Git launch using Application Support,
+`GIT_APP_DIR`, and `GIT_REPO`. Publish `dstDir` through Dialect and pass
+that path to the existence, creation, and emptiness effects and to C.
+Keep the effects in `gitEffect.swift` and the filesystem lookup helpers
+in `gitAux.swift`.
+
+**Review check and exceptions**
+
+On Sync, check the destination and preserve an existing file or checkout.
+After successful creation, check the directory again. Clone only into an
+empty destination. Count hidden entries such as `.git`. Test that a
+failed clone can be retried and that a repeat Sync skips cloning an
+existing checkout. Check that errors reaching `F.error` display through
+the native AppKit error dialog on macOS. A directory-listing failure
+should reach the error path so the user can distinguish it from a
+populated checkout. See R131 and R160.
+
+**Evidence** Git Budget `0882bdb` `e499381` `06893db` `aac4bbb`
+`655fc7d` `9639268` · Chat · One resolved path, native errors, and clone retries.
+
+### R163 App clone authentication, trust, and logs
+
+**Scoped · Review**
+
+Use libgit2's normal certificate validation by default. Scope the
+`skipCertValidation` opt-in to HTTPS certificate handling and keep SSH
+host-key verification. Use the separate username and password or token
+when libgit2 requests a supported credential. Bound credential attempts
+so rejected credentials can return an error and the user can retry.
+
+**Review check and exceptions**
+
+Keep passwords and tokens out of HGC, Git, and Gitbri logs, including
+credentials embedded in a repository URL. Preserve the event with a
+redacted value when it contains a secret. Check default rejection of an
+untrusted HTTPS certificate, explicit opt-in, rejected credentials, and
+a successful authenticated retry. R149 covers the prototype's test CA.
+
+**Evidence** Git Budget `0d40f97` `53da09e` `655fc7d` · Chat · Password
+redaction, explicit certificate opt-in, and libgit2 authentication.
+
+### R164 C effect declarations in the owning header
+
+**Scoped · Config**
+
+Declare C effects referenced by Dialect registration in the declaration
+section of the header that owns the effect. In `hello-git-clone`,
+`gitbriWillClone` and `gitbriWillInitGit` are both declared in `gitbri.h`.
+The umbrella header makes those declarations visible before `dialect.h`
+emits the callback table.
+
+**Review check and exceptions**
+
+Check that each effect has one declaration matching its definition and
+that registration can see it before first use. Internal functions
+defined before all of their uses can rely on the definition alone.
+See R150 and R161.
+
+**Evidence** Chat · Shared forward declaration pattern for the clone and
+initialization effects.
+
+### R165 Effects rely on established preconditions
+
+**Active · Review**
+
+When a scheduling path establishes a precondition for an effect, keep
+the check at that point and let the effect rely on it. For example,
+Swift Dialect emits `willClone` to request a clone, so the C effect can
+act on the event directly.
+
+**Review check and exceptions**
+
+Trace each scheduling path and confirm that the guarantee still holds
+when the effect runs. Keep checks for conditions that can change after
+scheduling and handle failures returned by the operation itself. See
+R060, R075, and R160.
+
+**Evidence** Chat · Removal of the repeated `willClone` check.
+
+## Git Budget macOS clone verification record
+
+The December 4–6, 2026 review covered `hello-git-clone` from the last
+December 3 baseline (`c72dd60`) through `9639268` and the working-tree
+removal of the redundant C clone event. The current scope is first
+clone into one app-owned checkout. Fetch and pull for an existing
+checkout are future work.
+
+The macOS release build passed with SDK 27.2 and deployment target 13.0.
+The packaged Sync PDF matched its canonical asset. An isolated
+app-lifecycle check verified startup, destination publication, rejection
+of an untrusted HTTPS certificate, authenticated clone after explicit
+opt-in, retry after rejected credentials, repeat Sync, and teardown.
+A separate check verified saving and loading all four settings across
+app processes. All 35 changed relative symlinks resolved to their
+source files.
+
+The check also reproduced three open issues. Repository URLs containing
+credentials were printed by HGC, Git, and Gitbri (R163). An existing
+destination that could be traversed but could not be listed produced
+neither a clone result nor an error (R162). A deliberately delayed
+HTTPS clone held the main-thread Sync call for 1.42 seconds (R131).
+
+Native verification focuses on macOS. The shared generated Swift calls
+`umbri` directly. iOS and Windows still need an `umbri` implementation or
+platform-specific wiring before native verification can resume.
 
 ## Git Budget Windows verification record
 

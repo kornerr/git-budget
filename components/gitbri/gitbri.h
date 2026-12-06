@@ -12,6 +12,7 @@ typedef struct {
 
 GitbriComponent* gitbriComponent(void);
 void gitbriLog(DialectContext* dc);
+void gitbriWillClone(DialectContext* dc);
 void gitbriWillInitGit(DialectContext* dc);
 
 #endif // GITBRI_H
@@ -59,7 +60,7 @@ static int gitbriCloneCredentials(
     return git_credential_userpass_plaintext_new(out, username, credentials->password);
 }
 
-static void gitbriWillCloneRepository(DialectContext* dc) {
+void gitbriWillClone(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
     if (
         !c->repository || !*c->repository ||
