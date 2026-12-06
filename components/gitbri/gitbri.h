@@ -2,7 +2,6 @@
 #define GITBRI_H
 
 #include "DialectController.h"
-#include <stdbool.h>
 
 // Component
 
@@ -19,12 +18,6 @@ void gitbriWillInitGit(DialectContext* dc);
 
 #if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
 #define GITBRI_IMPLEMENTATION_ONCE
-
-typedef struct {
-    const char* username;
-    const char* password;
-    bool attempted;
-} GitbriCloneCredentials;
 
 static int gitbriCloneCertificateCheck(
     git_cert* cert,
@@ -47,15 +40,11 @@ static int gitbriCloneCredentials(
 ) {
     (void)url;
     (void)usernameFromURL;
-    GitbriCloneCredentials* credentials = payload;
-    if (
-        credentials->attempted ||
-        !(allowed & GIT_CREDENTIAL_USERPASS_PLAINTEXT)
-    ) {
+    if (!(allowed & GIT_CREDENTIAL_USERPASS_PLAINTEXT)) {
         return GIT_PASSTHROUGH;
     }
-    credentials->attempted = true;
-    return git_credential_userpass_plaintext_new(out, credentials->username, credentials->password);
+    var c = (const GitbriContext*)payload;
+    return git_credential_userpass_plaintext_new(out, c->username, c->password ? c->password : "");
 }
 
 void gitbriWillClone(DialectContext* dc) {
@@ -68,13 +57,9 @@ void gitbriWillClone(DialectContext* dc) {
         return;
     }
 
-    GitbriCloneCredentials credentials = {
-        .username = c->username ? c->username : "",
-        .password = c->password ? c->password : "",
-    };
     git_clone_options options = GIT_CLONE_OPTIONS_INIT;
-    options.fetch_opts.callbacks.payload = &credentials;
-    if (*credentials.username) {
+    options.fetch_opts.callbacks.payload = dc;
+    if (c->username && *c->username) {
         options.fetch_opts.callbacks.credentials = gitbriCloneCredentials;
     }
     if (c->skipCertValidation) {
