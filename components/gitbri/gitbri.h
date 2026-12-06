@@ -44,22 +44,14 @@ static int gitbriCloneCredentials(
         return GIT_PASSTHROUGH;
     }
     var c = (const GitbriContext*)payload;
-    return git_credential_userpass_plaintext_new(out, c->username, c->password ? c->password : "");
+    return git_credential_userpass_plaintext_new(out, c->username, c->password);
 }
 
 void gitbriWillClone(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
-    if (
-        !c->repository || !*c->repository ||
-        !c->dstDir || !*c->dstDir
-    ) {
-        gitbriSet(F.resultClone, dialectValueInt(GIT_EINVALIDSPEC));
-        return;
-    }
-
     git_clone_options options = GIT_CLONE_OPTIONS_INIT;
     options.fetch_opts.callbacks.payload = dc;
-    if (c->username && *c->username) {
+    if (*c->username) {
         options.fetch_opts.callbacks.credentials = gitbriCloneCredentials;
     }
     if (c->skipCertValidation) {
