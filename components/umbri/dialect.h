@@ -99,9 +99,6 @@ void gitbriSet(
     DialectValue value
 );
 
-DialectContext* shouldChangeDidLaunch(DialectContext* dc);
-DialectContext* shouldChangeWillInitGit(DialectContext* dc);
-
 #endif // DIALECT_H
 
 #if defined(DIALECT_IMPLEMENTATION) && !defined(DIALECT_IMPLEMENTATION_ONCE)
