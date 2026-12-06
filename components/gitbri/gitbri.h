@@ -19,7 +19,7 @@ void gitbriWillInitGit(DialectContext* dc);
 #if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
 #define GITBRI_IMPLEMENTATION_ONCE
 
-static int gitbriCloneCertificateCheck(
+static int gitbriCertificateCheck(
     git_cert* cert,
     int valid,
     const char* host,
@@ -31,7 +31,7 @@ static int gitbriCloneCertificateCheck(
     return cert->cert_type == GIT_CERT_HOSTKEY_LIBSSH2 ? GIT_PASSTHROUGH : 0;
 }
 
-static int gitbriCloneCredentials(
+static int gitbriCredentials(
     git_credential** out,
     const char* url,
     const char* usernameFromURL,
@@ -52,10 +52,10 @@ void gitbriWillClone(DialectContext* dc) {
     git_clone_options options = GIT_CLONE_OPTIONS_INIT;
     options.fetch_opts.callbacks.payload = dc;
     if (*c->username) {
-        options.fetch_opts.callbacks.credentials = gitbriCloneCredentials;
+        options.fetch_opts.callbacks.credentials = gitbriCredentials;
     }
     if (c->skipCertValidation) {
-        options.fetch_opts.callbacks.certificate_check = gitbriCloneCertificateCheck;
+        options.fetch_opts.callbacks.certificate_check = gitbriCertificateCheck;
     }
 
     git_repository* repo = NULL;
