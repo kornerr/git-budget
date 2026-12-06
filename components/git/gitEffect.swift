@@ -26,17 +26,13 @@ func gitClone(
     _ username: String,
     _ password: String
 ) {
-    #if os(macOS)
-        let dstDir = gitDstDir(FileManager.default)!.path
-        gitbriSet(umbri.F.dstDir, dialectValueString(dstDir))
-        gitbriSet(umbri.F.password, dialectValueString(password))
-        gitbriSet(umbri.F.repository, dialectValueString(repository))
-        gitbriSet(umbri.F.skipCertValidation, dialectValueBool(skipCertValidation))
-        gitbriSet(umbri.F.username, dialectValueString(username))
-        gitbriSet(umbri.F.willClone, dialectValueBool(true))
-    #else
-        gitSet(F.error, "Repository cloning is currently available on macOS")
-    #endif
+    let dstDir = gitDstDir(FileManager.default)!.path
+    gitbriSet(umbri.F.dstDir, dialectValueString(dstDir))
+    gitbriSet(umbri.F.password, dialectValueString(password))
+    gitbriSet(umbri.F.repository, dialectValueString(repository))
+    gitbriSet(umbri.F.skipCertValidation, dialectValueBool(skipCertValidation))
+    gitbriSet(umbri.F.username, dialectValueString(username))
+    gitbriSet(umbri.F.willClone, dialectValueBool(true))
 }
 
 func gitCreateDstDir() {
