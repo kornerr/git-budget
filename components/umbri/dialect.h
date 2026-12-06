@@ -30,12 +30,14 @@ struct DialectValue {
 
 // F declaration
 
-extern const struct {
+typedef struct {
     int didLaunch;
     int didSetup;
     int resultInitGit;
     int willInitGit;
-} F;
+} DialectFields;
+
+extern const DialectFields F;
 
 const char* dialectFString(int field);
 
@@ -100,7 +102,7 @@ void dialectValueFree(DialectValue* v) {
 
 // F implementation
 
-__typeof__(F) F = {
+const DialectFields F = {
     .didLaunch = 1,
     .didSetup = 2,
     .resultInitGit = 3,

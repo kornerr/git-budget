@@ -29,8 +29,6 @@ void umbriSetup(void) {
     gitbriRegisterEffects(ctrl);
     gitbriRegisterShoulds(ctrl);
     dialectControllerRegisterCallback(ctrl, gitbriLog);
-
-    gitbriSet(F.didSetup, dialectValueBool(true));
 }
 
 void umbriTeardown(void) {

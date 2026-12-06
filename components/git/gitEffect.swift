@@ -43,5 +43,6 @@ func gitReportError(_ error: String) {
 func gitSetup() {
     #if os(macOS)
         umbriSetup()
+        gitbriSet(umbri.F.didSetup, dialectValueBool(true))
     #endif
 }
