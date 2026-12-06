@@ -12,11 +12,13 @@ GitContext:
         didSetup: Bool
         error: String
         hasDstDir: Bool
+        isDstDirEmpty: Bool
         password: String
         repository: String
         skipCertValidation: Bool
         username: String
         willCheckDstDir: Bool
+        willCheckIfDstDirEmpty: Bool
         willCreateDstDir: Bool
         willSetupGit: Bool
         willSync: Bool
@@ -26,6 +28,7 @@ GitComponent:
     oneliners:
         - error: gitReportError(c.error)
         - willCheckDstDir: gitCheckDstDir()
+        - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty()
         - willCreateDstDir: gitCreateDstDir()
         - willSetupGit: gitSetup()
     shoulds:
@@ -56,6 +59,13 @@ GitComponent:
                     c.didCreateDstDir
                 then:
                     c.willCheckDstDir = true
+        willCheckIfDstDirEmpty:
+            1. Upon having dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    c.hasDstDir
+                then:
+                    c.willCheckIfDstDirEmpty = true
         willCreateDstDir:
             1. Upon no dst dir:
                 if:

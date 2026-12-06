@@ -16,6 +16,10 @@ func gitCheckDstDir() {
     gitSet(F.hasDstDir, exists && isDirectory.boolValue)
 }
 
+func gitCheckIfDstDirEmpty() {
+    gitSet(F.isDstDirEmpty, gitIsDstDirEmpty(FileManager.default))
+}
+
 func gitCreateDstDir() {
     let fm = FileManager.default
     var ok = false

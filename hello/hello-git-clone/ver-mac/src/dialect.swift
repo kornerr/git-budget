@@ -134,6 +134,7 @@ public struct F {
     public static let inputSidebarItemId = "inputSidebarItemId"
     public static let inputSkipCertValidation = "inputSkipCertValidation"
     public static let inputUsername = "inputUsername"
+    public static let isDstDirEmpty = "isDstDirEmpty"
     public static let password = "password"
     public static let repository = "repository"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
@@ -141,6 +142,7 @@ public struct F {
     public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
     public static let willCheckDstDir = "willCheckDstDir"
+    public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willSetupGit = "willSetupGit"
@@ -153,11 +155,13 @@ public struct GitContext: DialectContext {
     public var didSetup = Bool()
     public var error = String()
     public var hasDstDir = Bool()
+    public var isDstDirEmpty = Bool()
     public var password = String()
     public var repository = String()
     public var skipCertValidation = Bool()
     public var username = String()
     public var willCheckDstDir = Bool()
+    public var willCheckIfDstDirEmpty = Bool()
     public var willCreateDstDir = Bool()
     public var willSetupGit = Bool()
     public var willSync = Bool()
@@ -180,6 +184,9 @@ public struct GitContext: DialectContext {
         else if (name == "hasDstDir") {
             return hasDstDir as! T
         }
+        else if (name == "isDstDirEmpty") {
+            return isDstDirEmpty as! T
+        }
         else if (name == "password") {
             return password as! T
         }
@@ -194,6 +201,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCheckDstDir") {
             return willCheckDstDir as! T
+        }
+        else if (name == "willCheckIfDstDirEmpty") {
+            return willCheckIfDstDirEmpty as! T
         }
         else if (name == "willCreateDstDir") {
             return willCreateDstDir as! T
@@ -227,6 +237,9 @@ public struct GitContext: DialectContext {
         else if (name == "hasDstDir") {
             hasDstDir = value as! Bool
         }
+        else if (name == "isDstDirEmpty") {
+            isDstDirEmpty = value as! Bool
+        }
         else if (name == "password") {
             password = value as! String
         }
@@ -241,6 +254,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCheckDstDir") {
             willCheckDstDir = value as! Bool
+        }
+        else if (name == "willCheckIfDstDirEmpty") {
+            willCheckIfDstDirEmpty = value as! Bool
         }
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
@@ -475,6 +491,24 @@ func gitShouldResetWillCheckDstDir(_ c: GitContext) -> GitContext {
     {
         c.willCheckDstDir = true
         c.recentField = F.willCheckDstDir
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillCheckIfDstDirEmpty(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon having dst dir */
+    if
+        c.recentField == F.hasDstDir &&
+        c.hasDstDir
+    {
+        c.willCheckIfDstDirEmpty = true
+        c.recentField = F.willCheckIfDstDirEmpty
         return c
     }
 
@@ -722,6 +756,7 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
         gitShouldResetDidLaunch,
         gitShouldResetError,
         gitShouldResetWillCheckDstDir,
+        gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillCreateDstDir,
         gitShouldResetWillSetupGit,
 
@@ -752,6 +787,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
+        F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty() },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 
