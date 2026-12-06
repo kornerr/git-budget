@@ -46,18 +46,16 @@ static int gitbriCloneCredentials(
     void* payload
 ) {
     (void)url;
+    (void)usernameFromURL;
     GitbriCloneCredentials* credentials = payload;
-    const char* username = *credentials->username ? credentials->username : usernameFromURL;
     if (
         credentials->attempted ||
-        !(allowed & GIT_CREDENTIAL_USERPASS_PLAINTEXT) ||
-        !username ||
-        !*username
+        !(allowed & GIT_CREDENTIAL_USERPASS_PLAINTEXT)
     ) {
         return GIT_PASSTHROUGH;
     }
     credentials->attempted = true;
-    return git_credential_userpass_plaintext_new(out, username, credentials->password);
+    return git_credential_userpass_plaintext_new(out, credentials->username, credentials->password);
 }
 
 void gitbriWillClone(DialectContext* dc) {
@@ -76,7 +74,7 @@ void gitbriWillClone(DialectContext* dc) {
     };
     git_clone_options options = GIT_CLONE_OPTIONS_INIT;
     options.fetch_opts.callbacks.payload = &credentials;
-    if (*credentials.username || *credentials.password) {
+    if (*credentials.username) {
         options.fetch_opts.callbacks.credentials = gitbriCloneCredentials;
     }
     if (c->skipCertValidation) {
