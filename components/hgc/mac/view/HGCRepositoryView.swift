@@ -26,7 +26,7 @@ struct HGCRepositoryView: View {
                     hgcSet(F.didClickSync, true)
                 }
             })
-            .frame(maxWidth: 420)
+            .frame(maxWidth: 640)
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }

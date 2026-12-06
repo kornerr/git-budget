@@ -1,6 +1,11 @@
 #include "umbri.h"
 
+#include <git2/cert.h>
+#include <git2/clone.h>
+#include <git2/credential.h>
+#include <git2/errors.h>
 #include <git2/global.h>
+#include <git2/repository.h>
 #include <limits.h>
 #include <stdio.h>
 

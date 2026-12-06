@@ -20,6 +20,25 @@ func gitCheckIfDstDirEmpty() {
     gitSet(F.isDstDirEmpty, gitIsDstDirEmpty(FileManager.default))
 }
 
+func gitClone(
+    _ repository: String,
+    _ skipCertValidation: Bool,
+    _ username: String,
+    _ password: String
+) {
+    #if os(macOS)
+        let dstDir = gitDstDir(FileManager.default)!.path
+        gitbriSet(umbri.F.dstDir, dialectValueString(dstDir))
+        gitbriSet(umbri.F.password, dialectValueString(password))
+        gitbriSet(umbri.F.repository, dialectValueString(repository))
+        gitbriSet(umbri.F.skipCertValidation, dialectValueBool(skipCertValidation))
+        gitbriSet(umbri.F.username, dialectValueString(username))
+        gitbriSet(umbri.F.willClone, dialectValueBool(true))
+    #else
+        gitSet(F.error, "Repository cloning is currently available on macOS")
+    #endif
+}
+
 func gitCreateDstDir() {
     let fm = FileManager.default
     var ok = false
@@ -47,6 +66,11 @@ func gitReportError(_ error: String) {
 func gitSetup() {
     #if os(macOS)
         umbriSetup()
+        let ctrl = gitbriComponent().pointee.ctrl
+        dialectControllerRegisterFieldCallback(ctrl, umbri.F.resultClone) { c in
+            let result = gitbriContextField(c, umbri.F.resultClone)
+            gitSet(F.resultClone, Int(result.as.integer))
+        }
         gitbriSet(umbri.F.didSetup, dialectValueBool(true))
     #endif
 }

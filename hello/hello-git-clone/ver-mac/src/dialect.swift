@@ -137,12 +137,14 @@ public struct F {
     public static let isDstDirEmpty = "isDstDirEmpty"
     public static let password = "password"
     public static let repository = "repository"
+    public static let resultClone = "resultClone"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
     public static let willCheckDstDir = "willCheckDstDir"
     public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
+    public static let willClone = "willClone"
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willSetupGit = "willSetupGit"
@@ -158,10 +160,12 @@ public struct GitContext: DialectContext {
     public var isDstDirEmpty = Bool()
     public var password = String()
     public var repository = String()
+    public var resultClone = Int()
     public var skipCertValidation = Bool()
     public var username = String()
     public var willCheckDstDir = Bool()
     public var willCheckIfDstDirEmpty = Bool()
+    public var willClone = Bool()
     public var willCreateDstDir = Bool()
     public var willSetupGit = Bool()
     public var willSync = Bool()
@@ -193,6 +197,9 @@ public struct GitContext: DialectContext {
         else if (name == "repository") {
             return repository as! T
         }
+        else if (name == "resultClone") {
+            return resultClone as! T
+        }
         else if (name == "skipCertValidation") {
             return skipCertValidation as! T
         }
@@ -204,6 +211,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCheckIfDstDirEmpty") {
             return willCheckIfDstDirEmpty as! T
+        }
+        else if (name == "willClone") {
+            return willClone as! T
         }
         else if (name == "willCreateDstDir") {
             return willCreateDstDir as! T
@@ -246,6 +256,9 @@ public struct GitContext: DialectContext {
         else if (name == "repository") {
             repository = value as! String
         }
+        else if (name == "resultClone") {
+            resultClone = value as! Int
+        }
         else if (name == "skipCertValidation") {
             skipCertValidation = value as! Bool
         }
@@ -257,6 +270,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCheckIfDstDirEmpty") {
             willCheckIfDstDirEmpty = value as! Bool
+        }
+        else if (name == "willClone") {
+            willClone = value as! Bool
         }
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
@@ -466,6 +482,34 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
+    /* 2. Upon clone failure */
+    if
+        c.recentField == F.resultClone &&
+        c.resultClone != 0
+    {
+        c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
+        c.recentField = F.error
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetIsDstDirEmpty(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon successful clone */
+    if
+        c.recentField == F.resultClone &&
+        c.resultClone == 0
+    {
+        c.isDstDirEmpty = false
+        c.recentField = F.isDstDirEmpty
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -474,10 +518,9 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
 func gitShouldResetWillCheckDstDir(_ c: GitContext) -> GitContext {
     var c = c
 
-    /* 1. Upon first sync */
+    /* 1. Upon sync */
     if
-        c.recentField == F.willSync &&
-        !c.hasDstDir
+        c.recentField == F.willSync
     {
         c.willCheckDstDir = true
         c.recentField = F.willCheckDstDir
@@ -509,6 +552,24 @@ func gitShouldResetWillCheckIfDstDirEmpty(_ c: GitContext) -> GitContext {
     {
         c.willCheckIfDstDirEmpty = true
         c.recentField = F.willCheckIfDstDirEmpty
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillClone(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. If dst dir is empty */
+    if
+        c.recentField == F.isDstDirEmpty &&
+        c.isDstDirEmpty
+    {
+        c.willClone = true
+        c.recentField = F.willClone
         return c
     }
 
@@ -755,8 +816,10 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
         gitShouldResetError,
+        gitShouldResetIsDstDirEmpty,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
+        gitShouldResetWillClone,
         gitShouldResetWillCreateDstDir,
         gitShouldResetWillSetupGit,
 
@@ -788,6 +851,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir() },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty() },
+        F.willClone, { (c: GitContext) in gitClone(c.repository, c.skipCertValidation, c.username, c.password) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 
