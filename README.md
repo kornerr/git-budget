@@ -4,14 +4,14 @@ Git Budget allows you to track your spendings and see if you're in the budget
 
 | Component | Android | iOS | Linux | macOS | Windows | Description | Image |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [cui](components/cui) | — | √ | ? | √ | √ | Common UI controls and modifiers for SwiftUI and SwiftCrossUI | — |
-| [diabri](components/diabri) | — | — | — | √ | — | **Dia**lect **bri**dge to C version | — |
-| [git](components/git) | — | ? | — | √ | - | **Git** access from Swift | — |
-| [gitbri](components/gitbri) | — | — | — | √ | — | **Git bri**dge for libgit2 wrapper | — |
-| [hgc](components/hgc) | — | - | — | √ | - | Hello Git Clone sample UI with repository settings and a Sync action | — |
-| [hp](components/hp) | ? | √ | ? | √ | √ | Hello Platform sample UI for validating platform support | ![Hello Platform on iOS](docs/img/hello-platform_ios.jpg) |
-| [other](components/other) | ? | √ | ? | √ | √ | Shared Swift and C utilities, including logging and string helpers | — |
-| [umbri](components/umbri) | — | — | — | √ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | — |
+| cui | — | √ | ? | √ | √ | Common UI controls and modifiers for SwiftUI and SwiftCrossUI | — |
+| diabri | — | — | — | √ | — | **Dia**lect **bri**dge to C version | — |
+| git | — | ? | — | √ | - | **Git** access from Swift | — |
+| gitbri | — | — | — | √ | — | **Git bri**dge for libgit2 wrapper | — |
+| hgc | — | - | — | √ | - | Hello Git Clone sample UI with repository settings and a Sync action | — |
+| hp | ? | √ | ? | √ | √ | Hello Platform sample UI for validating platform support | ![Hello Platform on iOS](docs/img/hello-platform_ios.jpg) |
+| other | ? | √ | ? | √ | √ | Shared Swift and C utilities, including logging and string helpers | — |
+| umbri | — | — | — | √ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | — |
 
 √ indicates current platform integration, — indicates no target wiring, and ? indicates unverified coverage. The `-` entries mark Git Clone scaffolds that still need the C bridge wired in.
 
