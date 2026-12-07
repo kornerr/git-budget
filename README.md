@@ -4,16 +4,16 @@ Git Budget allows you to track your spendings and see if you're in the budget
 
 | Component | Android | iOS | Linux | macOS | Windows | Description | Image |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [cui](components/cui) | — | ✓ | ? | ✓ | ✓ | Common UI controls and modifiers for SwiftUI and SwiftCrossUI. | — |
-| [diabri](components/diabri) | — | — | — | ✓ | — | C Dialect runtime with context, controller, and callback registration. | — |
-| [git](components/git) | — | Scaffold | — | ✓ | Scaffold | Swift Dialect component that prepares the checkout directory, forwards settings to the C bridge, and reports clone results. | — |
-| [gitbri](components/gitbri) | — | — | — | ✓ | — | C bridge that initializes libgit2 and clones repositories. | — |
-| [hgc](components/hgc) | — | Scaffold | — | ✓ | Scaffold | Hello Git Clone sample UI with repository settings and a Sync action. | — |
-| [hp](components/hp) | ? | ✓ | ? | ✓ | ✓ | Hello Platform sample UI for validating platform support. | ![Hello Platform on iOS](docs/img/hello-platform_ios.jpg) |
-| [other](components/other) | ? | ✓ | ? | ✓ | ✓ | Shared Swift and C utilities, including logging and string helpers. | — |
-| [umbri](components/umbri) | — | — | — | ✓ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2. | — |
+| [cui](components/cui) | — | √ | ? | √ | √ | Common UI controls and modifiers for SwiftUI and SwiftCrossUI | — |
+| [diabri](components/diabri) | — | — | — | √ | — | **Dia**lect **bri**dge to C version | — |
+| [git](components/git) | — | ? | — | √ | - | **Git** access from Swift | — |
+| [gitbri](components/gitbri) | — | — | — | √ | — | **Git bri**dge for libgit2 wrapper | — |
+| [hgc](components/hgc) | — | - | — | √ | - | Hello Git Clone sample UI with repository settings and a Sync action | — |
+| [hp](components/hp) | ? | √ | ? | √ | √ | Hello Platform sample UI for validating platform support | ![Hello Platform on iOS](docs/img/hello-platform_ios.jpg) |
+| [other](components/other) | ? | √ | ? | √ | √ | Shared Swift and C utilities, including logging and string helpers | — |
+| [umbri](components/umbri) | — | — | — | √ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | — |
 
-✓ indicates current platform integration, — indicates no target wiring, and ? indicates unverified coverage. The iOS and Windows Git Clone scaffolds include the shared Swift sources and still need the C bridge wired in.
+√ indicates current platform integration, — indicates no target wiring, and ? indicates unverified coverage. The `-` entries mark Git Clone scaffolds that still need the C bridge wired in.
 
 ## Build prerequisites
 
