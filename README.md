@@ -13,8 +13,6 @@ Git Budget allows you to track your spendings and see if you're in the budget
 | other | ? | √ | ? | √ | √ | Shared Swift and C utilities, including logging and string helpers | — |
 | umbri | — | — | — | √ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | — |
 
-√ indicates current platform integration, — indicates no target wiring, and ? indicates unverified coverage. The `-` entries mark Git Clone scaffolds that still need the C bridge wired in.
-
 ## Build prerequisites
 
 Git Budget is a cross-platform application with shared logic in Swift
