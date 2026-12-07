@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 166 rules and decisions from the sibling `mj` project and
+This guide records 167 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R166)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R167)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -5349,8 +5349,8 @@ credentials embedded in a repository URL. Preserve the event with a
 redacted value when it contains a secret. Check that the default uses
 libgit2's verdict and the explicit opt-in accepts both untrusted HTTPS
 certificates and SSH host keys. Check rejected credentials and a successful
-authenticated retry. See R149 for the prototype's test CA and R166 for
-the scope of explicit overrides.
+authenticated retry. See R149 for the prototype's test CA, R166 for the
+scope of explicit overrides, and R167 for handling unsupported cases.
 
 **Evidence** Git Budget `0d40f97` `53da09e` `655fc7d` · Chat · Password
 redaction, explicit certificate opt-in, and libgit2 authentication.
@@ -5418,6 +5418,28 @@ kept SSH verification active and carried the inferred exception into
 R163. The user clarified that skip covers every certificate and host
 key. The flag now registers a callback that accepts every input, and
 libgit2 applies its usual verification when the flag is off.
+
+### R167 Keep branches tied to supported behavior
+
+**Active · Review**
+
+Implement the supported workflows directly. Add a branch when it serves
+a requirement, preserves behavior a caller relies on, or protects a
+state invariant. Let the underlying library report unsupported cases
+when the app has no separate response to those failures.
+
+**Review check and exceptions**
+
+Compare outcomes on supported paths before removing a branch. Check
+whether the caller depends on a specific error code, message, or retry
+behavior. Document any accepted difference. Keep parameters required by
+a callback signature and mark unused ones explicitly. See R163 and R165.
+
+**Evidence** Git Budget `dc17391` · Chat · `gitbriCredentials` now always
+supplies the configured username and password or token. A local Basic
+Auth clone still succeeds. For a Negotiate-only server, the error code
+changed from `GIT_EAUTH` (`-16`) to `-1`. The user accepted that change
+and requested removal of the credential-type branch.
 
 ## Git Budget macOS clone verification record
 
