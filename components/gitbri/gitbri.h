@@ -36,14 +36,12 @@ static int gitbriCredentials(
     git_credential** out,
     const char* url,
     const char* usernameFromURL,
-    unsigned int allowed,
+    unsigned int allowedMask,
     void* payload
 ) {
     (void)url;
     (void)usernameFromURL;
-    if (!(allowed & GIT_CREDENTIAL_USERPASS_PLAINTEXT)) {
-        return GIT_PASSTHROUGH;
-    }
+    (void)allowedMask;
     var c = (const GitbriContext*)payload;
     return git_credential_userpass_plaintext_new(out, c->username, c->password);
 }

@@ -5338,10 +5338,9 @@ populated checkout. See R131 and R160.
 
 Use libgit2's normal certificate and host-key verification by default.
 When `skipCertValidation` is enabled, accept every certificate and host
-key presented to the libgit2 callback. Use the separate username and
-password or token when libgit2 requests a supported credential. Bound
-credential attempts so rejected credentials can return an error and the
-user can retry.
+key presented to the libgit2 callback. The credentials callback always
+supplies the configured username and password or token when invoked.
+Libgit2 handles authentication retries and reports failures.
 
 **Review check and exceptions**
 
