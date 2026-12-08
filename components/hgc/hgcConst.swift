@@ -1,5 +1,3 @@
-let GIT_APP_DIR = "org.opengamestudio.hello-git-clone"
-
 let HGC_SIDEBAR_ITEMS = ["Hello", "Repository"]
 
 // Keep these keys stable so saved preferences survive field renames.

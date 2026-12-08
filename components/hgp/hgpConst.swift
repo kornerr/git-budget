@@ -1,5 +1,3 @@
-let GIT_APP_DIR = "org.gitjs.budget"
-
 let HGP_SIDEBAR_ITEMS = ["Hello", "Repository"]
 
 // Keep these keys stable so saved preferences survive field renames.
