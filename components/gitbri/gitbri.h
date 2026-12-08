@@ -1,0 +1,85 @@
+#ifndef GITBRI_H
+#define GITBRI_H
+
+#include "DialectController.h"
+
+// Component
+
+typedef struct {
+    DialectController* ctrl;
+} GitbriComponent;
+
+GitbriComponent* gitbriComponent(void);
+void gitbriLog(DialectContext* dc);
+void gitbriWillClone(DialectContext* dc);
+void gitbriWillInitGit(DialectContext* dc);
+
+#endif // GITBRI_H
+
+#if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
+#define GITBRI_IMPLEMENTATION_ONCE
+
+static int gitbriSkipCertValidation(
+    git_cert* cert,
+    int valid,
+    const char* host,
+    void* payload
+) {
+    (void)cert;
+    (void)valid;
+    (void)host;
+    (void)payload;
+    return 0;
+}
+
+static int gitbriCredentials(
+    git_credential** out,
+    const char* url,
+    const char* usernameFromURL,
+    unsigned int allowedMask,
+    void* payload
+) {
+    (void)url;
+    (void)usernameFromURL;
+    (void)allowedMask;
+    var c = (const GitbriContext*)payload;
+    return git_credential_userpass_plaintext_new(out, c->username, c->password);
+}
+
+void gitbriWillClone(DialectContext* dc) {
+    var c = (const GitbriContext*)dc;
+    git_clone_options options = GIT_CLONE_OPTIONS_INIT;
+    options.fetch_opts.callbacks.payload = dc;
+    if (*c->username) {
+        options.fetch_opts.callbacks.credentials = gitbriCredentials;
+    }
+    if (c->skipCertValidation) {
+        options.fetch_opts.callbacks.certificate_check = gitbriSkipCertValidation;
+    }
+
+    git_repository* repo = NULL;
+    int result = git_clone(&repo, c->repository, c->dstDir, &options);
+    git_repository_free(repo);
+    gitbriSet(F.resultClone, dialectValueInt(result));
+}
+
+GitbriComponent* gitbriComponent(void) {
+    static GitbriComponent cmp;
+    return &cmp;
+}
+
+void gitbriLog(DialectContext* dc) {
+    if (dc->recentField(dc) == F.password) {
+        fprintf(stderr, "ИГР Gitbri k/v: 'password'/'<redacted>'\n");
+        return;
+    }
+    otherLog(dc, "Gitbri");
+}
+
+void gitbriWillInitGit(DialectContext* dc) {
+    (void)dc;
+    int res = git_libgit2_init();
+    gitbriSet(F.resultInitGit, dialectValueInt(res));
+}
+
+#endif // GITBRI_IMPLEMENTATION

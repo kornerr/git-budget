@@ -12,15 +12,23 @@ struct HGCView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("Hello, git clone!")
-                .font(.largeTitle)
-            Text(vm.countText)
-                .font(.title3.monospaced())
-            Button("Increment") {
-                hgcSet(F.didClickIncrement, true)
+        NavigationSplitView {
+            List(
+                vm.sidebarItems.indices,
+                id: \.self,
+                selection: Binding<Int?>(
+                    get: { vm.selectedSidebarItemId },
+                    set: { hgcSet(F.inputSidebarItemId, $0 ?? 0) }
+                )
+            ) { id in
+                Text(vm.sidebarItems[id])
+            }
+        } detail: {
+            if vm.selectedSidebarItemId == 0 {
+                HGCHelloView(vm)
+            } else {
+                HGCRepositoryView(vm)
             }
         }
-            .padding(40)
     }
 }

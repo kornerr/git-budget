@@ -1,0 +1,1 @@
+../../../../../../components/hgc/mac/view/HGCHelloView.swift

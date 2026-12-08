@@ -17,4 +17,8 @@ final class HGCAppDelegate:
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return true
     }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        impl.teardown()
+    }
 }
