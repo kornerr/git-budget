@@ -1,4 +1,4 @@
-let HGP_SIDEBAR_ITEMS = ["Hello", "Repository"]
+let HGP_SIDEBAR_ITEMS = ["Push", "Repository"]
 
 // Keep these keys stable so saved preferences survive field renames.
 let HGP_STORAGE_PASSWORD = "Password"
