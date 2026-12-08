@@ -5450,15 +5450,16 @@ Every mutable Dialect field must have exactly one authored write site in
 its owning context. This is a hard single-source-of-truth requirement.
 Route all inputs, lifecycle events, and transitions that update the field
 through that site. Give inputs with different meanings their own event
-fields. Combine the triggers in the destination field's should and
-choose the incoming value at its single assignment. Repeated events use
+fields. For a derived field, its named should group owns the updates.
+Use a separate branch for each distinct event. Repeated events use
 the same writer.
 
 **Review check**
 
 Trace every explicit field dispatch and assignment across views,
 platform adapters, effects, and the Dialect schema. Count separate
-assignments inside one function or should as separate sites. Trace
+dispatches and assignments outside the owning should group as distinct
+sites. Within the group, keep one branch for each trigger. Trace
 generated setter and queue code back to the authored update. Identify
 forwarded fields by their receiving context so the same key name can
 refer to independent fields. Flag setter wrappers that collapse distinct
@@ -5467,17 +5468,21 @@ sources into one event. See R054, R060, R158, and R160.
 **Example** (Repository settings)
 
 The `UserDefaults` loader dispatches `F.loadedUsername`, and the text
-field dispatches `F.inputUsername`. Dialect owns the single `username`
-assignment and selects the value from the triggering event.
+field dispatches `F.inputUsername`. The `username` should handles
+these events in separate branches.
 
 ```text
 username:
-    1. Upon editing or loading the username:
+    1. Upon editing the username:
         if:
-            c.recentField == F.inputUsername ||
+            c.recentField == F.inputUsername
+        then:
+            c.username = c.inputUsername
+    2. Upon loading the username:
+        if:
             c.recentField == F.loadedUsername
         then:
-            c.username = c.recentField == F.loadedUsername ? c.loadedUsername : c.inputUsername
+            c.username = c.loadedUsername
 ```
 
 Both Git samples use the same pattern for `password`, `repository`, and

@@ -185,21 +185,27 @@ HGCComponent:
                 then:
                     c.didLaunch = true
         password:
-            1. Upon editing or loading the password:
+            1. Upon editing the password:
                 if:
-                    c.recentField == F.inputPassword ||
+                    c.recentField == F.inputPassword
+                then:
+                    c.password = c.inputPassword
+            2. Upon loading the password:
+                if:
                     c.recentField == F.loadedPassword
                 then:
-                    c.password = c.recentField == F.loadedPassword ? c.loadedPassword : c.inputPassword
+                    c.password = c.loadedPassword
         repository:
-            1. Upon editing or loading the repository location:
+            1. Upon editing the repository location:
                 if:
-                    c.recentField == F.inputRepository ||
+                    c.recentField == F.inputRepository
+                then:
+                    c.repository = c.inputRepository
+            2. Upon loading the repository location:
+                if:
                     c.recentField == F.loadedRepository
                 then:
-                    c.repository = c.recentField == F.loadedRepository
-                        ? c.loadedRepository
-                        : c.inputRepository
+                    c.repository = c.loadedRepository
         selectedSidebarItemId:
             1. Upon launch:
                 if:
@@ -218,21 +224,27 @@ HGCComponent:
                 then:
                     c.sidebarItems = HGC_SIDEBAR_ITEMS
         skipCertValidation:
-            1. Upon toggling or loading certificate validation:
+            1. Upon toggling certificate validation:
                 if:
-                    c.recentField == F.inputSkipCertValidation ||
+                    c.recentField == F.inputSkipCertValidation
+                then:
+                    c.skipCertValidation = c.inputSkipCertValidation
+            2. Upon loading the certificate validation setting:
+                if:
                     c.recentField == F.loadedSkipCertValidation
                 then:
-                    c.skipCertValidation = c.recentField == F.loadedSkipCertValidation
-                        ? c.loadedSkipCertValidation
-                        : c.inputSkipCertValidation
+                    c.skipCertValidation = c.loadedSkipCertValidation
         username:
-            1. Upon editing or loading the username:
+            1. Upon editing the username:
                 if:
-                    c.recentField == F.inputUsername ||
+                    c.recentField == F.inputUsername
+                then:
+                    c.username = c.inputUsername
+            2. Upon loading the username:
+                if:
                     c.recentField == F.loadedUsername
                 then:
-                    c.username = c.recentField == F.loadedUsername ? c.loadedUsername : c.inputUsername
+                    c.username = c.loadedUsername
         willLoadRepoDetails:
             1. Upon launch:
                 if:

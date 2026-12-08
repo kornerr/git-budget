@@ -723,12 +723,20 @@ func hgpShouldResetFileName(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetPassword(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon editing or loading the password */
+    /* 1. Upon editing the password */
     if
-        c.recentField == F.inputPassword ||
+        c.recentField == F.inputPassword
+    {
+        c.password = c.inputPassword
+        c.recentField = F.password
+        return c
+    }
+
+    /* 2. Upon loading the password */
+    if
         c.recentField == F.loadedPassword
     {
-        c.password = c.recentField == F.loadedPassword ? c.loadedPassword : c.inputPassword
+        c.password = c.loadedPassword
         c.recentField = F.password
         return c
     }
@@ -741,14 +749,20 @@ func hgpShouldResetPassword(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetRepository(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon editing or loading the repository location */
+    /* 1. Upon editing the repository location */
     if
-        c.recentField == F.inputRepository ||
+        c.recentField == F.inputRepository
+    {
+        c.repository = c.inputRepository
+        c.recentField = F.repository
+        return c
+    }
+
+    /* 2. Upon loading the repository location */
+    if
         c.recentField == F.loadedRepository
     {
-        c.repository = c.recentField == F.loadedRepository
-            ? c.loadedRepository
-            : c.inputRepository
+        c.repository = c.loadedRepository
         c.recentField = F.repository
         return c
     }
@@ -804,14 +818,20 @@ func hgpShouldResetSidebarItems(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetSkipCertValidation(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon toggling or loading certificate validation */
+    /* 1. Upon toggling certificate validation */
     if
-        c.recentField == F.inputSkipCertValidation ||
+        c.recentField == F.inputSkipCertValidation
+    {
+        c.skipCertValidation = c.inputSkipCertValidation
+        c.recentField = F.skipCertValidation
+        return c
+    }
+
+    /* 2. Upon loading the certificate validation setting */
+    if
         c.recentField == F.loadedSkipCertValidation
     {
-        c.skipCertValidation = c.recentField == F.loadedSkipCertValidation
-            ? c.loadedSkipCertValidation
-            : c.inputSkipCertValidation
+        c.skipCertValidation = c.loadedSkipCertValidation
         c.recentField = F.skipCertValidation
         return c
     }
@@ -824,12 +844,20 @@ func hgpShouldResetSkipCertValidation(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetUsername(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon editing or loading the username */
+    /* 1. Upon editing the username */
     if
-        c.recentField == F.inputUsername ||
+        c.recentField == F.inputUsername
+    {
+        c.username = c.inputUsername
+        c.recentField = F.username
+        return c
+    }
+
+    /* 2. Upon loading the username */
+    if
         c.recentField == F.loadedUsername
     {
-        c.username = c.recentField == F.loadedUsername ? c.loadedUsername : c.inputUsername
+        c.username = c.loadedUsername
         c.recentField = F.username
         return c
     }
