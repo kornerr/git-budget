@@ -20,8 +20,6 @@ void gitbriWillPull(DialectContext* dc);
 #if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
 #define GITBRI_IMPLEMENTATION_ONCE
 
-#include "gitbriAux.h"
-
 static int gitbriPull(
     const char* dstDir,
     const git_fetch_options* options

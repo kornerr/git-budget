@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 #define var __auto_type
+#include "gitbriAux.h"
 
 #define OTHER_IMPLEMENTATION
 #include "other.h"
