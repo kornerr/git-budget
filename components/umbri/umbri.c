@@ -1,19 +1,6 @@
 #include "umbri.h"
 
-#include <git2/branch.h>
-#include <git2/buffer.h>
-#include <git2/cert.h>
-#include <git2/checkout.h>
-#include <git2/clone.h>
-#include <git2/credential.h>
-#include <git2/errors.h>
-#include <git2/global.h>
-#include <git2/graph.h>
-#include <git2/object.h>
-#include <git2/refs.h>
-#include <git2/remote.h>
-#include <git2/repository.h>
-#include <git2/transaction.h>
+#include <git2.h>
 #include <limits.h>
 #include <stdio.h>
 

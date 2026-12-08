@@ -5016,8 +5016,8 @@ distinction between prototype trust and app defaults.
 Place ordinary C includes at the top of the file, inside the guard for a
 guarded header. Put implementation-only SDK includes in the owning
 translation unit when the public declarations do not use them. For the
-Git bridge, include `<git2/global.h>` at the top of `umbri.c` before
-implementation defines.
+Git bridge, include the libgit2 umbrella header `<git2.h>` at the top of
+`umbri.c` before implementation defines.
 
 An include that emits a single-header implementation follows its
 `*_IMPLEMENTATION` define. Make the prerequisite declarations and
