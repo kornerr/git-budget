@@ -144,6 +144,7 @@ public struct F {
     public static let password = "password"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
+    public static let resultPull = "resultPull"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
@@ -153,6 +154,7 @@ public struct F {
     public static let willClone = "willClone"
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
+    public static let willPull = "willPull"
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
@@ -169,12 +171,14 @@ public struct GitContext: DialectContext {
     public var password = String()
     public var repository = String()
     public var resultClone = Int()
+    public var resultPull = Int()
     public var skipCertValidation = Bool()
     public var username = String()
     public var willCheckDstDir = Bool()
     public var willCheckIfDstDirEmpty = Bool()
     public var willClone = Bool()
     public var willCreateDstDir = Bool()
+    public var willPull = Bool()
     public var willResolveDstDir = Bool()
     public var willSetupGit = Bool()
     public var willSync = Bool()
@@ -212,6 +216,9 @@ public struct GitContext: DialectContext {
         else if (name == "resultClone") {
             return resultClone as! T
         }
+        else if (name == "resultPull") {
+            return resultPull as! T
+        }
         else if (name == "skipCertValidation") {
             return skipCertValidation as! T
         }
@@ -229,6 +236,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCreateDstDir") {
             return willCreateDstDir as! T
+        }
+        else if (name == "willPull") {
+            return willPull as! T
         }
         else if (name == "willResolveDstDir") {
             return willResolveDstDir as! T
@@ -277,6 +287,9 @@ public struct GitContext: DialectContext {
         else if (name == "resultClone") {
             resultClone = value as! Int
         }
+        else if (name == "resultPull") {
+            resultPull = value as! Int
+        }
         else if (name == "skipCertValidation") {
             skipCertValidation = value as! Bool
         }
@@ -294,6 +307,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
+        }
+        else if (name == "willPull") {
+            willPull = value as! Bool
         }
         else if (name == "willResolveDstDir") {
             willResolveDstDir = value as! Bool
@@ -548,6 +564,16 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
+    /* 3. Upon pull failure */
+    if
+        c.recentField == F.resultPull &&
+        c.resultPull != 0
+    {
+        c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
+        c.recentField = F.error
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -626,6 +652,24 @@ func gitShouldResetWillCreateDstDir(_ c: GitContext) -> GitContext {
     {
         c.willCreateDstDir = true
         c.recentField = F.willCreateDstDir
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillPull(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. If dst dir contains an existing checkout */
+    if
+        c.recentField == F.isDstDirEmpty &&
+        !c.isDstDirEmpty
+    {
+        c.willPull = true
+        c.recentField = F.willPull
         return c
     }
 
@@ -892,6 +936,7 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,
         gitShouldResetWillCreateDstDir,
+        gitShouldResetWillPull,
         gitShouldResetWillResolveDstDir,
         gitShouldResetWillSetupGit,
 
@@ -930,6 +975,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
+        F.willPull, { (c: GitContext) in gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull)) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 

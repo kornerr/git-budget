@@ -17,12 +17,14 @@ GitContext:
         password: String
         repository: String
         resultClone: Int
+        resultPull: Int
         skipCertValidation: Bool
         username: String
         willCheckDstDir: Bool
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
         willCreateDstDir: Bool
+        willPull: Bool
         willResolveDstDir: Bool
         willSetupGit: Bool
         willSync: Bool
@@ -40,6 +42,7 @@ GitComponent:
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSetup()
     shoulds:
@@ -63,6 +66,12 @@ GitComponent:
                     c.resultClone != 0
                 then:
                     c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
+            3. Upon pull failure:
+                if:
+                    c.recentField == F.resultPull &&
+                    c.resultPull != 0
+                then:
+                    c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -96,6 +105,13 @@ GitComponent:
                     !c.hasDstDir
                 then:
                     c.willCreateDstDir = true
+        willPull:
+            1. If dst dir contains an existing checkout:
+                if:
+                    c.recentField == F.isDstDirEmpty &&
+                    !c.isDstDirEmpty
+                then:
+                    c.willPull = true
         willResolveDstDir:
             1. Upon launch:
                 if:

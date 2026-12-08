@@ -13,7 +13,10 @@ func gitCheckDstDir(_ dstDir: String) {
 }
 
 func gitCheckIfDstDirEmpty(_ dstDir: String) {
-    gitSet(F.isDstDirEmpty, gitIsDstDirEmpty(dstDir))
+    guard let isEmpty = gitIsDstDirEmpty(dstDir) else {
+        return
+    }
+    gitSet(F.isDstDirEmpty, isEmpty)
 }
 
 func gitCreateDstDir(_ dstDir: String) {
