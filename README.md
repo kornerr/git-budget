@@ -6,7 +6,7 @@ Git Budget allows you to track your spendings and see if you're in the budget
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | cui | X | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | N/A |
 | diabri | X | ? | ? | √ | ? | **Dia**lect C version **bri**dge | N/A |
-| git | X | ? | ? | √ | ? | **Git** access from Swift | N/A |
+| git | ? | ? | ? | √ | ? | **Git** access | N/A |
 | gitbri | X | ? | ? | √ | ? | **Git bri**dge for libgit2 in C | N/A |
 | hgc | ? | ? | ? | √ | ? | **H**ello **g**it **c**lone is a sample UI to cloning a repository over HTTP(s) | ![](docs/img/hello-git-clone_mac.jpg) |
 | hp | ? | √ | ? | √ | √ | **H**ello **p**latform is a simple UI to validate platform support | !![](docs/img/hello-platform_ios.jpg) |
