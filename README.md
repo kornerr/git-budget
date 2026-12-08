@@ -6,9 +6,9 @@ Git Budget allows you to track your spendings and see if you're in the budget
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | cui | — | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | — |
 | diabri | — | — | — | √ | — | **Dia**lect **bri**dge to C version | — |
-| git | — | ? | — | √ | - | **Git** access from Swift | — |
+| git | — | ? | — | √ | X | **Git** access from Swift | — |
 | gitbri | — | — | — | √ | — | **Git bri**dge for libgit2 wrapper | — |
-| hgc | — | - | — | √ | - | Hello Git Clone sample UI with repository settings and a Sync action | — |
+| hgc | — | X | — | √ | X | Hello Git Clone sample UI with repository settings and a Sync action | — |
 | hp | ? | √ | ? | √ | √ | **H**ello **p**latform is a simple UI to validate platform support | ![Hello Platform on iOS](docs/img/hello-platform_ios.jpg) |
 | other | ? | √ | ? | √ | √ | **other** contains generic functions like printing to stderr | — |
 | umbri | — | — | — | √ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | — |
