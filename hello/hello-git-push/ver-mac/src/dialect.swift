@@ -663,7 +663,7 @@ func gitShouldResetWillCreateDstDir(_ c: GitContext) -> GitContext {
 func gitShouldResetWillPull(_ c: GitContext) -> GitContext {
     var c = c
 
-    /* 1. If dst dir contains an existing checkout */
+    /* 1. After the directory check reports false */
     if
         c.recentField == F.isDstDirEmpty &&
         !c.isDstDirEmpty
