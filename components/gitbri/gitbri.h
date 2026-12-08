@@ -20,46 +20,7 @@ void gitbriWillPull(DialectContext* dc);
 #if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
 #define GITBRI_IMPLEMENTATION_ONCE
 
-static int gitbriSkipCertValidation(
-    git_cert* cert,
-    int valid,
-    const char* host,
-    void* payload
-) {
-    (void)cert;
-    (void)valid;
-    (void)host;
-    (void)payload;
-    return 0;
-}
-
-static int gitbriCredentials(
-    git_credential** out,
-    const char* url,
-    const char* usernameFromURL,
-    unsigned int allowedMask,
-    void* payload
-) {
-    (void)url;
-    (void)usernameFromURL;
-    (void)allowedMask;
-    var c = (const GitbriContext*)payload;
-    return git_credential_userpass_plaintext_new(out, c->username, c->password);
-}
-
-static void gitbriConfigureCallbacks(
-    git_remote_callbacks* callbacks,
-    DialectContext* dc
-) {
-    var c = (const GitbriContext*)dc;
-    callbacks->payload = dc;
-    if (*c->username) {
-        callbacks->credentials = gitbriCredentials;
-    }
-    if (c->skipCertValidation) {
-        callbacks->certificate_check = gitbriSkipCertValidation;
-    }
-}
+#include "gitbriAux.h"
 
 static int gitbriPull(
     const char* dstDir,
@@ -128,7 +89,7 @@ cleanup:
 void gitbriWillClone(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
     git_clone_options options = GIT_CLONE_OPTIONS_INIT;
-    gitbriConfigureCallbacks(&options.fetch_opts.callbacks, dc);
+    gitbriResetCallbacks(&options.fetch_opts.callbacks, dc);
 
     git_repository* repo = NULL;
     int result = git_clone(&repo, c->repository, c->dstDir, &options);
@@ -158,7 +119,7 @@ void gitbriWillInitGit(DialectContext* dc) {
 void gitbriWillPull(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
     git_fetch_options options = GIT_FETCH_OPTIONS_INIT;
-    gitbriConfigureCallbacks(&options.callbacks, dc);
+    gitbriResetCallbacks(&options.callbacks, dc);
 
     int result = gitbriPull(c->dstDir, &options);
     gitbriSet(F.resultPull, dialectValueInt(result));
