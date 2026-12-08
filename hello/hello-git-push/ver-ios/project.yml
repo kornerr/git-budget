@@ -1,6 +1,6 @@
 name: hello-git-push
 options:
-    bundleIdPrefix: org.opengamestudio
+    bundleIdPrefix: org.gitjs
 targets:
     hello-git-push:
         type: application
@@ -12,4 +12,4 @@ targets:
         settings:
             base:
                 INFOPLIST_FILE: Info.plist
-                PRODUCT_BUNDLE_IDENTIFIER: org.opengamestudio.hello-git-push
+                PRODUCT_BUNDLE_IDENTIFIER: org.gitjs.hello-git-push

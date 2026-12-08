@@ -1,4 +1,4 @@
-let GIT_APP_DIR = "org.opengamestudio.hello-git-push"
+let GIT_APP_DIR = "org.gitjs.budget"
 
 let HGP_SIDEBAR_ITEMS = ["Hello", "Repository"]
 

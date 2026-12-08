@@ -7,7 +7,7 @@
     <key>CFBundleDisplayName</key>
     <string>hello-git-push</string>
     <key>CFBundleIdentifier</key>
-    <string>org.opengamestudio.hello-git-push</string>
+    <string>org.gitjs.hello-git-push</string>
     <key>CFBundleExecutable</key>
     <string>hello-git-push</string>
     <key>CFBundlePackageType</key>
