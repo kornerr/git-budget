@@ -1,0 +1,1 @@
+../../../../../../components/hgp/mac/view/HGPView.swift
