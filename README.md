@@ -4,14 +4,14 @@ Git Budget allows you to track your spendings and see if you're in the budget
 
 | Component | Android | iOS | Linux | macOS | Windows | Description | Image |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| cui | — | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | — |
-| diabri | — | — | — | √ | — | **Dia**lect **bri**dge to C version | — |
-| git | — | ? | — | √ | X | **Git** access from Swift | — |
-| gitbri | — | — | — | √ | — | **Git bri**dge for libgit2 wrapper | — |
-| hgc | — | X | — | √ | X | Hello Git Clone sample UI with repository settings and a Sync action | — |
+| cui | X | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | X |
+| diabri | X | X | X | √ | X | **Dia**lect **bri**dge to C version | X |
+| git | X | ? | X | √ | X | **Git** access from Swift | X |
+| gitbri | X | X | X | √ | X | **Git bri**dge for libgit2 wrapper | X |
+| hgc | X | X | X | √ | X | Hello Git Clone sample UI with repository settings and a Sync action | X |
 | hp | ? | √ | ? | √ | √ | **H**ello **p**latform is a simple UI to validate platform support | ![Hello Platform on iOS](docs/img/hello-platform_ios.jpg) |
-| other | ? | √ | ? | √ | √ | **other** contains generic functions like printing to stderr | — |
-| umbri | — | — | — | √ | — | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | — |
+| other | ? | √ | ? | √ | √ | **other** contains generic functions like printing to stderr | X |
+| umbri | X | X | X | √ | X | Swift-importable umbrella C module that combines `diabri` and `gitbri` and links libgit2 | X |
 
 ## Build prerequisites
 
