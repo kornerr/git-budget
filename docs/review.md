@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 167 rules and decisions from the sibling `mj` project and
+This guide records 168 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R167)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R168)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -1846,7 +1846,7 @@ only for presentation, such as selections, input drafts, and sheet
 visibility. Declare the fields, transitions, and effects in the app's
 `dialect.yml`. Views read the view model's published values and dispatch
 changes as Dialect input events. Regenerate the configured Swift and Kotlin
-outputs after schema changes.
+outputs after schema changes. Apply the single-writer rule in R168.
 
 **Review check and exceptions**
 
@@ -5440,6 +5440,29 @@ supplies the configured username and password or token. A local Basic
 Auth clone still succeeds. For a Negotiate-only server, the error code
 changed from `GIT_EAUTH` (`-16`) to `-1`. The user accepted that change
 and requested removal of the credential-type branch.
+
+### R168 One write site per Dialect field
+
+**Active · Review**
+
+Every mutable Dialect field must have exactly one authored write site in
+its owning context. This is a hard single-source-of-truth requirement.
+Route all inputs, lifecycle events, and transitions that update the field
+through that site. Repeated events use the same writer.
+
+**Review check**
+
+Trace every explicit field dispatch and assignment across views,
+platform adapters, effects, and the Dialect schema. Count separate
+assignments inside one function or should as separate sites. Trace
+generated setter and queue code back to the authored update. Identify
+forwarded fields by their receiving context so the same key name can
+refer to independent fields. See R054, R060, and R160.
+
+**Evidence** Chat · HGP has a single `F.didClickSync` dispatch in its
+shared toolbar. `gitCheckIfDstDirEmpty()` alone publishes
+`F.isDstDirEmpty` for both Git samples. The result of cloning leaves the
+last observation in place, and the next Sync checks the directory again.
 
 ## Git Budget macOS clone verification record
 

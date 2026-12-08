@@ -521,24 +521,6 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
     return c
 }
 
-func gitShouldResetIsDstDirEmpty(_ c: GitContext) -> GitContext {
-    var c = c
-
-    /* 1. Upon successful clone */
-    if
-        c.recentField == F.resultClone &&
-        c.resultClone == 0
-    {
-        c.isDstDirEmpty = false
-        c.recentField = F.isDstDirEmpty
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
 func gitShouldResetWillCheckDstDir(_ c: GitContext) -> GitContext {
     var c = c
 
@@ -838,7 +820,6 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
         gitShouldResetError,
-        gitShouldResetIsDstDirEmpty,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,

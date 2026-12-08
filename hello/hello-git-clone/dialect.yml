@@ -63,13 +63,6 @@ GitComponent:
                     c.resultClone != 0
                 then:
                     c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
-        isDstDirEmpty:
-            1. Upon successful clone:
-                if:
-                    c.recentField == F.resultClone &&
-                    c.resultClone == 0
-                then:
-                    c.isDstDirEmpty = false
         willCheckDstDir:
             1. Upon sync:
                 if:
