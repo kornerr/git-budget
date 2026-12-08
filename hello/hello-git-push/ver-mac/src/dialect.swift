@@ -137,6 +137,10 @@ public struct F {
     public static let inputSkipCertValidation = "inputSkipCertValidation"
     public static let inputUsername = "inputUsername"
     public static let isDstDirEmpty = "isDstDirEmpty"
+    public static let loadedPassword = "loadedPassword"
+    public static let loadedRepository = "loadedRepository"
+    public static let loadedSkipCertValidation = "loadedSkipCertValidation"
+    public static let loadedUsername = "loadedUsername"
     public static let password = "password"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
@@ -318,6 +322,10 @@ public struct HGPContext: DialectContext {
     public var inputSidebarItemId = Int()
     public var inputSkipCertValidation = Bool()
     public var inputUsername = String()
+    public var loadedPassword = String()
+    public var loadedRepository = String()
+    public var loadedSkipCertValidation = Bool()
+    public var loadedUsername = String()
     public var password = String()
     public var repository = String()
     public var selectedSidebarItemId = Int()
@@ -367,6 +375,18 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "inputUsername") {
             return inputUsername as! T
+        }
+        else if (name == "loadedPassword") {
+            return loadedPassword as! T
+        }
+        else if (name == "loadedRepository") {
+            return loadedRepository as! T
+        }
+        else if (name == "loadedSkipCertValidation") {
+            return loadedSkipCertValidation as! T
+        }
+        else if (name == "loadedUsername") {
+            return loadedUsername as! T
         }
         else if (name == "password") {
             return password as! T
@@ -435,6 +455,18 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "inputUsername") {
             inputUsername = value as! String
+        }
+        else if (name == "loadedPassword") {
+            loadedPassword = value as! String
+        }
+        else if (name == "loadedRepository") {
+            loadedRepository = value as! String
+        }
+        else if (name == "loadedSkipCertValidation") {
+            loadedSkipCertValidation = value as! Bool
+        }
+        else if (name == "loadedUsername") {
+            loadedUsername = value as! String
         }
         else if (name == "password") {
             password = value as! String
@@ -691,11 +723,12 @@ func hgpShouldResetFileName(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetPassword(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon editing the password */
+    /* 1. Upon editing or loading the password */
     if
-        c.recentField == F.inputPassword
+        c.recentField == F.inputPassword ||
+        c.recentField == F.loadedPassword
     {
-        c.password = c.inputPassword
+        c.password = c.recentField == F.loadedPassword ? c.loadedPassword : c.inputPassword
         c.recentField = F.password
         return c
     }
@@ -708,11 +741,14 @@ func hgpShouldResetPassword(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetRepository(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon editing the repository location */
+    /* 1. Upon editing or loading the repository location */
     if
-        c.recentField == F.inputRepository
+        c.recentField == F.inputRepository ||
+        c.recentField == F.loadedRepository
     {
-        c.repository = c.inputRepository
+        c.repository = c.recentField == F.loadedRepository
+            ? c.loadedRepository
+            : c.inputRepository
         c.recentField = F.repository
         return c
     }
@@ -768,11 +804,14 @@ func hgpShouldResetSidebarItems(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetSkipCertValidation(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon toggling certificate validation */
+    /* 1. Upon toggling or loading certificate validation */
     if
-        c.recentField == F.inputSkipCertValidation
+        c.recentField == F.inputSkipCertValidation ||
+        c.recentField == F.loadedSkipCertValidation
     {
-        c.skipCertValidation = c.inputSkipCertValidation
+        c.skipCertValidation = c.recentField == F.loadedSkipCertValidation
+            ? c.loadedSkipCertValidation
+            : c.inputSkipCertValidation
         c.recentField = F.skipCertValidation
         return c
     }
@@ -785,11 +824,12 @@ func hgpShouldResetSkipCertValidation(_ c: HGPContext) -> HGPContext {
 func hgpShouldResetUsername(_ c: HGPContext) -> HGPContext {
     var c = c
 
-    /* 1. Upon editing the username */
+    /* 1. Upon editing or loading the username */
     if
-        c.recentField == F.inputUsername
+        c.recentField == F.inputUsername ||
+        c.recentField == F.loadedUsername
     {
-        c.username = c.inputUsername
+        c.username = c.recentField == F.loadedUsername ? c.loadedUsername : c.inputUsername
         c.recentField = F.username
         return c
     }

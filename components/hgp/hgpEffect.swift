@@ -2,10 +2,10 @@ import Foundation
 
 func hgpLoadRepoDetails() {
     let ud = UserDefaults.standard
-    hgpSet(F.inputRepository, ud.string(forKey: HGP_STORAGE_REPOSITORY) ?? "")
-    hgpSet(F.inputSkipCertValidation, ud.bool(forKey: HGP_STORAGE_SKIP_CERT_VALIDATION))
-    hgpSet(F.inputUsername, ud.string(forKey: HGP_STORAGE_USERNAME) ?? "")
-    hgpSet(F.inputPassword, ud.string(forKey: HGP_STORAGE_PASSWORD) ?? "")
+    hgpSet(F.loadedRepository, ud.string(forKey: HGP_STORAGE_REPOSITORY) ?? "")
+    hgpSet(F.loadedSkipCertValidation, ud.bool(forKey: HGP_STORAGE_SKIP_CERT_VALIDATION))
+    hgpSet(F.loadedUsername, ud.string(forKey: HGP_STORAGE_USERNAME) ?? "")
+    hgpSet(F.loadedPassword, ud.string(forKey: HGP_STORAGE_PASSWORD) ?? "")
 }
 
 func hgpSaveRepoDetails(

@@ -5,7 +5,7 @@ final class HGCAppImpl {
 
     init() {
         otherSetupConsoleLogging(git.ctrl, "Git", [F.password])
-        otherSetupConsoleLogging(hgc.ctrl, "HGC", [F.inputPassword, F.password])
+        otherSetupConsoleLogging(hgc.ctrl, "HGC", [F.inputPassword, F.loadedPassword, F.password])
     }
 
     func setup() {

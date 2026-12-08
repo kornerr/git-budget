@@ -5230,10 +5230,11 @@ both Git URLs and local paths. Save and Sync send `didClickSave` and
 Save all four settings as separate entries in `UserDefaults`, including
 the password for this sample. Use the `HGC_STORAGE_*` constants in
 `hgcConst.swift` with stable PascalCase values, independent of `F` and
-field renames. Load on launch through the same `input*` events. Check
-that saving and reopening round-trips the settings, that an unset
-certificate option defaults to `false`, and that edits reach Git before
-Sync. See R054, R062, and R163.
+field renames. Publish saved settings on launch through `loaded*`
+events. Each derived field has one writer that handles its `loaded*`
+and `input*` triggers. Check that saving and reopening round-trips the
+settings, that an unset certificate option defaults to `false`, and
+that edits reach Git before Sync. See R054, R062, R163, and R168.
 
 **Evidence** Git Budget `7ab4395` `34287f1` `ff7c2ad` `c4d0c0b`
 `e8fd475` `53da09e` · Chat · Local paths, derived bindings, and storage keys.
@@ -5448,7 +5449,10 @@ and requested removal of the credential-type branch.
 Every mutable Dialect field must have exactly one authored write site in
 its owning context. This is a hard single-source-of-truth requirement.
 Route all inputs, lifecycle events, and transitions that update the field
-through that site. Repeated events use the same writer.
+through that site. Give inputs with different meanings their own event
+fields. Combine the triggers in the destination field's should and
+choose the incoming value at its single assignment. Repeated events use
+the same writer.
 
 **Review check**
 
@@ -5457,7 +5461,27 @@ platform adapters, effects, and the Dialect schema. Count separate
 assignments inside one function or should as separate sites. Trace
 generated setter and queue code back to the authored update. Identify
 forwarded fields by their receiving context so the same key name can
-refer to independent fields. See R054, R060, and R160.
+refer to independent fields. Flag setter wrappers that collapse distinct
+sources into one event. See R054, R060, R158, and R160.
+
+**Example** (Repository settings)
+
+The `UserDefaults` loader dispatches `F.loadedUsername`, and the text
+field dispatches `F.inputUsername`. Dialect owns the single `username`
+assignment and selects the value from the triggering event.
+
+```text
+username:
+    1. Upon editing or loading the username:
+        if:
+            c.recentField == F.inputUsername ||
+            c.recentField == F.loadedUsername
+        then:
+            c.username = c.recentField == F.loadedUsername ? c.loadedUsername : c.inputUsername
+```
+
+Both Git samples use the same pattern for `password`, `repository`, and
+`skipCertValidation`.
 
 **Evidence** Chat · HGP has a single `F.didClickSync` dispatch in its
 shared toolbar. `gitCheckIfDstDirEmpty()` alone publishes

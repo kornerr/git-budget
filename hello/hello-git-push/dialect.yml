@@ -125,6 +125,10 @@ HGPContext:
         inputSidebarItemId: Int
         inputSkipCertValidation: Bool
         inputUsername: String
+        loadedPassword: String
+        loadedRepository: String
+        loadedSkipCertValidation: Bool
+        loadedUsername: String
         password: String
         repository: String
         selectedSidebarItemId: Int
@@ -172,17 +176,21 @@ HGPComponent:
                 then:
                     c.fileName = c.inputFileName
         password:
-            1. Upon editing the password:
+            1. Upon editing or loading the password:
                 if:
-                    c.recentField == F.inputPassword
+                    c.recentField == F.inputPassword ||
+                    c.recentField == F.loadedPassword
                 then:
-                    c.password = c.inputPassword
+                    c.password = c.recentField == F.loadedPassword ? c.loadedPassword : c.inputPassword
         repository:
-            1. Upon editing the repository location:
+            1. Upon editing or loading the repository location:
                 if:
-                    c.recentField == F.inputRepository
+                    c.recentField == F.inputRepository ||
+                    c.recentField == F.loadedRepository
                 then:
-                    c.repository = c.inputRepository
+                    c.repository = c.recentField == F.loadedRepository
+                        ? c.loadedRepository
+                        : c.inputRepository
         selectedSidebarItemId:
             1. Upon launch:
                 if:
@@ -201,17 +209,21 @@ HGPComponent:
                 then:
                     c.sidebarItems = HGP_SIDEBAR_ITEMS
         skipCertValidation:
-            1. Upon toggling certificate validation:
+            1. Upon toggling or loading certificate validation:
                 if:
-                    c.recentField == F.inputSkipCertValidation
+                    c.recentField == F.inputSkipCertValidation ||
+                    c.recentField == F.loadedSkipCertValidation
                 then:
-                    c.skipCertValidation = c.inputSkipCertValidation
+                    c.skipCertValidation = c.recentField == F.loadedSkipCertValidation
+                        ? c.loadedSkipCertValidation
+                        : c.inputSkipCertValidation
         username:
-            1. Upon editing the username:
+            1. Upon editing or loading the username:
                 if:
-                    c.recentField == F.inputUsername
+                    c.recentField == F.inputUsername ||
+                    c.recentField == F.loadedUsername
                 then:
-                    c.username = c.inputUsername
+                    c.username = c.recentField == F.loadedUsername ? c.loadedUsername : c.inputUsername
         willLoadRepoDetails:
             1. Upon launch:
                 if:
