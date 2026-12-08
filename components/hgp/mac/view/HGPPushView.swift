@@ -4,7 +4,7 @@
     import SwiftUI
 #endif
 
-struct HGPHelloView: View {
+struct HGPPushView: View {
     @CUIObservedObject var vm: HGPVM
 
     init(_ vm: HGPVM) {
