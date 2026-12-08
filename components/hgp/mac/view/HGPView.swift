@@ -24,11 +24,18 @@ struct HGPView: View {
                 Text(vm.sidebarItems[id])
             }
         } detail: {
-            if vm.selectedSidebarItemId == 0 {
-                HGPPushView(vm)
-            } else {
-                HGPRepositoryView(vm)
+            VStack {
+                if vm.selectedSidebarItemId == 0 {
+                    HGPPushView(vm)
+                } else {
+                    HGPRepositoryView(vm)
+                }
             }
+                .toolbar(primaryAction: {
+                    CUIIconButton("Sync", icon: "SyncIcon") {
+                        hgpSet(F.didClickSync, true)
+                    }
+                })
         }
     }
 }

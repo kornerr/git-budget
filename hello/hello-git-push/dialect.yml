@@ -119,13 +119,14 @@ GitComponent:
 HGPContext:
     type: context
     fields:
-        count: Int
-        countText: String
-        didClickIncrement: Bool
         didClickSave: Bool
         didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
+        fileContents: String
+        fileName: String
+        inputFileContents: String
+        inputFileName: String
         inputPassword: String
         inputRepository: String
         inputSidebarItemId: Int
@@ -142,9 +143,10 @@ HGPContext:
 HGPComponent:
     type: component
     oneliners:
-        - countText: HGPVM.shared!.countText = c.countText
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
+        - fileContents: HGPVM.shared!.fileContents = c.fileContents
+        - fileName: HGPVM.shared!.fileName = c.fileName
         - password: HGPVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HGPVM.shared!.repository = c.repository
@@ -157,29 +159,6 @@ HGPComponent:
         - username: gitSet(F.username, c.username)
         - willLoadRepoDetails: hgpLoadRepoDetails()
     shoulds:
-        count:
-            1. Upon hitting 7:
-                if:
-                    c.recentField == F.didClickIncrement &&
-                    c.count == 7
-                then:
-                    c.count += 10
-            2. Upon each button click:
-                if:
-                    c.recentField == F.didClickIncrement
-                then:
-                    c.count += 1
-        countText:
-            1. Upon each count change:
-                if:
-                    c.recentField == F.count
-                then:
-                    c.countText = "Count: '\(c.count)'"
-            2. Upon launch:
-                if:
-                    c.recentField == F.didLaunch
-                then:
-                    c.countText = "Press the button to count"
         didLaunch:
             1. Only once during the first setup:
                 if:
@@ -187,6 +166,18 @@ HGPComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        fileContents:
+            1. Upon editing the file contents:
+                if:
+                    c.recentField == F.inputFileContents
+                then:
+                    c.fileContents = c.inputFileContents
+        fileName:
+            1. Upon editing the file name:
+                if:
+                    c.recentField == F.inputFileName
+                then:
+                    c.fileName = c.inputFileName
         password:
             1. Upon editing the password:
                 if:

@@ -12,15 +12,40 @@ struct HGPPushView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("Hello, git clone!")
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Hello, git push!")
                 .font(.largeTitle)
-            Text(vm.countText)
-                .font(.title3.monospaced())
-            Button("Increment") {
-                hgpSet(F.didClickIncrement, true)
-            }
+            fileSection
         }
+            .frame(maxWidth: 640)
             .padding(40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    private var fileSection: some View {
+        HGPSettingsSection("File") {
+            HGPSettingsRow("File name") {
+                TextField(
+                    "Enter file name",
+                    text: Binding(
+                        get: { vm.fileName },
+                        set: { hgpSet(F.inputFileName, $0) }
+                    )
+                )
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Contents")
+                TextEditor(
+                    text: Binding(
+                        get: { vm.fileContents },
+                        set: { hgpSet(F.inputFileContents, $0) }
+                    )
+                )
+                    .frame(height: 160)
+                    .cuiAccessibilityLabel("File contents")
+            }
+                .padding(.vertical, 8)
+        }
     }
 }

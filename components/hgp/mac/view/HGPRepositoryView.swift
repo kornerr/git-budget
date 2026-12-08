@@ -21,11 +21,6 @@ struct HGPRepositoryView: View {
                 .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-            .toolbar(primaryAction: {
-                CUIIconButton("Sync", icon: "SyncIcon") {
-                    hgpSet(F.didClickSync, true)
-                }
-            })
             .frame(maxWidth: 640)
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
