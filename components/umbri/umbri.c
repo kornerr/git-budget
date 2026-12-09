@@ -6,7 +6,6 @@
 
 #define var __auto_type
 #include "gitbriAux.h"
-#include "gitbriEffect.h"
 
 #define OTHER_IMPLEMENTATION
 #include "other.h"
@@ -23,6 +22,9 @@
 
 #define GITBRI_VM_IMPLEMENTATION
 #include "gitbriVM.h"
+
+#define GITBRI_EFFECT_IMPLEMENTATION
+#include "gitbriEffect.h"
 
 #define GITBRI_IMPLEMENTATION
 #include "gitbri.h"

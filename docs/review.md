@@ -5362,7 +5362,7 @@ redaction, explicit certificate opt-in, and libgit2 authentication.
 
 Declare C effects referenced by Dialect registration in the declaration
 section of the header that owns the effect. In `hello-git-clone`,
-`gitbriWillClone` and `gitbriWillInitGit` are both declared in `gitbri.h`.
+`gitbriWillClone` and `gitbriWillInitGit` are both declared in `gitbriEffect.h`.
 The umbrella header makes those declarations visible before `dialect.h`
 emits the callback table.
 
