@@ -1,0 +1,15 @@
+name: hello-git-push
+options:
+    bundleIdPrefix: org.gitjs
+targets:
+    hello-git-push:
+        type: application
+        platform: iOS
+        deploymentTarget: "16.0"
+        sources:
+            - path: Assets.xcassets
+            - path: src
+        settings:
+            base:
+                INFOPLIST_FILE: Info.plist
+                PRODUCT_BUNDLE_IDENTIFIER: org.gitjs.hello-git-push

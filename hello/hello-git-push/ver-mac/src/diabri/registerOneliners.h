@@ -1,0 +1,1 @@
+../../../../../components/diabri/registerOneliners.h

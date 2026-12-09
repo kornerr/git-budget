@@ -1,0 +1,1 @@
+../../../../../components/hgp/hgpEffect.swift

@@ -2,10 +2,10 @@ import Foundation
 
 func hgcLoadRepoDetails() {
     let ud = UserDefaults.standard
-    hgcSet(F.inputRepository, ud.string(forKey: HGC_STORAGE_REPOSITORY) ?? "")
-    hgcSet(F.inputSkipCertValidation, ud.bool(forKey: HGC_STORAGE_SKIP_CERT_VALIDATION))
-    hgcSet(F.inputUsername, ud.string(forKey: HGC_STORAGE_USERNAME) ?? "")
-    hgcSet(F.inputPassword, ud.string(forKey: HGC_STORAGE_PASSWORD) ?? "")
+    hgcSet(F.loadedRepository, ud.string(forKey: HGC_STORAGE_REPOSITORY) ?? "")
+    hgcSet(F.loadedSkipCertValidation, ud.bool(forKey: HGC_STORAGE_SKIP_CERT_VALIDATION))
+    hgcSet(F.loadedUsername, ud.string(forKey: HGC_STORAGE_USERNAME) ?? "")
+    hgcSet(F.loadedPassword, ud.string(forKey: HGC_STORAGE_PASSWORD) ?? "")
 }
 
 func hgcSaveRepoDetails(

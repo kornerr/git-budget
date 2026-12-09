@@ -1,0 +1,260 @@
+version: 4
+
+output:
+    ver-mac/src/dialect.swift:
+        type: swift
+
+GitContext:
+    type: context
+    fields:
+        didCreateDstDir: Bool
+        didLaunch: Bool
+        didSetup: Bool
+        dstDir: String
+        error: String
+        hasDstDir: Bool
+        isDstDirEmpty: Bool
+        password: String
+        repository: String
+        resultClone: Int
+        resultPull: Int
+        skipCertValidation: Bool
+        username: String
+        willCheckDstDir: Bool
+        willCheckIfDstDirEmpty: Bool
+        willClone: Bool
+        willCreateDstDir: Bool
+        willPull: Bool
+        willResolveDstDir: Bool
+        willSetupGit: Bool
+        willSync: Bool
+
+GitComponent:
+    type: component
+    oneliners:
+        - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
+        - error: gitReportError(c.error)
+        - password: gitbriSet(umbri.F.password, dialectValueString(c.password))
+        - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
+        - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
+        - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - willCheckDstDir: gitCheckDstDir(c.dstDir)
+        - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
+        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
+        - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
+        - willResolveDstDir: gitResolveDstDir()
+        - willSetupGit: gitSetup()
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+        error:
+            1. Upon dst dir creation failure:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    !c.didCreateDstDir
+                then:
+                    c.error = "Could not create destination directory"
+            2. Upon clone failure:
+                if:
+                    c.recentField == F.resultClone &&
+                    c.resultClone != 0
+                then:
+                    c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
+            3. Upon pull failure:
+                if:
+                    c.recentField == F.resultPull &&
+                    c.resultPull != 0
+                then:
+                    c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
+        willCheckDstDir:
+            1. Upon sync:
+                if:
+                    c.recentField == F.willSync
+                then:
+                    c.willCheckDstDir = true
+            2. Upon dst dir creation:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    c.didCreateDstDir
+                then:
+                    c.willCheckDstDir = true
+        willCheckIfDstDirEmpty:
+            1. Upon having dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    c.hasDstDir
+                then:
+                    c.willCheckIfDstDirEmpty = true
+        willClone:
+            1. If dst dir is empty:
+                if:
+                    c.recentField == F.isDstDirEmpty &&
+                    c.isDstDirEmpty
+                then:
+                    c.willClone = true
+        willCreateDstDir:
+            1. Upon no dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    !c.hasDstDir
+                then:
+                    c.willCreateDstDir = true
+        willPull:
+            1. After the directory check reports false:
+                if:
+                    c.recentField == F.isDstDirEmpty &&
+                    !c.isDstDirEmpty
+                then:
+                    c.willPull = true
+        willResolveDstDir:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willResolveDstDir = true
+        willSetupGit:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willSetupGit = true
+
+HGPContext:
+    type: context
+    fields:
+        didClickSave: Bool
+        didClickSync: Bool
+        didLaunch: Bool
+        didSetup: Bool
+        fileContents: String
+        fileName: String
+        inputFileContents: String
+        inputFileName: String
+        inputPassword: String
+        inputRepository: String
+        inputSidebarItemId: Int
+        inputSkipCertValidation: Bool
+        inputUsername: String
+        loadedPassword: String
+        loadedRepository: String
+        loadedSkipCertValidation: Bool
+        loadedUsername: String
+        password: String
+        repository: String
+        selectedSidebarItemId: Int
+        sidebarItems: [String]
+        skipCertValidation: Bool
+        username: String
+        willLoadRepoDetails: Bool
+
+HGPComponent:
+    type: component
+    oneliners:
+        - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
+        - didClickSync: gitSet(F.willSync, true)
+        - fileContents: HGPVM.shared!.fileContents = c.fileContents
+        - fileName: HGPVM.shared!.fileName = c.fileName
+        - password: HGPVM.shared!.password = c.password
+        - password: gitSet(F.password, c.password)
+        - repository: HGPVM.shared!.repository = c.repository
+        - repository: gitSet(F.repository, c.repository)
+        - selectedSidebarItemId: HGPVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
+        - sidebarItems: HGPVM.shared!.sidebarItems = c.sidebarItems
+        - skipCertValidation: HGPVM.shared!.skipCertValidation = c.skipCertValidation
+        - skipCertValidation: gitSet(F.skipCertValidation, c.skipCertValidation)
+        - username: HGPVM.shared!.username = c.username
+        - username: gitSet(F.username, c.username)
+        - willLoadRepoDetails: hgpLoadRepoDetails()
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+        fileContents:
+            1. Upon editing the file contents:
+                if:
+                    c.recentField == F.inputFileContents
+                then:
+                    c.fileContents = c.inputFileContents
+        fileName:
+            1. Upon editing the file name:
+                if:
+                    c.recentField == F.inputFileName
+                then:
+                    c.fileName = c.inputFileName
+        password:
+            1. Upon editing the password:
+                if:
+                    c.recentField == F.inputPassword
+                then:
+                    c.password = c.inputPassword
+            2. Upon loading the password:
+                if:
+                    c.recentField == F.loadedPassword
+                then:
+                    c.password = c.loadedPassword
+        repository:
+            1. Upon editing the repository location:
+                if:
+                    c.recentField == F.inputRepository
+                then:
+                    c.repository = c.inputRepository
+            2. Upon loading the repository location:
+                if:
+                    c.recentField == F.loadedRepository
+                then:
+                    c.repository = c.loadedRepository
+        selectedSidebarItemId:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.selectedSidebarItemId = 0
+            2. Upon user selection:
+                if:
+                    c.recentField == F.inputSidebarItemId
+                then:
+                    c.selectedSidebarItemId = c.inputSidebarItemId
+        sidebarItems:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.sidebarItems = HGP_SIDEBAR_ITEMS
+        skipCertValidation:
+            1. Upon toggling certificate validation:
+                if:
+                    c.recentField == F.inputSkipCertValidation
+                then:
+                    c.skipCertValidation = c.inputSkipCertValidation
+            2. Upon loading the certificate validation setting:
+                if:
+                    c.recentField == F.loadedSkipCertValidation
+                then:
+                    c.skipCertValidation = c.loadedSkipCertValidation
+        username:
+            1. Upon editing the username:
+                if:
+                    c.recentField == F.inputUsername
+                then:
+                    c.username = c.inputUsername
+            2. Upon loading the username:
+                if:
+                    c.recentField == F.loadedUsername
+                then:
+                    c.username = c.loadedUsername
+        willLoadRepoDetails:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willLoadRepoDetails = true

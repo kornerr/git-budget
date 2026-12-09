@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 167 rules and decisions from the sibling `mj` project and
+This guide records 169 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R167)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R169)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -1846,7 +1846,7 @@ only for presentation, such as selections, input drafts, and sheet
 visibility. Declare the fields, transitions, and effects in the app's
 `dialect.yml`. Views read the view model's published values and dispatch
 changes as Dialect input events. Regenerate the configured Swift and Kotlin
-outputs after schema changes.
+outputs after schema changes. Apply the single-writer rule in R168.
 
 **Review check and exceptions**
 
@@ -5016,8 +5016,8 @@ distinction between prototype trust and app defaults.
 Place ordinary C includes at the top of the file, inside the guard for a
 guarded header. Put implementation-only SDK includes in the owning
 translation unit when the public declarations do not use them. For the
-Git bridge, include `<git2/global.h>` at the top of `umbri.c` before
-implementation defines.
+Git bridge, include the libgit2 umbrella header `<git2.h>` at the top of
+`umbri.c` before implementation defines.
 
 An include that emits a single-header implementation follows its
 `*_IMPLEMENTATION` define. Make the prerequisite declarations and
@@ -5230,10 +5230,11 @@ both Git URLs and local paths. Save and Sync send `didClickSave` and
 Save all four settings as separate entries in `UserDefaults`, including
 the password for this sample. Use the `HGC_STORAGE_*` constants in
 `hgcConst.swift` with stable PascalCase values, independent of `F` and
-field renames. Load on launch through the same `input*` events. Check
-that saving and reopening round-trips the settings, that an unset
-certificate option defaults to `false`, and that edits reach Git before
-Sync. See R054, R062, and R163.
+field renames. Publish saved settings on launch through `loaded*`
+events. Each derived field has one writer that handles its `loaded*`
+and `input*` triggers. Check that saving and reopening round-trips the
+settings, that an unset certificate option defaults to `false`, and
+that edits reach Git before Sync. See R054, R062, R163, and R168.
 
 **Evidence** Git Budget `7ab4395` `34287f1` `ff7c2ad` `c4d0c0b`
 `e8fd475` `53da09e` · Chat · Local paths, derived bindings, and storage keys.
@@ -5361,7 +5362,7 @@ redaction, explicit certificate opt-in, and libgit2 authentication.
 
 Declare C effects referenced by Dialect registration in the declaration
 section of the header that owns the effect. In `hello-git-clone`,
-`gitbriWillClone` and `gitbriWillInitGit` are both declared in `gitbri.h`.
+`gitbriWillClone` and `gitbriWillInitGit` are both declared in `gitbriEffect.h`.
 The umbrella header makes those declarations visible before `dialect.h`
 emits the callback table.
 
@@ -5440,6 +5441,97 @@ supplies the configured username and password or token. A local Basic
 Auth clone still succeeds. For a Negotiate-only server, the error code
 changed from `GIT_EAUTH` (`-16`) to `-1`. The user accepted that change
 and requested removal of the credential-type branch.
+
+### R168 One write site per Dialect field
+
+**Active · Review**
+
+Every mutable Dialect field must have exactly one authored write site in
+its owning context. This is a hard single-source-of-truth requirement.
+Route all inputs, lifecycle events, and transitions that update the field
+through that site. Give inputs with different meanings their own event
+fields. For a derived field, its named should group owns the updates.
+Use separate branches for distinct events or for state-dependent outcomes
+of the same event. The first matching branch applies the update.
+
+**Review check**
+
+Trace every explicit field dispatch and assignment across views,
+platform adapters, effects, and the Dialect schema. Count separate
+dispatches and assignments outside the owning should group as distinct
+sites. Verify that branch order gives each event one outcome within the
+group. Trace generated setter and queue code back to the authored update.
+Identify forwarded fields by their receiving context so the same key name
+can refer to independent fields. Flag setter wrappers that collapse
+distinct sources into one event. See R054, R060, R158, and R160.
+
+**Example** (Repository settings)
+
+The `UserDefaults` loader dispatches `F.loadedUsername`, and the text
+field dispatches `F.inputUsername`. The `username` should handles
+these events in separate branches.
+
+```text
+username:
+    1. Upon editing the username:
+        if:
+            c.recentField == F.inputUsername
+        then:
+            c.username = c.inputUsername
+    2. Upon loading the username:
+        if:
+            c.recentField == F.loadedUsername
+        then:
+            c.username = c.loadedUsername
+```
+
+Both Git samples use the same pattern for `password`, `repository`, and
+`skipCertValidation`.
+
+**Evidence** Chat · HGP has a single `F.didClickSync` dispatch in its
+shared toolbar. `gitCheckIfDstDirEmpty()` alone publishes
+`F.isDstDirEmpty` for both Git samples. The result of cloning leaves the
+last observation in place, and the next Sync checks the directory again.
+
+### R169 Git bridge component, VM, effects, and helpers
+
+**Scoped · Review**
+
+Keep the C Git bridge organized by the responsibility of each header.
+
+| Header | Responsibility |
+| --- | --- |
+| `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
+| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. The VM holds native working state used by multiple pull stages. |
+| `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
+| `gitbriAux.h` | Owns the private callback helpers and the pull operations for fetching, checking whether a fast-forward is possible, and applying it. |
+
+**Review check and exceptions**
+
+For pull, keep `repo`, `head`, `target`, `transaction`, `branch`, and
+`next` in the VM because at least two of the three pull helpers use each
+field. Keep single-stage values local. Fetch owns and frees `remoteName`,
+`remote`, and `upstream`. The effect keeps `behind` local and passes it
+as an output parameter to the fast-forward check.
+
+Trace all pull outcomes through cleanup in `gitbriWillPull`. Release the
+owned libgit2 handles, set each VM field to `NULL` explicitly, and publish
+`F.resultPull` after cleanup. Verify that a failed or repeated pull can
+reuse the VM. [Pull effect](../components/gitbri/gitbriEffect.h#L32)
+
+Keep the private helpers and VM implementation in the `umbri.c`
+translation unit. Check that the effect declarations are visible to
+Dialect registration and that the Swift importer can read them with
+libgit2 types and implementation bodies confined to C. See R150, R152,
+and R164. [Umbrella implementation](../components/umbri/umbri.c)
+
+**Evidence** Git Budget `993d607` `089602a` `c5fe830` `3f6c895` `7e180f7`
+`3761c63` `6dd5b5a` `ed3fe5b` · Chat · The original `gitbri.h` held the
+callbacks, effects, and pull logic. The refactor extracted three pull
+stages from `gitbriPull`, moved orchestration into `gitbriWillPull`, and
+reduced `GitbriPullState` to the fields shared across stages before
+renaming it `GitbriVM`. The effects and helpers then moved to their
+own headers.
 
 ## Git Budget macOS clone verification record
 

@@ -136,6 +136,10 @@ public struct F {
     public static let inputSkipCertValidation = "inputSkipCertValidation"
     public static let inputUsername = "inputUsername"
     public static let isDstDirEmpty = "isDstDirEmpty"
+    public static let loadedPassword = "loadedPassword"
+    public static let loadedRepository = "loadedRepository"
+    public static let loadedSkipCertValidation = "loadedSkipCertValidation"
+    public static let loadedUsername = "loadedUsername"
     public static let password = "password"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
@@ -316,6 +320,10 @@ public struct HGCContext: DialectContext {
     public var inputSidebarItemId = Int()
     public var inputSkipCertValidation = Bool()
     public var inputUsername = String()
+    public var loadedPassword = String()
+    public var loadedRepository = String()
+    public var loadedSkipCertValidation = Bool()
+    public var loadedUsername = String()
     public var password = String()
     public var repository = String()
     public var selectedSidebarItemId = Int()
@@ -362,6 +370,18 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "inputUsername") {
             return inputUsername as! T
+        }
+        else if (name == "loadedPassword") {
+            return loadedPassword as! T
+        }
+        else if (name == "loadedRepository") {
+            return loadedRepository as! T
+        }
+        else if (name == "loadedSkipCertValidation") {
+            return loadedSkipCertValidation as! T
+        }
+        else if (name == "loadedUsername") {
+            return loadedUsername as! T
         }
         else if (name == "password") {
             return password as! T
@@ -427,6 +447,18 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "inputUsername") {
             inputUsername = value as! String
+        }
+        else if (name == "loadedPassword") {
+            loadedPassword = value as! String
+        }
+        else if (name == "loadedRepository") {
+            loadedRepository = value as! String
+        }
+        else if (name == "loadedSkipCertValidation") {
+            loadedSkipCertValidation = value as! Bool
+        }
+        else if (name == "loadedUsername") {
+            loadedUsername = value as! String
         }
         else if (name == "password") {
             password = value as! String
@@ -505,24 +537,6 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
     {
         c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
         c.recentField = F.error
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
-func gitShouldResetIsDstDirEmpty(_ c: GitContext) -> GitContext {
-    var c = c
-
-    /* 1. Upon successful clone */
-    if
-        c.recentField == F.resultClone &&
-        c.resultClone == 0
-    {
-        c.isDstDirEmpty = false
-        c.recentField = F.isDstDirEmpty
         return c
     }
 
@@ -729,6 +743,15 @@ func hgcShouldResetPassword(_ c: HGCContext) -> HGCContext {
         return c
     }
 
+    /* 2. Upon loading the password */
+    if
+        c.recentField == F.loadedPassword
+    {
+        c.password = c.loadedPassword
+        c.recentField = F.password
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -742,6 +765,15 @@ func hgcShouldResetRepository(_ c: HGCContext) -> HGCContext {
         c.recentField == F.inputRepository
     {
         c.repository = c.inputRepository
+        c.recentField = F.repository
+        return c
+    }
+
+    /* 2. Upon loading the repository location */
+    if
+        c.recentField == F.loadedRepository
+    {
+        c.repository = c.loadedRepository
         c.recentField = F.repository
         return c
     }
@@ -806,6 +838,15 @@ func hgcShouldResetSkipCertValidation(_ c: HGCContext) -> HGCContext {
         return c
     }
 
+    /* 2. Upon loading the certificate validation setting */
+    if
+        c.recentField == F.loadedSkipCertValidation
+    {
+        c.skipCertValidation = c.loadedSkipCertValidation
+        c.recentField = F.skipCertValidation
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -819,6 +860,15 @@ func hgcShouldResetUsername(_ c: HGCContext) -> HGCContext {
         c.recentField == F.inputUsername
     {
         c.username = c.inputUsername
+        c.recentField = F.username
+        return c
+    }
+
+    /* 2. Upon loading the username */
+    if
+        c.recentField == F.loadedUsername
+    {
+        c.username = c.loadedUsername
         c.recentField = F.username
         return c
     }
@@ -849,7 +899,6 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
         gitShouldResetError,
-        gitShouldResetIsDstDirEmpty,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,

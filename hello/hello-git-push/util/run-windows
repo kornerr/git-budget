@@ -1,0 +1,8 @@
+#!/bin/bash -e
+SDIR=$(cd "$(dirname "$0")" && pwd -P)
+
+T=$SDIR/step
+TARGET=hello-git-push
+
+STEP=0
+source "$T/runWindows" "$TARGET"

@@ -1,15 +1,11 @@
 #include "umbri.h"
 
-#include <git2/cert.h>
-#include <git2/clone.h>
-#include <git2/credential.h>
-#include <git2/errors.h>
-#include <git2/global.h>
-#include <git2/repository.h>
+#include <git2.h>
 #include <limits.h>
 #include <stdio.h>
 
 #define var __auto_type
+#include "gitbriAux.h"
 
 #define OTHER_IMPLEMENTATION
 #include "other.h"
@@ -23,6 +19,12 @@
 #define REGISTER_ONELINERS_IMPLEMENTATION
 #include "DialectController.h"
 #include "registerOneliners.h"
+
+#define GITBRI_VM_IMPLEMENTATION
+#include "gitbriVM.h"
+
+#define GITBRI_EFFECT_IMPLEMENTATION
+#include "gitbriEffect.h"
 
 #define GITBRI_IMPLEMENTATION
 #include "gitbri.h"

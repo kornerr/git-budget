@@ -63,13 +63,6 @@ GitComponent:
                     c.resultClone != 0
                 then:
                     c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
-        isDstDirEmpty:
-            1. Upon successful clone:
-                if:
-                    c.recentField == F.resultClone &&
-                    c.resultClone == 0
-                then:
-                    c.isDstDirEmpty = false
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -131,6 +124,10 @@ HGCContext:
         inputSidebarItemId: Int
         inputSkipCertValidation: Bool
         inputUsername: String
+        loadedPassword: String
+        loadedRepository: String
+        loadedSkipCertValidation: Bool
+        loadedUsername: String
         password: String
         repository: String
         selectedSidebarItemId: Int
@@ -193,12 +190,22 @@ HGCComponent:
                     c.recentField == F.inputPassword
                 then:
                     c.password = c.inputPassword
+            2. Upon loading the password:
+                if:
+                    c.recentField == F.loadedPassword
+                then:
+                    c.password = c.loadedPassword
         repository:
             1. Upon editing the repository location:
                 if:
                     c.recentField == F.inputRepository
                 then:
                     c.repository = c.inputRepository
+            2. Upon loading the repository location:
+                if:
+                    c.recentField == F.loadedRepository
+                then:
+                    c.repository = c.loadedRepository
         selectedSidebarItemId:
             1. Upon launch:
                 if:
@@ -222,12 +229,22 @@ HGCComponent:
                     c.recentField == F.inputSkipCertValidation
                 then:
                     c.skipCertValidation = c.inputSkipCertValidation
+            2. Upon loading the certificate validation setting:
+                if:
+                    c.recentField == F.loadedSkipCertValidation
+                then:
+                    c.skipCertValidation = c.loadedSkipCertValidation
         username:
             1. Upon editing the username:
                 if:
                     c.recentField == F.inputUsername
                 then:
                     c.username = c.inputUsername
+            2. Upon loading the username:
+                if:
+                    c.recentField == F.loadedUsername
+                then:
+                    c.username = c.loadedUsername
         willLoadRepoDetails:
             1. Upon launch:
                 if:
