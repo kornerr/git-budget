@@ -20,67 +20,90 @@ void gitbriWillPull(DialectContext* dc);
 #if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
 #define GITBRI_IMPLEMENTATION_ONCE
 
-static int gitbriPull(
+typedef struct {
+    git_buf remoteName;
+    git_repository* repo;
+    git_reference* head;
+    git_reference* upstream;
+    git_remote* remote;
+    git_object* target;
+    git_transaction* transaction;
+    const char* branch;
+    const git_oid* next;
+    size_t behind;
+} GitbriPullState;
+
+static int gitbriPullFetch(
+    GitbriPullState* pull,
     const char* dstDir,
     const git_fetch_options* options
 ) {
-    git_buf remoteName = GIT_BUF_INIT;
-    git_repository* repo = NULL;
-    git_reference* head = NULL;
-    git_reference* upstream = NULL;
-    git_remote* remote = NULL;
-    git_object* target = NULL;
-    git_transaction* transaction = NULL;
+    int result;
+    if (
+        (result = git_repository_open_ext(&pull->repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) < 0 ||
+        (result = git_repository_head(&pull->head, pull->repo)) < 0 ||
+        (result = git_branch_upstream_remote(&pull->remoteName, pull->repo, git_reference_name(pull->head))) < 0 ||
+        (result = git_remote_lookup(&pull->remote, pull->repo, pull->remoteName.ptr)) < 0 ||
+        (result = git_remote_fetch(pull->remote, NULL, options, NULL)) < 0 ||
+        (result = git_branch_upstream(&pull->upstream, pull->head)) < 0
+    ) {
+        return result;
+    }
+    return git_reference_peel(&pull->target, pull->upstream, GIT_OBJECT_COMMIT);
+}
+
+static int gitbriPullCheckFastForward(GitbriPullState* pull) {
+    pull->branch = git_reference_name(pull->head);
+    pull->next = git_object_id(pull->target);
     git_oid current;
     size_t ahead;
-    size_t behind;
     int result;
-
     if (
-        (result = git_repository_open_ext(&repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) < 0 ||
-        (result = git_repository_head(&head, repo)) < 0 ||
-        (result = git_branch_upstream_remote(&remoteName, repo, git_reference_name(head))) < 0 ||
-        (result = git_remote_lookup(&remote, repo, remoteName.ptr)) < 0 ||
-        (result = git_remote_fetch(remote, NULL, options, NULL)) < 0 ||
-        (result = git_branch_upstream(&upstream, head)) < 0 ||
-        (result = git_reference_peel(&target, upstream, GIT_OBJECT_COMMIT)) < 0
+        (result = git_transaction_new(&pull->transaction, pull->repo)) < 0 ||
+        (result = git_transaction_lock_ref(pull->transaction, pull->branch)) < 0 ||
+        (result = git_reference_name_to_id(&current, pull->repo, pull->branch)) < 0 ||
+        (result = git_graph_ahead_behind(&ahead, &pull->behind, pull->repo, &current, pull->next)) < 0
     ) {
-        goto cleanup;
+        return result;
     }
+    if (pull->behind > 0 && ahead > 0) {
+        return GIT_ENONFASTFORWARD;
+    }
+    return result;
+}
 
-    const char* branch = git_reference_name(head);
-    const git_oid* next = git_object_id(target);
-    if (
-        (result = git_transaction_new(&transaction, repo)) < 0 ||
-        (result = git_transaction_lock_ref(transaction, branch)) < 0 ||
-        (result = git_reference_name_to_id(&current, repo, branch)) < 0 ||
-        (result = git_graph_ahead_behind(&ahead, &behind, repo, &current, next)) < 0 ||
-        behind == 0
-    ) {
-        goto cleanup;
-    }
-    if (ahead > 0) {
-        result = GIT_ENONFASTFORWARD;
-        goto cleanup;
-    }
-
+static int gitbriPullFastForward(const GitbriPullState* pull) {
     git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
+    int result;
     if (
-        (result = git_transaction_set_target(transaction, branch, next, NULL, "pull: fast-forward")) < 0 ||
-        (result = git_checkout_tree(repo, target, &checkout)) < 0
+        (result = git_transaction_set_target(pull->transaction, pull->branch, pull->next, NULL, "pull: fast-forward")) < 0 ||
+        (result = git_checkout_tree(pull->repo, pull->target, &checkout)) < 0
     ) {
-        goto cleanup;
+        return result;
     }
-    result = git_transaction_commit(transaction);
+    return git_transaction_commit(pull->transaction);
+}
 
-cleanup:
-    git_transaction_free(transaction);
-    git_object_free(target);
-    git_remote_free(remote);
-    git_reference_free(upstream);
-    git_reference_free(head);
-    git_buf_dispose(&remoteName);
-    git_repository_free(repo);
+int gitbriPull(
+    const char* dstDir,
+    const git_fetch_options* options
+) {
+    GitbriPullState pull = { .remoteName = GIT_BUF_INIT };
+    int result = gitbriPullFetch(&pull, dstDir, options);
+    if (result >= 0) {
+        result = gitbriPullCheckFastForward(&pull);
+    }
+    if (result >= 0 && pull.behind > 0) {
+        result = gitbriPullFastForward(&pull);
+    }
+
+    git_transaction_free(pull.transaction);
+    git_object_free(pull.target);
+    git_remote_free(pull.remote);
+    git_reference_free(pull.upstream);
+    git_reference_free(pull.head);
+    git_buf_dispose(&pull.remoteName);
+    git_repository_free(pull.repo);
     return result;
 }
 
