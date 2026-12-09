@@ -21,16 +21,12 @@ void gitbriWillPull(DialectContext* dc);
 #define GITBRI_IMPLEMENTATION_ONCE
 
 typedef struct {
-    git_buf remoteName;
     git_repository* repo;
     git_reference* head;
-    git_reference* upstream;
-    git_remote* remote;
     git_object* target;
     git_transaction* transaction;
     const char* branch;
     const git_oid* next;
-    size_t behind;
 } GitbriPullState;
 
 static int gitbriPullFetch(
@@ -38,21 +34,30 @@ static int gitbriPullFetch(
     const char* dstDir,
     const git_fetch_options* options
 ) {
+    git_buf remoteName = GIT_BUF_INIT;
+    git_reference* upstream = NULL;
+    git_remote* remote = NULL;
     int r;
     if (
-        (r = git_repository_open_ext(&st->repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) < 0 ||
-        (r = git_repository_head(&st->head, st->repo)) < 0 ||
-        (r = git_branch_upstream_remote(&st->remoteName, st->repo, git_reference_name(st->head))) < 0 ||
-        (r = git_remote_lookup(&st->remote, st->repo, st->remoteName.ptr)) < 0 ||
-        (r = git_remote_fetch(st->remote, NULL, options, NULL)) < 0 ||
-        (r = git_branch_upstream(&st->upstream, st->head)) < 0
+        (r = git_repository_open_ext(&st->repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) >= 0 &&
+        (r = git_repository_head(&st->head, st->repo)) >= 0 &&
+        (r = git_branch_upstream_remote(&remoteName, st->repo, git_reference_name(st->head))) >= 0 &&
+        (r = git_remote_lookup(&remote, st->repo, remoteName.ptr)) >= 0 &&
+        (r = git_remote_fetch(remote, NULL, options, NULL)) >= 0 &&
+        (r = git_branch_upstream(&upstream, st->head)) >= 0
     ) {
-        return r;
+        r = git_reference_peel(&st->target, upstream, GIT_OBJECT_COMMIT);
     }
-    return git_reference_peel(&st->target, st->upstream, GIT_OBJECT_COMMIT);
+    git_remote_free(remote);
+    git_reference_free(upstream);
+    git_buf_dispose(&remoteName);
+    return r;
 }
 
-static int gitbriPullCheckFastForward(GitbriPullState* st) {
+static int gitbriPullCheckFastForward(
+    GitbriPullState* st,
+    size_t* behind
+) {
     st->branch = git_reference_name(st->head);
     st->next = git_object_id(st->target);
     git_oid current;
@@ -62,11 +67,11 @@ static int gitbriPullCheckFastForward(GitbriPullState* st) {
         (r = git_transaction_new(&st->transaction, st->repo)) < 0 ||
         (r = git_transaction_lock_ref(st->transaction, st->branch)) < 0 ||
         (r = git_reference_name_to_id(&current, st->repo, st->branch)) < 0 ||
-        (r = git_graph_ahead_behind(&ahead, &st->behind, st->repo, &current, st->next)) < 0
+        (r = git_graph_ahead_behind(&ahead, behind, st->repo, &current, st->next)) < 0
     ) {
         return r;
     }
-    if (st->behind > 0 && ahead > 0) {
+    if (*behind > 0 && ahead > 0) {
         return GIT_ENONFASTFORWARD;
     }
     return r;
@@ -119,17 +124,15 @@ void gitbriWillPull(DialectContext* dc) {
     git_fetch_options options = GIT_FETCH_OPTIONS_INIT;
     gitbriResetCallbacks(&options.callbacks, dc);
 
-    GitbriPullState st = { .remoteName = GIT_BUF_INIT };
+    GitbriPullState st = {0};
+    size_t behind = 0;
     int r = gitbriPullFetch(&st, c->dstDir, &options);
-    r = r >= 0 ? gitbriPullCheckFastForward(&st) : r;
-    r = r >= 0 && st.behind > 0 ? gitbriPullFastForward(&st) : r;
+    r = r >= 0 ? gitbriPullCheckFastForward(&st, &behind) : r;
+    r = r >= 0 && behind > 0 ? gitbriPullFastForward(&st) : r;
 
     git_transaction_free(st.transaction);
     git_object_free(st.target);
-    git_remote_free(st.remote);
-    git_reference_free(st.upstream);
     git_reference_free(st.head);
-    git_buf_dispose(&st.remoteName);
     git_repository_free(st.repo);
     gitbriSet(F.resultPull, dialectValueInt(r));
 }
