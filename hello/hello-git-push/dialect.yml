@@ -128,14 +128,11 @@ GitComponent:
 HGPContext:
     type: context
     fields:
+        didClickPush: Bool
         didClickSave: Bool
         didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
-        fileContents: String
-        fileName: String
-        inputFileContents: String
-        inputFileName: String
         inputPassword: String
         inputRepository: String
         inputSidebarItemId: Int
@@ -158,8 +155,6 @@ HGPComponent:
     oneliners:
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
-        - fileContents: HGPVM.shared!.fileContents = c.fileContents
-        - fileName: HGPVM.shared!.fileName = c.fileName
         - password: HGPVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HGPVM.shared!.repository = c.repository
@@ -179,18 +174,6 @@ HGPComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        fileContents:
-            1. Upon editing the file contents:
-                if:
-                    c.recentField == F.inputFileContents
-                then:
-                    c.fileContents = c.inputFileContents
-        fileName:
-            1. Upon editing the file name:
-                if:
-                    c.recentField == F.inputFileName
-                then:
-                    c.fileName = c.inputFileName
         password:
             1. Upon editing the password:
                 if:

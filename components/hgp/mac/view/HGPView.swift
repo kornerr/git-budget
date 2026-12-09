@@ -26,7 +26,7 @@ struct HGPView: View {
         } detail: {
             VStack {
                 if vm.selectedSidebarItemId == 0 {
-                    HGPPushView(vm)
+                    HGPPushView()
                 } else {
                     HGPRepositoryView(vm)
                 }

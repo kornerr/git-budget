@@ -119,6 +119,7 @@ func registerOneliners<T>(
 
 // Context field names for static type check
 public struct F {
+    public static let didClickPush = "didClickPush"
     public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
     public static let didCreateDstDir = "didCreateDstDir"
@@ -126,11 +127,7 @@ public struct F {
     public static let didSetup = "didSetup"
     public static let dstDir = "dstDir"
     public static let error = "error"
-    public static let fileContents = "fileContents"
-    public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
-    public static let inputFileContents = "inputFileContents"
-    public static let inputFileName = "inputFileName"
     public static let inputPassword = "inputPassword"
     public static let inputRepository = "inputRepository"
     public static let inputSidebarItemId = "inputSidebarItemId"
@@ -325,14 +322,11 @@ public struct GitContext: DialectContext {
 }
 
 public struct HGPContext: DialectContext {
+    public var didClickPush = Bool()
     public var didClickSave = Bool()
     public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
-    public var fileContents = String()
-    public var fileName = String()
-    public var inputFileContents = String()
-    public var inputFileName = String()
     public var inputPassword = String()
     public var inputRepository = String()
     public var inputSidebarItemId = Int()
@@ -353,7 +347,10 @@ public struct HGPContext: DialectContext {
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didClickSave") {
+        if (name == "didClickPush") {
+            return didClickPush as! T
+        }
+        else if (name == "didClickSave") {
             return didClickSave as! T
         }
         else if (name == "didClickSync") {
@@ -364,18 +361,6 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
-        }
-        else if (name == "fileContents") {
-            return fileContents as! T
-        }
-        else if (name == "fileName") {
-            return fileName as! T
-        }
-        else if (name == "inputFileContents") {
-            return inputFileContents as! T
-        }
-        else if (name == "inputFileName") {
-            return inputFileName as! T
         }
         else if (name == "inputPassword") {
             return inputPassword as! T
@@ -433,7 +418,10 @@ public struct HGPContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didClickSave") {
+        if (name == "didClickPush") {
+            didClickPush = value as! Bool
+        }
+        else if (name == "didClickSave") {
             didClickSave = value as! Bool
         }
         else if (name == "didClickSync") {
@@ -444,18 +432,6 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
-        }
-        else if (name == "fileContents") {
-            fileContents = value as! String
-        }
-        else if (name == "fileName") {
-            fileName = value as! String
-        }
-        else if (name == "inputFileContents") {
-            inputFileContents = value as! String
-        }
-        else if (name == "inputFileName") {
-            inputFileName = value as! String
         }
         else if (name == "inputPassword") {
             inputPassword = value as! String
@@ -730,40 +706,6 @@ func hgpShouldResetDidLaunch(_ c: HGPContext) -> HGPContext {
     return c
 }
 
-func hgpShouldResetFileContents(_ c: HGPContext) -> HGPContext {
-    var c = c
-
-    /* 1. Upon editing the file contents */
-    if
-        c.recentField == F.inputFileContents
-    {
-        c.fileContents = c.inputFileContents
-        c.recentField = F.fileContents
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
-func hgpShouldResetFileName(_ c: HGPContext) -> HGPContext {
-    var c = c
-
-    /* 1. Upon editing the file name */
-    if
-        c.recentField == F.inputFileName
-    {
-        c.fileName = c.inputFileName
-        c.recentField = F.fileName
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
 func hgpShouldResetPassword(_ c: HGPContext) -> HGPContext {
     var c = c
 
@@ -948,8 +890,6 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
 func hgpRegisterShoulds(_ ctrl: DialectController) {
     [
         hgpShouldResetDidLaunch,
-        hgpShouldResetFileContents,
-        hgpShouldResetFileName,
         hgpShouldResetPassword,
         hgpShouldResetRepository,
         hgpShouldResetSelectedSidebarItemId,
@@ -986,8 +926,6 @@ func hgpRegisterEffects(_ ctrl: DialectController) {
     let _: HGPContext? = registerOneliners(ctrl, [
         F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },
-        F.fileContents, { (c: HGPContext) in HGPVM.shared!.fileContents = c.fileContents },
-        F.fileName, { (c: HGPContext) in HGPVM.shared!.fileName = c.fileName },
         F.password, { (c: HGPContext) in HGPVM.shared!.password = c.password },
         F.password, { (c: HGPContext) in gitSet(F.password, c.password) },
         F.repository, { (c: HGPContext) in HGPVM.shared!.repository = c.repository },
