@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 168 rules and decisions from the sibling `mj` project and
+This guide records 169 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R168)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R169)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -5492,6 +5492,46 @@ Both Git samples use the same pattern for `password`, `repository`, and
 shared toolbar. `gitCheckIfDstDirEmpty()` alone publishes
 `F.isDstDirEmpty` for both Git samples. The result of cloning leaves the
 last observation in place, and the next Sync checks the directory again.
+
+### R169 Git bridge component, VM, effects, and helpers
+
+**Scoped · Review**
+
+Keep the C Git bridge organized by the responsibility of each header.
+
+| Header | Responsibility |
+| --- | --- |
+| `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
+| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. The VM holds native working state used by multiple pull stages. |
+| `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
+| `gitbriAux.h` | Owns the private callback helpers and the pull operations for fetching, checking whether a fast-forward is possible, and applying it. |
+
+**Review check and exceptions**
+
+For pull, keep `repo`, `head`, `target`, `transaction`, `branch`, and
+`next` in the VM because at least two of the three pull helpers use each
+field. Keep single-stage values local. Fetch owns and frees `remoteName`,
+`remote`, and `upstream`. The effect keeps `behind` local and passes it
+as an output parameter to the fast-forward check.
+
+Trace all pull outcomes through cleanup in `gitbriWillPull`. Release the
+owned libgit2 handles, set each VM field to `NULL` explicitly, and publish
+`F.resultPull` after cleanup. Verify that a failed or repeated pull can
+reuse the VM. [Pull effect](../components/gitbri/gitbriEffect.h#L32)
+
+Keep the private helpers and VM implementation in the `umbri.c`
+translation unit. Check that the effect declarations are visible to
+Dialect registration and that the Swift importer can read them with
+libgit2 types and implementation bodies confined to C. See R150, R152,
+and R164. [Umbrella implementation](../components/umbri/umbri.c)
+
+**Evidence** Git Budget `993d607` `089602a` `c5fe830` `3f6c895` `7e180f7`
+`3761c63` `6dd5b5a` `ed3fe5b` · Chat · The original `gitbri.h` held the
+callbacks, effects, and pull logic. The refactor extracted three pull
+stages from `gitbriPull`, moved orchestration into `gitbriWillPull`, and
+reduced `GitbriPullState` to the fields shared across stages before
+renaming it `GitbriVM`. The effects and helpers then moved to their
+own headers.
 
 ## Git Budget macOS clone verification record
 
