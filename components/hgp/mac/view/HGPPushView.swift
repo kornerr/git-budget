@@ -15,5 +15,6 @@ struct HGPPushView: View {
         Button("Push") {
             hgpSet(F.didClickPush, true)
         }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 }
