@@ -5,6 +5,12 @@
 #endif
 
 struct HGPPushView: View {
+    @CUIObservedObject var vm: HGPVM
+
+    init(_ vm: HGPVM) {
+        self.vm = vm
+    }
+
     var body: some View {
         Button("Push") {
             hgpSet(F.didClickPush, true)
