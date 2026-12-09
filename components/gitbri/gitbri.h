@@ -38,16 +38,16 @@ static int gitbriPullFetch(
     const char* dstDir,
     const git_fetch_options* options
 ) {
-    int result;
+    int r;
     if (
-        (result = git_repository_open_ext(&state->repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) < 0 ||
-        (result = git_repository_head(&state->head, state->repo)) < 0 ||
-        (result = git_branch_upstream_remote(&state->remoteName, state->repo, git_reference_name(state->head))) < 0 ||
-        (result = git_remote_lookup(&state->remote, state->repo, state->remoteName.ptr)) < 0 ||
-        (result = git_remote_fetch(state->remote, NULL, options, NULL)) < 0 ||
-        (result = git_branch_upstream(&state->upstream, state->head)) < 0
+        (r = git_repository_open_ext(&state->repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) < 0 ||
+        (r = git_repository_head(&state->head, state->repo)) < 0 ||
+        (r = git_branch_upstream_remote(&state->remoteName, state->repo, git_reference_name(state->head))) < 0 ||
+        (r = git_remote_lookup(&state->remote, state->repo, state->remoteName.ptr)) < 0 ||
+        (r = git_remote_fetch(state->remote, NULL, options, NULL)) < 0 ||
+        (r = git_branch_upstream(&state->upstream, state->head)) < 0
     ) {
-        return result;
+        return r;
     }
     return git_reference_peel(&state->target, state->upstream, GIT_OBJECT_COMMIT);
 }
@@ -57,29 +57,29 @@ static int gitbriPullCheckFastForward(GitbriPullState* state) {
     state->next = git_object_id(state->target);
     git_oid current;
     size_t ahead;
-    int result;
+    int r;
     if (
-        (result = git_transaction_new(&state->transaction, state->repo)) < 0 ||
-        (result = git_transaction_lock_ref(state->transaction, state->branch)) < 0 ||
-        (result = git_reference_name_to_id(&current, state->repo, state->branch)) < 0 ||
-        (result = git_graph_ahead_behind(&ahead, &state->behind, state->repo, &current, state->next)) < 0
+        (r = git_transaction_new(&state->transaction, state->repo)) < 0 ||
+        (r = git_transaction_lock_ref(state->transaction, state->branch)) < 0 ||
+        (r = git_reference_name_to_id(&current, state->repo, state->branch)) < 0 ||
+        (r = git_graph_ahead_behind(&ahead, &state->behind, state->repo, &current, state->next)) < 0
     ) {
-        return result;
+        return r;
     }
     if (state->behind > 0 && ahead > 0) {
         return GIT_ENONFASTFORWARD;
     }
-    return result;
+    return r;
 }
 
 static int gitbriPullFastForward(const GitbriPullState* state) {
     git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
-    int result;
+    int r;
     if (
-        (result = git_transaction_set_target(state->transaction, state->branch, state->next, NULL, "pull: fast-forward")) < 0 ||
-        (result = git_checkout_tree(state->repo, state->target, &checkout)) < 0
+        (r = git_transaction_set_target(state->transaction, state->branch, state->next, NULL, "pull: fast-forward")) < 0 ||
+        (r = git_checkout_tree(state->repo, state->target, &checkout)) < 0
     ) {
-        return result;
+        return r;
     }
     return git_transaction_commit(state->transaction);
 }
@@ -89,12 +89,12 @@ int gitbriPull(
     const git_fetch_options* options
 ) {
     GitbriPullState state = { .remoteName = GIT_BUF_INIT };
-    int result = gitbriPullFetch(&state, dstDir, options);
-    if (result >= 0) {
-        result = gitbriPullCheckFastForward(&state);
+    int r = gitbriPullFetch(&state, dstDir, options);
+    if (r >= 0) {
+        r = gitbriPullCheckFastForward(&state);
     }
-    if (result >= 0 && state.behind > 0) {
-        result = gitbriPullFastForward(&state);
+    if (r >= 0 && state.behind > 0) {
+        r = gitbriPullFastForward(&state);
     }
 
     git_transaction_free(state.transaction);
@@ -104,7 +104,7 @@ int gitbriPull(
     git_reference_free(state.head);
     git_buf_dispose(&state.remoteName);
     git_repository_free(state.repo);
-    return result;
+    return r;
 }
 
 void gitbriWillClone(DialectContext* dc) {
@@ -113,9 +113,9 @@ void gitbriWillClone(DialectContext* dc) {
     gitbriResetCallbacks(&options.fetch_opts.callbacks, dc);
 
     git_repository* repo = NULL;
-    int result = git_clone(&repo, c->repository, c->dstDir, &options);
+    int r = git_clone(&repo, c->repository, c->dstDir, &options);
     git_repository_free(repo);
-    gitbriSet(F.resultClone, dialectValueInt(result));
+    gitbriSet(F.resultClone, dialectValueInt(r));
 }
 
 GitbriComponent* gitbriComponent(void) {
@@ -142,8 +142,8 @@ void gitbriWillPull(DialectContext* dc) {
     git_fetch_options options = GIT_FETCH_OPTIONS_INIT;
     gitbriResetCallbacks(&options.callbacks, dc);
 
-    int result = gitbriPull(c->dstDir, &options);
-    gitbriSet(F.resultPull, dialectValueInt(result));
+    int r = gitbriPull(c->dstDir, &options);
+    gitbriSet(F.resultPull, dialectValueInt(r));
 }
 
 #endif // GITBRI_IMPLEMENTATION
