@@ -20,17 +20,6 @@ void gitbriWillPull(DialectContext* dc);
 #if defined(GITBRI_IMPLEMENTATION) && !defined(GITBRI_IMPLEMENTATION_ONCE)
 #define GITBRI_IMPLEMENTATION_ONCE
 
-void gitbriWillClone(DialectContext* dc) {
-    var c = (const GitbriContext*)dc;
-    git_clone_options options = GIT_CLONE_OPTIONS_INIT;
-    gitbriResetCallbacks(&options.fetch_opts.callbacks, dc);
-
-    git_repository* repo = NULL;
-    int r = git_clone(&repo, c->repository, c->dstDir, &options);
-    git_repository_free(repo);
-    gitbriSet(F.resultClone, dialectValueInt(r));
-}
-
 GitbriComponent* gitbriComponent(void) {
     static GitbriComponent cmp;
     return &cmp;
@@ -42,6 +31,17 @@ void gitbriLog(DialectContext* dc) {
         return;
     }
     otherLog(dc, "Gitbri");
+}
+
+void gitbriWillClone(DialectContext* dc) {
+    var c = (const GitbriContext*)dc;
+    git_clone_options options = GIT_CLONE_OPTIONS_INIT;
+    gitbriResetCallbacks(&options.fetch_opts.callbacks, dc);
+
+    git_repository* repo = NULL;
+    int r = git_clone(&repo, c->repository, c->dstDir, &options);
+    git_repository_free(repo);
+    gitbriSet(F.resultClone, dialectValueInt(r));
 }
 
 void gitbriWillInitGit(DialectContext* dc) {
