@@ -44,7 +44,14 @@ void gitbriWillPull(DialectContext* dc) {
     git_object_free(vm->target);
     git_reference_free(vm->head);
     git_repository_free(vm->repo);
-    *vm = (GitbriVM){0};
+
+    vm->repo = NULL;
+    vm->head = NULL;
+    vm->target = NULL;
+    vm->transaction = NULL;
+    vm->branch = NULL;
+    vm->next = NULL;
+
     gitbriSet(F.resultPull, dialectValueInt(r));
 }
 
