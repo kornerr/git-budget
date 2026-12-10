@@ -2,16 +2,15 @@
 #define GITBRI_VM_H
 
 typedef struct {
-    git_object* target;
-    git_transaction* transaction;
-    const char* branch;
-    const git_oid* next;
-
     git_tree* base;
+    const char* branch;
     git_treebuilder* builder;
     git_index* index;
+    const git_oid* next;
     git_commit* parent;
     git_signature* signature;
+    git_object* target;
+    git_transaction* transaction;
     git_tree* tree;
 } GitbriVM;
 

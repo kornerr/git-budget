@@ -303,15 +303,19 @@ let HCM_ITEMS_COUNT = 16
 
 **Evidence** `19fb68d`
 
-### R008 RenderVM fields
+### R008 Alphabetical VM fields
 
-**Scoped · Config**
+**Active · Auto**
 
-Alphabetize ordinary VM fields in the audited HCM RenderVM, including new gameplay fields. Keep native frame fields together while preserving platform branches, and keep singleton/bootstrap machinery separate.
+Sort fields in every VM alphabetically by identifier across project
+languages, including Swift and C. Keep singleton and bootstrap machinery
+separate from the fields. Sort within each platform conditional branch.
 
 **Review check and exceptions**
 
-Start with an app-specific rule for property groups. Do not impose a cross-repository alphabetical property rule without more evidence.
+Check declaration order by field name. Before reordering fields, verify
+that required native layouts, positional initializers, and initialization
+dependencies are preserved.
 
 **Example** (Illustrative · HCM Swift RenderVM field order)
 
@@ -331,7 +335,8 @@ var itemPositions = [HCMItemPosition]()
 var matchedItemIds = [Int]()
 ```
 
-**Evidence** Chat · “and renderVM, too” · `e275c18` `59e9239` `1c7d8df`
+**Evidence** Chat · HCM RenderVM field ordering and the GitbriVM field
+sort · `e275c18` `59e9239` `1c7d8df`
 
 ### R009 Android Gradle blocks
 
@@ -438,11 +443,12 @@ Column(
 
 **Active · Auto**
 
-In a C declaration or definition with two or more parameters, put each parameter on its own line. Include JNI functions.
+Apply R013 to handwritten C function definitions, including JNI
+functions. Use the same layout in handwritten C function declarations.
 
 **Review check and exceptions**
 
-The request concerned parameter declarations, not every call site.
+Check function declarations in headers as well as definitions.
 
 **Example** (Git diff `f06dc3b` · `components/raybri/raybriSetup2DFramebuffer.h`)
 
@@ -486,15 +492,19 @@ void raybriSetup2DFramebuffer(
 
 **Evidence** `f06dc3b`
 
-### R013 Multiline Swift calculation parameters
+### R013 Multiline parameters in handwritten function definitions
 
 **Active · Auto**
 
-In a component Fun Swift declaration with two or more parameters, put each on its own line.
+Put each parameter on its own indented line in every handwritten
+function or method definition with two or more parameters. Apply this
+across project languages, components, and platform implementations.
 
 **Review check and exceptions**
 
-It does not impose the same rule on all Swift call sites or unrelated helpers.
+Count the top-level parameters in the definition. Leave call arguments
+and generated code to their own formatting rules. See R012 for C
+function declarations and R019 for GTK callback closures.
 
 **Example** (Git diff `3444159` · `components/render/mac/renderFun.swift`)
 
@@ -531,7 +541,8 @@ func renderCoordFBtoSC(
 // Converts a position from scene coordinates into framebuffer coordinates for placing scene content correctly within the currently displayed rendering area
 ```
 
-**Evidence** `3444159` · codestyle.md
+**Evidence** `3444159` · codestyle.md · Chat · The `gitbriAux.h` change
+formatted the Gitbri definitions and preserved the libgit2 call layout.
 
 ### R014 Compound Swift if
 
@@ -5512,7 +5523,7 @@ Keep the C Git bridge organized by the responsibility of each header.
 | Header | Responsibility |
 | --- | --- |
 | `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
-| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. Its fields follow R168. |
+| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. Its fields follow R008 and R168. |
 | `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
 | `gitbriAux.h` | Owns the private callback helpers and the native operation stages for pull and commit. |
 
