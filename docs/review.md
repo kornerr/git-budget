@@ -5579,8 +5579,11 @@ path. Keep values used by one stage local to it. See R167 and R169.
 
 **Example** After opening the checkout and checking its state,
 `gitbriWillCommit` calls `gitbriCommitParent`, `gitbriCommitStageLog`,
-`gitbriCommitPrepare`, and `gitbriCommitWrite` directly, in that order. An
-unchanged tree skips the write stage and reaches the same cleanup.
+`gitbriCommitPrepare`, `gitbriCommitWrite`, and `gitbriCommitWriteIndex`
+directly, in that order. An unchanged tree skips both write stages and
+reaches the same cleanup. The index is written after the branch advances.
+If the index write fails, restore the previous tip only if the branch
+still points to the commit created by this operation.
 [Commit coordinator](../components/gitbri/gitbriEffect.h#L27)
 
 **Evidence** Git Budget `09b02af` `c57cf3d` · Chat · `gitbriCommitLog` was
