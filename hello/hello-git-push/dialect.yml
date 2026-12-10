@@ -7,6 +7,7 @@ output:
 GitContext:
     type: context
     fields:
+        didAppendLogLine: Bool
         didCreateDstDir: Bool
         didLaunch: Bool
         didSetup: Bool
@@ -20,6 +21,7 @@ GitContext:
         resultPull: Int
         skipCertValidation: Bool
         username: String
+        willAppendLogLine: Bool
         willCheckDstDir: Bool
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
@@ -38,6 +40,7 @@ GitComponent:
         - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
         - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
         - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - willAppendLogLine: gitSet(F.didAppendLogLine, gitAppendLogLine(c.dstDir))
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
@@ -72,6 +75,12 @@ GitComponent:
                     c.resultPull != 0
                 then:
                     c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
+            4. Upon log append failure:
+                if:
+                    c.recentField == F.didAppendLogLine &&
+                    !c.didAppendLogLine
+                then:
+                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -153,6 +162,7 @@ HGPContext:
 HGPComponent:
     type: component
     oneliners:
+        - didClickPush: gitSet(F.willAppendLogLine, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
         - password: HGPVM.shared!.password = c.password

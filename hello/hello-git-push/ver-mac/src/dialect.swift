@@ -119,6 +119,7 @@ func registerOneliners<T>(
 
 // Context field names for static type check
 public struct F {
+    public static let didAppendLogLine = "didAppendLogLine"
     public static let didClickPush = "didClickPush"
     public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
@@ -146,6 +147,7 @@ public struct F {
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
     public static let username = "username"
+    public static let willAppendLogLine = "willAppendLogLine"
     public static let willCheckDstDir = "willCheckDstDir"
     public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
     public static let willClone = "willClone"
@@ -158,6 +160,7 @@ public struct F {
 
 }
 public struct GitContext: DialectContext {
+    public var didAppendLogLine = Bool()
     public var didCreateDstDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -171,6 +174,7 @@ public struct GitContext: DialectContext {
     public var resultPull = Int()
     public var skipCertValidation = Bool()
     public var username = String()
+    public var willAppendLogLine = Bool()
     public var willCheckDstDir = Bool()
     public var willCheckIfDstDirEmpty = Bool()
     public var willClone = Bool()
@@ -183,7 +187,10 @@ public struct GitContext: DialectContext {
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didCreateDstDir") {
+        if (name == "didAppendLogLine") {
+            return didAppendLogLine as! T
+        }
+        else if (name == "didCreateDstDir") {
             return didCreateDstDir as! T
         }
         else if (name == "didLaunch") {
@@ -222,6 +229,9 @@ public struct GitContext: DialectContext {
         else if (name == "username") {
             return username as! T
         }
+        else if (name == "willAppendLogLine") {
+            return willAppendLogLine as! T
+        }
         else if (name == "willCheckDstDir") {
             return willCheckDstDir as! T
         }
@@ -254,7 +264,10 @@ public struct GitContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didCreateDstDir") {
+        if (name == "didAppendLogLine") {
+            didAppendLogLine = value as! Bool
+        }
+        else if (name == "didCreateDstDir") {
             didCreateDstDir = value as! Bool
         }
         else if (name == "didLaunch") {
@@ -292,6 +305,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "username") {
             username = value as! String
+        }
+        else if (name == "willAppendLogLine") {
+            willAppendLogLine = value as! Bool
         }
         else if (name == "willCheckDstDir") {
             willCheckDstDir = value as! Bool
@@ -546,6 +562,16 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         c.resultPull != 0
     {
         c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
+        c.recentField = F.error
+        return c
+    }
+
+    /* 4. Upon log append failure */
+    if
+        c.recentField == F.didAppendLogLine &&
+        !c.didAppendLogLine
+    {
+        c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
         c.recentField = F.error
         return c
     }
@@ -911,6 +937,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.repository, { (c: GitContext) in gitbriSet(umbri.F.repository, dialectValueString(c.repository)) },
         F.skipCertValidation, { (c: GitContext) in gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation)) },
         F.username, { (c: GitContext) in gitbriSet(umbri.F.username, dialectValueString(c.username)) },
+        F.willAppendLogLine, { (c: GitContext) in gitSet(F.didAppendLogLine, gitAppendLogLine(c.dstDir)) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
@@ -924,6 +951,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 
 func hgpRegisterEffects(_ ctrl: DialectController) {
     let _: HGPContext? = registerOneliners(ctrl, [
+        F.didClickPush, { (c: HGPContext) in gitSet(F.willAppendLogLine, true) },
         F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },
         F.password, { (c: HGPContext) in HGPVM.shared!.password = c.password },
