@@ -11,7 +11,7 @@ func gitAppendLogLine(_ dstDir: String) -> Bool {
     let log = repo.appendingPathComponent(GIT_LOG_FILE)
     return !dstDir.isEmpty &&
         FileManager.default.fileExists(atPath: metadata.path) &&
-        (try? gitWriteLogLine(to: log.path)) != nil
+        gitWriteLogLine(to: log.path)
 }
 
 func gitCheckDstDir(_ dstDir: String) {
@@ -65,9 +65,9 @@ func gitSetup() {
     #endif
 }
 
-private func gitWriteLogLine(to path: String) throws {
+private func gitWriteLogLine(to path: String) -> Bool {
     let line = gitLogEntry()
-    let contents = FileManager.default.fileExists(atPath: path) ? try otherReadFile(path) : Data()
-    let prefix = contents.isEmpty || contents.last == 0x0A ? "" : "\n"
-    try otherWriteFile(path, appending: prefix + line)
+    let contents = FileManager.default.fileExists(atPath: path) ? otherReadFile(path) : ""
+    let prefix = contents.isEmpty || contents.utf8.last == 0x0A ? "" : "\n"
+    return otherWriteFile(path, appending: prefix + line)
 }

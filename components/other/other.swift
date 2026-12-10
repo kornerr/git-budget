@@ -7,17 +7,16 @@ func otherPrintStderr(_ txt: String) {
     }
 }
 
-/// Read the bytes of a regular file.
-func otherReadFile(_ path: String) throws -> Data {
-    try otherRequireRegularFile(path)
-    return try Data(contentsOf: URL(fileURLWithPath: path))
-}
-
-private func otherRequireRegularFile(_ path: String) throws {
-    let attributes = try FileManager.default.attributesOfItem(atPath: path)
-    guard attributes[.type] as? FileAttributeType == .typeRegular else {
-        throw CocoaError(.fileReadUnknown)
+/// Read UTF-8 text and return "ERROR" on failure.
+func otherReadFile(_ path: String) -> String {
+    let url = URL(fileURLWithPath: path)
+    guard
+        let data = try? Data(contentsOf: url),
+        let contents = String(data: data, encoding: .utf8)
+    else {
+        return "ERROR"
     }
+    return contents
 }
 
 /// Print each key/value processed by a controller into stderr
@@ -40,16 +39,20 @@ func otherSetupConsoleLogging(
 func otherWriteFile(
     _ path: String,
     appending content: String
-) throws {
-    let url = URL(fileURLWithPath: path)
-    if !FileManager.default.fileExists(atPath: path) {
-        try Data().write(to: url, options: .withoutOverwriting)
+) -> Bool {
+    do {
+        let url = URL(fileURLWithPath: path)
+        if !FileManager.default.fileExists(atPath: path) {
+            try Data().write(to: url, options: .withoutOverwriting)
+        }
+
+        let file = try FileHandle(forWritingTo: url)
+        defer { try? file.close() }
+
+        try file.seekToEnd()
+        try file.write(contentsOf: Data(content.utf8))
+        return true
+    } catch {
+        return false
     }
-    try otherRequireRegularFile(path)
-
-    let file = try FileHandle(forWritingTo: url)
-    defer { try? file.close() }
-
-    try file.seekToEnd()
-    try file.write(contentsOf: Data(content.utf8))
 }
