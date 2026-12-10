@@ -5502,22 +5502,25 @@ Keep the C Git bridge organized by the responsibility of each header.
 | Header | Responsibility |
 | --- | --- |
 | `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
-| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. The VM holds native working state used by multiple pull stages. |
+| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. The VM holds native working state used across stages of a Git operation. |
 | `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
-| `gitbriAux.h` | Owns the private callback helpers and the pull operations for fetching, checking whether a fast-forward is possible, and applying it. |
+| `gitbriAux.h` | Owns the private callback helpers and the native operation stages for pull and commit. |
 
 **Review check and exceptions**
 
-For pull, keep `repo`, `head`, `target`, `transaction`, `branch`, and
-`next` in the VM because at least two of the three pull helpers use each
-field. Keep single-stage values local. Fetch owns and frees `remoteName`,
-`remote`, and `upstream`. The effect keeps `behind` local and passes it
-as an output parameter to the fast-forward check.
+Use the existing `gitbriVM()` instance for native state shared by at
+least two stage helpers. Keep values used in one stage local to that
+stage. Pull and commit share `repo`. Pull keeps `head`, `target`,
+`transaction`, `branch`, and `next` in the VM. Commit keeps `base`,
+`builder`, `index`, `parent`, `signature`, and `tree` there as well.
+Fetch owns its temporary `remoteName`, `remote`, and `upstream` values.
+The pull effect passes its local `behind` as an output parameter, and
+the commit helpers keep the tree and commit IDs local.
 
-Trace all pull outcomes through cleanup in `gitbriWillPull`. Release the
-owned libgit2 handles, set each VM field to `NULL` explicitly, and publish
-`F.resultPull` after cleanup. Verify that a failed or repeated pull can
-reuse the VM. [Pull effect](../components/gitbri/gitbriEffect.h#L32)
+Trace every outcome through cleanup in the effect. Release the owned
+libgit2 handles, explicitly set the VM fields used by that operation to
+`NULL`, and then publish its Dialect result. Verify that failed and
+repeated operations can reuse the same VM. [Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L62)
 
 Keep the private helpers and VM implementation in the `umbri.c`
 translation unit. Check that the effect declarations are visible to
@@ -5531,7 +5534,7 @@ callbacks, effects, and pull logic. The refactor extracted three pull
 stages from `gitbriPull`, moved orchestration into `gitbriWillPull`, and
 reduced `GitbriPullState` to the fields shared across stages before
 renaming it `GitbriVM`. The effects and helpers then moved to their
-own headers.
+own headers. The commit stages use that same VM.
 
 ### R170 Cleanup jumps mark the end of C Git operation stages
 
@@ -5553,7 +5556,7 @@ used by one stage local to it. See R167 and R169.
 `gitbriCommitStageLog` stages the log, `gitbriCommitPrepare` prepares the
 tree and index, and `gitbriCommitWrite` creates the commit. An unchanged
 tree skips the write stage and reaches the same cleanup.
-[Commit stages](../components/gitbri/gitbriAux.h#L26)
+[Commit stages](../components/gitbri/gitbriAux.h#L16)
 
 **Evidence** Git Budget `09b02af` · Chat · `gitbriCommitLog` was split at
 its former cleanup jumps.

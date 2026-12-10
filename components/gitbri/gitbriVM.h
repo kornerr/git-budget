@@ -8,6 +8,14 @@ typedef struct {
     git_transaction* transaction;
     const char* branch;
     const git_oid* next;
+
+    // Commit stages also use repo.
+    git_tree* base;
+    git_treebuilder* builder;
+    git_index* index;
+    git_commit* parent;
+    git_signature* signature;
+    git_tree* tree;
 } GitbriVM;
 
 GitbriVM* gitbriVM(void);

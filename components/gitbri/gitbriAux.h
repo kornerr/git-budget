@@ -3,16 +3,6 @@
 
 #include "gitbriVM.h"
 
-typedef struct {
-    git_repository* repo;
-    git_commit* parent;
-    git_tree* base;
-    git_index* index;
-    git_treebuilder* builder;
-    git_tree* tree;
-    git_signature* signature;
-} GitbriCommitState;
-
 static int gitbriCommitParent(git_commit** parent, git_repository* repo) {
     git_reference* head = NULL;
     int r = git_repository_head(&head, repo);
@@ -23,68 +13,41 @@ static int gitbriCommitParent(git_commit** parent, git_repository* repo) {
     return r == GIT_EUNBORNBRANCH ? 0 : r;
 }
 
-static int gitbriCommitStageLog(GitbriCommitState* st, const char* fileName) {
+static int gitbriCommitStageLog(GitbriVM* vm, const char* fileName) {
     int r;
     // Build from HEAD so unrelated staged changes stay out of this commit.
     if (
-        (r = gitbriCommitParent(&st->parent, st->repo)) < 0 ||
-        (st->parent && (r = git_commit_tree(&st->base, st->parent)) < 0) ||
-        (r = git_treebuilder_new(&st->builder, st->repo, st->base)) < 0 ||
-        (r = git_repository_index(&st->index, st->repo)) < 0
+        (r = gitbriCommitParent(&vm->parent, vm->repo)) < 0 ||
+        (vm->parent && (r = git_commit_tree(&vm->base, vm->parent)) < 0) ||
+        (r = git_treebuilder_new(&vm->builder, vm->repo, vm->base)) < 0 ||
+        (r = git_repository_index(&vm->index, vm->repo)) < 0
     ) {
         return r;
     }
-    return git_index_add_bypath(st->index, fileName);
+    return git_index_add_bypath(vm->index, fileName);
 }
 
-static int gitbriCommitPrepare(GitbriCommitState* st, const char* fileName) {
-    const git_index_entry* entry = git_index_get_bypath(st->index, fileName, 0);
+static int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
+    const git_index_entry* entry = git_index_get_bypath(vm->index, fileName, 0);
     git_oid treeId;
     int r;
     if (
-        (r = git_treebuilder_insert(NULL, st->builder, fileName, &entry->id, entry->mode)) < 0 ||
-        (r = git_treebuilder_write(&treeId, st->builder)) < 0 ||
-        (st->base && git_oid_equal(&treeId, git_tree_id(st->base))) ||
-        (r = git_tree_lookup(&st->tree, st->repo, &treeId)) < 0 ||
-        (r = git_signature_default(&st->signature, st->repo)) < 0
+        (r = git_treebuilder_insert(NULL, vm->builder, fileName, &entry->id, entry->mode)) < 0 ||
+        (r = git_treebuilder_write(&treeId, vm->builder)) < 0 ||
+        (vm->base && git_oid_equal(&treeId, git_tree_id(vm->base))) ||
+        (r = git_tree_lookup(&vm->tree, vm->repo, &treeId)) < 0 ||
+        (r = git_signature_default(&vm->signature, vm->repo)) < 0
     ) {
         return r;
     }
-    return git_index_write(st->index);
+    return git_index_write(vm->index);
 }
 
-static int gitbriCommitWrite(const GitbriCommitState* st) {
+static int gitbriCommitWrite(const GitbriVM* vm) {
     git_oid commitId;
-    const git_commit* parents[] = {st->parent};
-    return git_commit_create(&commitId, st->repo, "HEAD", st->signature, st->signature, NULL,
-                             "Append log entry", st->tree, st->parent ? 1 : 0, parents);
-}
-
-static int gitbriCommitLog(const char* dstDir, const char* fileName) {
-    GitbriCommitState st = {0};
-    int r = git_repository_open_ext(&st.repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
-    if (r >= 0 && git_repository_state(st.repo) != GIT_REPOSITORY_STATE_NONE) {
-        r = GIT_EUNMERGED;
-    }
-    if (r >= 0) {
-        r = gitbriCommitStageLog(&st, fileName);
-    }
-    if (r >= 0) {
-        r = gitbriCommitPrepare(&st, fileName);
-    }
-    // An unchanged commit tree leaves st.tree empty.
-    if (r >= 0 && st.tree) {
-        r = gitbriCommitWrite(&st);
-    }
-
-    git_signature_free(st.signature);
-    git_tree_free(st.tree);
-    git_treebuilder_free(st.builder);
-    git_index_free(st.index);
-    git_tree_free(st.base);
-    git_commit_free(st.parent);
-    git_repository_free(st.repo);
-    return r;
+    const git_commit* parents[] = {vm->parent};
+    return git_commit_create(&commitId, vm->repo, "HEAD", vm->signature, vm->signature, NULL,
+                             "Append log entry", vm->tree, vm->parent ? 1 : 0, parents);
 }
 
 static int gitbriSkipCertValidation(

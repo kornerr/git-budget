@@ -26,7 +26,30 @@ void gitbriWillClone(DialectContext* dc) {
 
 void gitbriWillCommit(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
-    int r = gitbriCommitLog(c->dstDir, c->willCommit);
+    var vm = gitbriVM();
+    int r = git_repository_open_ext(&vm->repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
+    r = r >= 0 && git_repository_state(vm->repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
+    r = r >= 0 ? gitbriCommitStageLog(vm, c->willCommit) : r;
+    r = r >= 0 ? gitbriCommitPrepare(vm, c->willCommit) : r;
+    // An unchanged commit tree leaves vm->tree empty.
+    r = r >= 0 && vm->tree ? gitbriCommitWrite(vm) : r;
+
+    git_signature_free(vm->signature);
+    git_tree_free(vm->tree);
+    git_treebuilder_free(vm->builder);
+    git_index_free(vm->index);
+    git_tree_free(vm->base);
+    git_commit_free(vm->parent);
+    git_repository_free(vm->repo);
+
+    vm->repo = NULL;
+    vm->base = NULL;
+    vm->builder = NULL;
+    vm->index = NULL;
+    vm->parent = NULL;
+    vm->signature = NULL;
+    vm->tree = NULL;
+
     gitbriSet(F.resultCommit, dialectValueInt(r));
 }
 
