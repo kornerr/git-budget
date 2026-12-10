@@ -19,6 +19,7 @@ GitContext:
         password: String
         repository: String
         resultClone: Int
+        resultCommit: Int
         resultPull: Int
         skipCertValidation: Bool
         username: String
@@ -26,6 +27,7 @@ GitContext:
         willCheckDstDir: Bool
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
+        willCommit: String
         willCreateDstDir: Bool
         willOpenLocalRepoDir: Bool
         willPull: Bool
@@ -46,6 +48,7 @@ GitComponent:
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
+        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueString(c.willCommit))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
@@ -90,6 +93,12 @@ GitComponent:
                     !c.didOpenLocalRepoDir
                 then:
                     c.error = "Could not open the local repository directory"
+            6. Upon commit failure:
+                if:
+                    c.recentField == F.resultCommit &&
+                    c.resultCommit != 0
+                then:
+                    c.error = "Could not commit \(GIT_LOG_FILE) (libgit2 error \(c.resultCommit))"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -175,6 +184,7 @@ HGPComponent:
     type: component
     oneliners:
         - didClickAddLine: gitSet(F.willAppendLogLine, true)
+        - didClickCommit: gitSet(F.willCommit, GIT_LOG_FILE)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)

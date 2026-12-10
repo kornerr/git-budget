@@ -4,6 +4,7 @@
 #include "DialectContext.h"
 
 void gitbriWillClone(DialectContext* dc);
+void gitbriWillCommit(DialectContext* dc);
 void gitbriWillInitGit(DialectContext* dc);
 void gitbriWillPull(DialectContext* dc);
 
@@ -21,6 +22,12 @@ void gitbriWillClone(DialectContext* dc) {
     int r = git_clone(&repo, c->repository, c->dstDir, &options);
     git_repository_free(repo);
     gitbriSet(F.resultClone, dialectValueInt(r));
+}
+
+void gitbriWillCommit(DialectContext* dc) {
+    var c = (const GitbriContext*)dc;
+    int r = gitbriCommitLog(c->dstDir, c->willCommit);
+    gitbriSet(F.resultCommit, dialectValueInt(r));
 }
 
 void gitbriWillInitGit(DialectContext* dc) {

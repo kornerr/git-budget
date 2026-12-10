@@ -3,6 +3,73 @@
 
 #include "gitbriVM.h"
 
+static int gitbriCommitParent(git_commit** parent, git_repository* repo) {
+    git_reference* head = NULL;
+    int r = git_repository_head(&head, repo);
+    if (r == 0) {
+        r = git_commit_lookup(parent, repo, git_reference_target(head));
+    }
+    git_reference_free(head);
+    return r == GIT_EUNBORNBRANCH ? 0 : r;
+}
+
+static int gitbriCommitLog(const char* dstDir, const char* fileName) {
+    git_repository* repo = NULL;
+    git_commit* parent = NULL;
+    git_tree* base = NULL;
+    git_index* index = NULL;
+    git_treebuilder* builder = NULL;
+    git_tree* tree = NULL;
+    git_signature* signature = NULL;
+    git_oid treeId;
+    git_oid commitId;
+    int r = git_repository_open_ext(&repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
+    if (r < 0) {
+        goto cleanup;
+    }
+    if (git_repository_state(repo) != GIT_REPOSITORY_STATE_NONE) {
+        r = GIT_EUNMERGED;
+        goto cleanup;
+    }
+
+    // Build from HEAD so unrelated staged changes stay out of this commit.
+    if (
+        (r = gitbriCommitParent(&parent, repo)) < 0 ||
+        (parent && (r = git_commit_tree(&base, parent)) < 0) ||
+        (r = git_treebuilder_new(&builder, repo, base)) < 0 ||
+        (r = git_repository_index(&index, repo)) < 0 ||
+        (r = git_index_add_bypath(index, fileName)) < 0
+    ) {
+        goto cleanup;
+    }
+
+    const git_index_entry* entry = git_index_get_bypath(index, fileName, 0);
+    if (
+        (r = git_treebuilder_insert(NULL, builder, fileName, &entry->id, entry->mode)) < 0 ||
+        (r = git_treebuilder_write(&treeId, builder)) < 0 ||
+        (base && git_oid_equal(&treeId, git_tree_id(base))) ||
+        (r = git_tree_lookup(&tree, repo, &treeId)) < 0 ||
+        (r = git_signature_default(&signature, repo)) < 0 ||
+        (r = git_index_write(index)) < 0
+    ) {
+        goto cleanup;
+    }
+
+    const git_commit* parents[] = {parent};
+    r = git_commit_create(&commitId, repo, "HEAD", signature, signature, NULL,
+                          "Append log entry", tree, parent ? 1 : 0, parents);
+
+cleanup:
+    git_signature_free(signature);
+    git_tree_free(tree);
+    git_treebuilder_free(builder);
+    git_index_free(index);
+    git_tree_free(base);
+    git_commit_free(parent);
+    git_repository_free(repo);
+    return r;
+}
+
 static int gitbriSkipCertValidation(
     git_cert* cert,
     int valid,

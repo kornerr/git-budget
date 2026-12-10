@@ -37,11 +37,13 @@ typedef struct {
     int password;
     int repository;
     int resultClone;
+    int resultCommit;
     int resultInitGit;
     int resultPull;
     int skipCertValidation;
     int username;
     int willClone;
+    int willCommit;
     int willInitGit;
     int willPull;
 } DialectFields;
@@ -61,11 +63,13 @@ typedef struct {
     char* password;
     char* repository;
     int resultClone;
+    int resultCommit;
     int resultInitGit;
     int resultPull;
     bool skipCertValidation;
     char* username;
     bool willClone;
+    char* willCommit;
     bool willInitGit;
     bool willPull;
 
@@ -125,11 +129,13 @@ const DialectFields F = {
     .password = 6,
     .repository = 7,
     .resultClone = 8,
+    .resultCommit = 14,
     .resultInitGit = 3,
     .resultPull = 12,
     .skipCertValidation = 9,
     .username = 10,
     .willClone = 11,
+    .willCommit = 15,
     .willInitGit = 4,
     .willPull = 13,
 };
@@ -153,6 +159,9 @@ const char* dialectFString(int field) {
     if (field == F.resultClone) {
         return "resultClone";
     }
+    if (field == F.resultCommit) {
+        return "resultCommit";
+    }
     if (field == F.resultInitGit) {
         return "resultInitGit";
     }
@@ -167,6 +176,9 @@ const char* dialectFString(int field) {
     }
     if (field == F.willClone) {
         return "willClone";
+    }
+    if (field == F.willCommit) {
+        return "willCommit";
     }
     if (field == F.willInitGit) {
         return "willInitGit";
@@ -189,6 +201,7 @@ DialectContext* gitbriContextCopy(const DialectContext* dc) {
     copy->password = otherCopyString(orig->password);
     copy->repository = otherCopyString(orig->repository);
     copy->username = otherCopyString(orig->username);
+    copy->willCommit = otherCopyString(orig->willCommit);
     return (DialectContext*)copy;
 }
 
@@ -217,6 +230,7 @@ void gitbriContextDestroy(GitbriContext* c) {
     free(c->password);
     free(c->repository);
     free(c->username);
+    free(c->willCommit);
     free(c);
 }
 
@@ -248,6 +262,9 @@ DialectValue gitbriContextField(
     else if (field == F.resultClone) {
         return dialectValueInt(c->resultClone);
     }
+    else if (field == F.resultCommit) {
+        return dialectValueInt(c->resultCommit);
+    }
     else if (field == F.resultInitGit) {
         return dialectValueInt(c->resultInitGit);
     }
@@ -262,6 +279,9 @@ DialectValue gitbriContextField(
     }
     else if (field == F.willClone) {
         return dialectValueBool(c->willClone);
+    }
+    else if (field == F.willCommit) {
+        return dialectValueString(c->willCommit);
     }
     else if (field == F.willInitGit) {
         return dialectValueBool(c->willInitGit);
@@ -302,6 +322,9 @@ void gitbriContextSetField(
     else if (field == F.resultClone) {
         c->resultClone = value.as.integer;
     }
+    else if (field == F.resultCommit) {
+        c->resultCommit = value.as.integer;
+    }
     else if (field == F.resultInitGit) {
         c->resultInitGit = value.as.integer;
     }
@@ -316,6 +339,9 @@ void gitbriContextSetField(
     }
     else if (field == F.willClone) {
         c->willClone = value.as.boolean;
+    }
+    else if (field == F.willCommit) {
+        otherReplaceString(&c->willCommit, value.as.str);
     }
     else if (field == F.willInitGit) {
         c->willInitGit = value.as.boolean;
@@ -373,6 +399,7 @@ DialectContext* shouldChangeWillInitGit(DialectContext* dc) {
 void gitbriRegisterEffects(DialectController* ctrl) {
     const DialectOneliner oneliners[] = {
         {F.willClone, gitbriWillClone},
+        {F.willCommit, gitbriWillCommit},
         {F.willInitGit, gitbriWillInitGit},
         {F.willPull, gitbriWillPull},
     };
