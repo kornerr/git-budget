@@ -27,13 +27,14 @@ void gitbriWillClone(DialectContext* dc) {
 void gitbriWillCommit(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
     var vm = gitbriVM();
-    int r = git_repository_open_ext(&vm->repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
-    r = r >= 0 && git_repository_state(vm->repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
-    r = r >= 0 ? gitbriCommitParent(&vm->parent, vm->repo) : r;
-    r = r >= 0 ? gitbriCommitStageLog(vm, c->willCommit) : r;
-    r = r >= 0 ? gitbriCommitPrepare(vm, c->willCommit) : r;
+    git_repository* repo = NULL;
+    int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
+    r = r >= 0 && git_repository_state(repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
+    r = r >= 0 ? gitbriCommitParent(&vm->parent, repo) : r;
+    r = r >= 0 ? gitbriCommitStageLog(vm, repo, c->willCommit) : r;
+    r = r >= 0 ? gitbriCommitPrepare(vm, repo, c->willCommit) : r;
     // An unchanged commit tree leaves vm->tree empty.
-    r = r >= 0 && vm->tree ? gitbriCommitWrite(vm) : r;
+    r = r >= 0 && vm->tree ? gitbriCommitWrite(vm, repo) : r;
 
     git_signature_free(vm->signature);
     git_tree_free(vm->tree);
@@ -41,9 +42,8 @@ void gitbriWillCommit(DialectContext* dc) {
     git_index_free(vm->index);
     git_tree_free(vm->base);
     git_commit_free(vm->parent);
-    git_repository_free(vm->repo);
+    git_repository_free(repo);
 
-    vm->repo = NULL;
     vm->base = NULL;
     vm->builder = NULL;
     vm->index = NULL;
@@ -66,18 +66,19 @@ void gitbriWillPull(DialectContext* dc) {
     gitbriResetCallbacks(&options.callbacks, dc);
 
     var vm = gitbriVM();
+    git_repository* repo = NULL;
+    git_reference* head = NULL;
     size_t behind = 0;
-    int r = gitbriPullFetch(vm, c->dstDir, &options);
-    r = r >= 0 ? gitbriPullCheckFastForward(vm, &behind) : r;
-    r = r >= 0 && behind > 0 ? gitbriPullFastForward(vm) : r;
+    int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
+    r = r >= 0 ? gitbriPullFetch(vm, repo, &head, &options) : r;
+    r = r >= 0 ? gitbriPullCheckFastForward(vm, repo, head, &behind) : r;
+    r = r >= 0 && behind > 0 ? gitbriPullFastForward(vm, repo) : r;
 
     git_transaction_free(vm->transaction);
     git_object_free(vm->target);
-    git_reference_free(vm->head);
-    git_repository_free(vm->repo);
+    git_reference_free(head);
+    git_repository_free(repo);
 
-    vm->repo = NULL;
-    vm->head = NULL;
     vm->target = NULL;
     vm->transaction = NULL;
     vm->branch = NULL;

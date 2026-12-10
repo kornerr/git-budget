@@ -13,20 +13,20 @@ int gitbriCommitParent(git_commit** parent, git_repository* repo) {
     return r == GIT_EUNBORNBRANCH ? 0 : r;
 }
 
-int gitbriCommitStageLog(GitbriVM* vm, const char* fileName) {
+int gitbriCommitStageLog(GitbriVM* vm, git_repository* repo, const char* fileName) {
     int r;
     // Build from HEAD so unrelated staged changes stay out of this commit.
     if (
         (vm->parent && (r = git_commit_tree(&vm->base, vm->parent)) < 0) ||
-        (r = git_treebuilder_new(&vm->builder, vm->repo, vm->base)) < 0 ||
-        (r = git_repository_index(&vm->index, vm->repo)) < 0
+        (r = git_treebuilder_new(&vm->builder, repo, vm->base)) < 0 ||
+        (r = git_repository_index(&vm->index, repo)) < 0
     ) {
         return r;
     }
     return git_index_add_bypath(vm->index, fileName);
 }
 
-int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
+int gitbriCommitPrepare(GitbriVM* vm, git_repository* repo, const char* fileName) {
     const git_index_entry* entry = git_index_get_bypath(vm->index, fileName, 0);
     git_oid treeId;
     int r;
@@ -34,20 +34,20 @@ int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
         (r = git_treebuilder_insert(NULL, vm->builder, fileName, &entry->id, entry->mode)) < 0 ||
         (r = git_treebuilder_write(&treeId, vm->builder)) < 0 ||
         (vm->base && git_oid_equal(&treeId, git_tree_id(vm->base))) ||
-        (r = git_tree_lookup(&vm->tree, vm->repo, &treeId)) < 0 ||
-        (r = git_signature_default(&vm->signature, vm->repo)) < 0
+        (r = git_tree_lookup(&vm->tree, repo, &treeId)) < 0 ||
+        (r = git_signature_default(&vm->signature, repo)) < 0
     ) {
         return r;
     }
     return git_index_write(vm->index);
 }
 
-int gitbriCommitWrite(const GitbriVM* vm) {
+int gitbriCommitWrite(const GitbriVM* vm, git_repository* repo) {
     git_oid commitId;
     const git_commit* parents[] = {vm->parent};
     return git_commit_create(
         &commitId,
-        vm->repo,
+        repo,
         "HEAD",
         vm->signature,
         vm->signature,
@@ -102,7 +102,8 @@ static void gitbriResetCallbacks(
 
 int gitbriPullFetch(
     GitbriVM* vm,
-    const char* dstDir,
+    git_repository* repo,
+    git_reference** head,
     const git_fetch_options* options
 ) {
     git_buf remoteName = GIT_BUF_INIT;
@@ -110,12 +111,11 @@ int gitbriPullFetch(
     git_remote* remote = NULL;
     int r;
     if (
-        (r = git_repository_open_ext(&vm->repo, dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL)) >= 0 &&
-        (r = git_repository_head(&vm->head, vm->repo)) >= 0 &&
-        (r = git_branch_upstream_remote(&remoteName, vm->repo, git_reference_name(vm->head))) >= 0 &&
-        (r = git_remote_lookup(&remote, vm->repo, remoteName.ptr)) >= 0 &&
+        (r = git_repository_head(head, repo)) >= 0 &&
+        (r = git_branch_upstream_remote(&remoteName, repo, git_reference_name(*head))) >= 0 &&
+        (r = git_remote_lookup(&remote, repo, remoteName.ptr)) >= 0 &&
         (r = git_remote_fetch(remote, NULL, options, NULL)) >= 0 &&
-        (r = git_branch_upstream(&upstream, vm->head)) >= 0
+        (r = git_branch_upstream(&upstream, *head)) >= 0
     ) {
         r = git_reference_peel(&vm->target, upstream, GIT_OBJECT_COMMIT);
     }
@@ -127,18 +127,20 @@ int gitbriPullFetch(
 
 int gitbriPullCheckFastForward(
     GitbriVM* vm,
+    git_repository* repo,
+    const git_reference* head,
     size_t* behind
 ) {
-    vm->branch = git_reference_name(vm->head);
+    vm->branch = git_reference_name(head);
     vm->next = git_object_id(vm->target);
     git_oid current;
     size_t ahead;
     int r;
     if (
-        (r = git_transaction_new(&vm->transaction, vm->repo)) < 0 ||
+        (r = git_transaction_new(&vm->transaction, repo)) < 0 ||
         (r = git_transaction_lock_ref(vm->transaction, vm->branch)) < 0 ||
-        (r = git_reference_name_to_id(&current, vm->repo, vm->branch)) < 0 ||
-        (r = git_graph_ahead_behind(&ahead, behind, vm->repo, &current, vm->next)) < 0
+        (r = git_reference_name_to_id(&current, repo, vm->branch)) < 0 ||
+        (r = git_graph_ahead_behind(&ahead, behind, repo, &current, vm->next)) < 0
     ) {
         return r;
     }
@@ -148,12 +150,12 @@ int gitbriPullCheckFastForward(
     return r;
 }
 
-int gitbriPullFastForward(const GitbriVM* vm) {
+int gitbriPullFastForward(const GitbriVM* vm, git_repository* repo) {
     git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
     int r;
     if (
         (r = git_transaction_set_target(vm->transaction, vm->branch, vm->next, NULL, "pull: fast-forward")) < 0 ||
-        (r = git_checkout_tree(vm->repo, vm->target, &checkout)) < 0
+        (r = git_checkout_tree(repo, vm->target, &checkout)) < 0
     ) {
         return r;
     }

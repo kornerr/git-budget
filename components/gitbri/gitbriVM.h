@@ -2,14 +2,11 @@
 #define GITBRI_VM_H
 
 typedef struct {
-    git_repository* repo;
-    git_reference* head;
     git_object* target;
     git_transaction* transaction;
     const char* branch;
     const git_oid* next;
 
-    // Commit stages also use repo.
     git_tree* base;
     git_treebuilder* builder;
     git_index* index;

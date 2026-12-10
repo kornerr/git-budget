@@ -5442,7 +5442,7 @@ Auth clone still succeeds. For a Negotiate-only server, the error code
 changed from `GIT_EAUTH` (`-16`) to `-1`. The user accepted that change
 and requested removal of the credential-type branch.
 
-### R168 One write site per Dialect field
+### R168 One write site per Dialect or VM field
 
 **Active · Review**
 
@@ -5453,6 +5453,16 @@ through that site. Give inputs with different meanings their own event
 fields. For a derived field, its named should group owns the updates.
 Use separate branches for distinct events or for state-dependent outcomes
 of the same event. The first matching branch applies the update.
+
+The same SSOT requirement applies to every mutable VM field in Swift
+and C. Exactly one authored line may write a given VM field. Count
+direct assignments, writes through aliases, Swift bindings and `inout`
+arguments, C output parameters, and explicit cleanup resets. Trace each
+write back to its call site so a shared setter cannot hide multiple
+writers. When several events drive a Swift VM field, handle them in
+Dialect and publish the resulting value to the VM at one site. If an
+operation needs multiple write sites for a temporary value, keep it
+local to that operation and pass it to the helpers that need it.
 
 **Review check**
 
@@ -5502,25 +5512,23 @@ Keep the C Git bridge organized by the responsibility of each header.
 | Header | Responsibility |
 | --- | --- |
 | `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
-| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. The VM holds native working state used across stages of a Git operation. |
+| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. Its fields follow R168. |
 | `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
 | `gitbriAux.h` | Owns the private callback helpers and the native operation stages for pull and commit. |
 
 **Review check and exceptions**
 
-Use the existing `gitbriVM()` instance for native state shared by at
-least two stage helpers. Keep values used in one stage local to that
-stage. Pull and commit share `repo`. Pull keeps `head`, `target`,
-`transaction`, `branch`, and `next` in the VM. Commit keeps `base`,
-`builder`, `index`, `parent`, `signature`, and `tree` there as well.
-Fetch owns its temporary `remoteName`, `remote`, and `upstream` values.
-The pull effect passes its local `behind` as an output parameter, and
-the commit helpers keep the tree and commit IDs local.
+Trace every outcome through cleanup in the effect. Release owned
+libgit2 handles before publishing the Dialect result. If releasing a
+handle requires a second write to clear a VM field, keep the handle
+local. Verify that failed and repeated operations can reuse the VM.
 
-Trace every outcome through cleanup in the effect. Release the owned
-libgit2 handles, explicitly set the VM fields used by that operation to
-`NULL`, and then publish its Dialect result. Verify that failed and
-repeated operations can reuse the same VM. [Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L63)
+**Example** Pull and Commit each opened a repository into `vm->repo`
+and cleared that field in cleanup. Pull wrote `vm->head` through an
+output parameter and cleared it during cleanup. Each effect now owns
+its `repo` locally. Pull also owns `head` locally and keeps it alive
+through the last use of the borrowed `branch` name.
+[Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L63)
 
 Keep the private helpers and VM implementation in the `umbri.c`
 translation unit. Check that the effect declarations are visible to
@@ -5545,8 +5553,9 @@ When a group of calls in a multi-step C Git operation would end in
 helpers that return their status to the coordinating function. A stage
 that already fits in one call or condition can stay in the coordinator.
 Keep stage helpers independent so each is a leaf in the operation's
-call graph. The coordinator calls each helper directly and passes shared
-state between stages through the component VM (R169). Give stage helpers
+call graph. The coordinator calls each helper directly and passes its
+local handles as arguments. Shared stage results may use the component
+VM when they satisfy the single-writer rule (R168). Give stage helpers
 external linkage in `gitbriAux.h`.
 
 **Review check and exceptions**
