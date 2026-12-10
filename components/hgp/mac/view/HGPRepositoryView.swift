@@ -25,7 +25,7 @@ struct HGPRepositoryView: View {
     private var actions: some View {
         HStack {
             #if os(macOS)
-                Button("Open local repo dir") {
+                Button("Open local dir") {
                     hgpSet(F.didClickOpenLocalRepoDir, true)
                 }
             #endif
