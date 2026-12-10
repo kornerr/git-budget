@@ -121,6 +121,7 @@ func registerOneliners<T>(
 public struct F {
     public static let didAppendLogLine = "didAppendLogLine"
     public static let didClickAddLine = "didClickAddLine"
+    public static let didClickCommit = "didClickCommit"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
     public static let didClickSave = "didClickSave"
@@ -357,6 +358,7 @@ public struct GitContext: DialectContext {
 
 public struct HGPContext: DialectContext {
     public var didClickAddLine = Bool()
+    public var didClickCommit = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
     public var didClickSave = Bool()
@@ -385,6 +387,9 @@ public struct HGPContext: DialectContext {
     public func field<T>(_ name: String) -> T {
         if (name == "didClickAddLine") {
             return didClickAddLine as! T
+        }
+        else if (name == "didClickCommit") {
+            return didClickCommit as! T
         }
         else if (name == "didClickOpenLocalRepoDir") {
             return didClickOpenLocalRepoDir as! T
@@ -462,6 +467,9 @@ public struct HGPContext: DialectContext {
     ) {
         if (name == "didClickAddLine") {
             didClickAddLine = value as! Bool
+        }
+        else if (name == "didClickCommit") {
+            didClickCommit = value as! Bool
         }
         else if (name == "didClickOpenLocalRepoDir") {
             didClickOpenLocalRepoDir = value as! Bool

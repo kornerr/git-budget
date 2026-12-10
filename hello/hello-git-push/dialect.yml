@@ -147,6 +147,7 @@ HGPContext:
     type: context
     fields:
         didClickAddLine: Bool
+        didClickCommit: Bool
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
         didClickSave: Bool

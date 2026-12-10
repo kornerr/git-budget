@@ -16,6 +16,9 @@ struct HGPPushView: View {
             Button("Add line") {
                 hgpSet(F.didClickAddLine, true)
             }
+            Button("Commit") {
+                hgpSet(F.didClickCommit, true)
+            }
             Button("Push") {
                 hgpSet(F.didClickPush, true)
             }
