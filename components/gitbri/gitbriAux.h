@@ -46,8 +46,18 @@ static int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
 static int gitbriCommitWrite(const GitbriVM* vm) {
     git_oid commitId;
     const git_commit* parents[] = {vm->parent};
-    return git_commit_create(&commitId, vm->repo, "HEAD", vm->signature, vm->signature, NULL,
-                             "Append log entry", vm->tree, vm->parent ? 1 : 0, parents);
+    return git_commit_create(
+        &commitId,
+        vm->repo,
+        "HEAD",
+        vm->signature,
+        vm->signature,
+        NULL,
+        "Append log entry",
+        vm->tree,
+        vm->parent ? 1 : 0,
+        parents
+    );
 }
 
 static int gitbriSkipCertValidation(
