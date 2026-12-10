@@ -11,7 +11,7 @@ func gitAppendLogLine(_ dstDir: String) -> Bool {
     let log = repo.appendingPathComponent(GIT_LOG_FILE)
     return !dstDir.isEmpty &&
         FileManager.default.fileExists(atPath: metadata.path) &&
-        (try? gitWriteLogLine(to: log)) != nil
+        (try? gitWriteLogLine(to: log.path)) != nil
 }
 
 func gitCheckDstDir(_ dstDir: String) {
@@ -65,33 +65,14 @@ func gitSetup() {
     #endif
 }
 
-private func gitWriteLogLine(to url: URL) throws {
+private func gitWriteLogLine(to path: String) throws {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = .current
     formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-    let timestamp = formatter.string(from: Date())
-    let uuid = UUID().uuidString.lowercased()
-    let line = "\(timestamp) uuid-\(uuid)\n"
+    let line = gitLogEntry(formatter.string(from: Date()), UUID().uuidString)
 
-    let fm = FileManager.default
-    if !fm.fileExists(atPath: url.path) {
-        try Data().write(to: url, options: .withoutOverwriting)
-    }
-
-    let attributes = try fm.attributesOfItem(atPath: url.path)
-    guard attributes[.type] as? FileAttributeType == .typeRegular else {
-        throw CocoaError(.fileWriteInvalidFileName)
-    }
-
-    let file = try FileHandle(forUpdating: url)
-    defer { try? file.close() }
-
-    let end = try file.seekToEnd()
-    var prefix = ""
-    if end > 0 {
-        try file.seek(toOffset: end - 1)
-        prefix = try file.read(upToCount: 1) == Data("\n".utf8) ? "" : "\n"
-    }
-    try file.write(contentsOf: Data((prefix + line).utf8))
+    let contents = FileManager.default.fileExists(atPath: path) ? try otherReadFile(path) : Data()
+    let prefix = contents.isEmpty || contents.last == 0x0A ? "" : "\n"
+    try otherWriteFile(path, appending: prefix + line)
 }
