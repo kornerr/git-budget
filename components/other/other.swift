@@ -35,10 +35,10 @@ func otherSetupConsoleLogging(
     }
 }
 
-/// Append UTF-8 text, creating the file if needed.
+/// Write UTF-8 text as the entire file, creating it if needed.
 func otherWriteFile(
     _ path: String,
-    appending content: String
+    _ content: String
 ) -> Bool {
     do {
         let url = URL(fileURLWithPath: path)
@@ -49,8 +49,9 @@ func otherWriteFile(
         let file = try FileHandle(forWritingTo: url)
         defer { try? file.close() }
 
-        try file.seekToEnd()
-        try file.write(contentsOf: Data(content.utf8))
+        let data = Data(content.utf8)
+        try file.write(contentsOf: data)
+        try file.truncate(atOffset: UInt64(data.count))
         return true
     } catch {
         return false

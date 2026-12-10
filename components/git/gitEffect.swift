@@ -69,5 +69,5 @@ private func gitWriteLogLine(to path: String) -> Bool {
     let line = gitLogEntry()
     let contents = FileManager.default.fileExists(atPath: path) ? otherReadFile(path) : ""
     let prefix = contents.isEmpty || contents.utf8.last == 0x0A ? "" : "\n"
-    return otherWriteFile(path, appending: prefix + line)
+    return contents != "ERROR" && otherWriteFile(path, contents + prefix + line)
 }
