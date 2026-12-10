@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 169 rules and decisions from the sibling `mj` project and
+This guide records 170 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R169)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R170)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -5532,6 +5532,31 @@ stages from `gitbriPull`, moved orchestration into `gitbriWillPull`, and
 reduced `GitbriPullState` to the fields shared across stages before
 renaming it `GitbriVM`. The effects and helpers then moved to their
 own headers.
+
+### R170 Cleanup jumps mark the end of C Git operation stages
+
+**Scoped · Review**
+
+When a group of calls in a multi-step C Git operation would end in
+`goto cleanup`, end the stage there. Extract multi-call stages into
+helpers that return their status to the coordinating function. A stage
+that already fits in one call or condition can stay in the coordinator.
+
+**Review check and exceptions**
+
+Keep the original call order and failure codes. Run the next stage only
+after the previous one succeeds and the operation still has work to do.
+Release handles shared across stages in one cleanup path. Keep values
+used by one stage local to it. See R167 and R169.
+
+**Example** Commit opens the checkout and checks its state, then
+`gitbriCommitStageLog` stages the log, `gitbriCommitPrepare` prepares the
+tree and index, and `gitbriCommitWrite` creates the commit. An unchanged
+tree skips the write stage and reaches the same cleanup.
+[Commit stages](../components/gitbri/gitbriAux.h#L26)
+
+**Evidence** Git Budget `09b02af` · Chat · `gitbriCommitLog` was split at
+its former cleanup jumps.
 
 ## Git Budget macOS clone verification record
 
