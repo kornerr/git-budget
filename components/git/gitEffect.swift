@@ -35,6 +35,16 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
+func gitOpenLocalRepoDir(
+    _ dstDir: String,
+    _ keyResult: String
+) {
+    #if os(macOS)
+        let ok = NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dstDir)
+        gitSet(keyResult, ok)
+    #endif
+}
+
 func gitReportError(_ error: String) {
     #if os(macOS)
         Task { @MainActor in

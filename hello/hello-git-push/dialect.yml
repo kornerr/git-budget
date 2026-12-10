@@ -10,6 +10,7 @@ GitContext:
         didAppendLogLine: Bool
         didCreateDstDir: Bool
         didLaunch: Bool
+        didOpenLocalRepoDir: Bool
         didSetup: Bool
         dstDir: String
         error: String
@@ -26,6 +27,7 @@ GitContext:
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
         willCreateDstDir: Bool
+        willOpenLocalRepoDir: Bool
         willPull: Bool
         willResolveDstDir: Bool
         willSetupGit: Bool
@@ -45,6 +47,7 @@ GitComponent:
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSetup()
@@ -81,6 +84,12 @@ GitComponent:
                     !c.didAppendLogLine
                 then:
                     c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+            5. Upon opening the local repository directory failing:
+                if:
+                    c.recentField == F.didOpenLocalRepoDir &&
+                    !c.didOpenLocalRepoDir
+                then:
+                    c.error = "Could not open the local repository directory"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -137,6 +146,7 @@ GitComponent:
 HGPContext:
     type: context
     fields:
+        didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
         didClickSave: Bool
         didClickSync: Bool
@@ -162,6 +172,7 @@ HGPContext:
 HGPComponent:
     type: component
     oneliners:
+        - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willAppendLogLine, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)

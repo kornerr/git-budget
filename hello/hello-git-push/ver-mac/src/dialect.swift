@@ -120,11 +120,13 @@ func registerOneliners<T>(
 // Context field names for static type check
 public struct F {
     public static let didAppendLogLine = "didAppendLogLine"
+    public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
     public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
+    public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
     public static let didSetup = "didSetup"
     public static let dstDir = "dstDir"
     public static let error = "error"
@@ -153,6 +155,7 @@ public struct F {
     public static let willClone = "willClone"
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
+    public static let willOpenLocalRepoDir = "willOpenLocalRepoDir"
     public static let willPull = "willPull"
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
@@ -163,6 +166,7 @@ public struct GitContext: DialectContext {
     public var didAppendLogLine = Bool()
     public var didCreateDstDir = Bool()
     public var didLaunch = Bool()
+    public var didOpenLocalRepoDir = Bool()
     public var didSetup = Bool()
     public var dstDir = String()
     public var error = String()
@@ -179,6 +183,7 @@ public struct GitContext: DialectContext {
     public var willCheckIfDstDirEmpty = Bool()
     public var willClone = Bool()
     public var willCreateDstDir = Bool()
+    public var willOpenLocalRepoDir = Bool()
     public var willPull = Bool()
     public var willResolveDstDir = Bool()
     public var willSetupGit = Bool()
@@ -195,6 +200,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didLaunch") {
             return didLaunch as! T
+        }
+        else if (name == "didOpenLocalRepoDir") {
+            return didOpenLocalRepoDir as! T
         }
         else if (name == "didSetup") {
             return didSetup as! T
@@ -244,6 +252,9 @@ public struct GitContext: DialectContext {
         else if (name == "willCreateDstDir") {
             return willCreateDstDir as! T
         }
+        else if (name == "willOpenLocalRepoDir") {
+            return willOpenLocalRepoDir as! T
+        }
         else if (name == "willPull") {
             return willPull as! T
         }
@@ -272,6 +283,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didLaunch") {
             didLaunch = value as! Bool
+        }
+        else if (name == "didOpenLocalRepoDir") {
+            didOpenLocalRepoDir = value as! Bool
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
@@ -321,6 +335,9 @@ public struct GitContext: DialectContext {
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
         }
+        else if (name == "willOpenLocalRepoDir") {
+            willOpenLocalRepoDir = value as! Bool
+        }
         else if (name == "willPull") {
             willPull = value as! Bool
         }
@@ -338,6 +355,7 @@ public struct GitContext: DialectContext {
 }
 
 public struct HGPContext: DialectContext {
+    public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
     public var didClickSave = Bool()
     public var didClickSync = Bool()
@@ -363,7 +381,10 @@ public struct HGPContext: DialectContext {
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didClickPush") {
+        if (name == "didClickOpenLocalRepoDir") {
+            return didClickOpenLocalRepoDir as! T
+        }
+        else if (name == "didClickPush") {
             return didClickPush as! T
         }
         else if (name == "didClickSave") {
@@ -434,7 +455,10 @@ public struct HGPContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didClickPush") {
+        if (name == "didClickOpenLocalRepoDir") {
+            didClickOpenLocalRepoDir = value as! Bool
+        }
+        else if (name == "didClickPush") {
             didClickPush = value as! Bool
         }
         else if (name == "didClickSave") {
@@ -572,6 +596,16 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         !c.didAppendLogLine
     {
         c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+        c.recentField = F.error
+        return c
+    }
+
+    /* 5. Upon opening the local repository directory failing */
+    if
+        c.recentField == F.didOpenLocalRepoDir &&
+        !c.didOpenLocalRepoDir
+    {
+        c.error = "Could not open the local repository directory"
         c.recentField = F.error
         return c
     }
@@ -942,6 +976,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
+        F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
         F.willPull, { (c: GitContext) in gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull)) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
@@ -951,6 +986,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 
 func hgpRegisterEffects(_ ctrl: DialectController) {
     let _: HGPContext? = registerOneliners(ctrl, [
+        F.didClickOpenLocalRepoDir, { (c: HGPContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HGPContext) in gitSet(F.willAppendLogLine, true) },
         F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },
