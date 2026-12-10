@@ -66,12 +66,7 @@ func gitSetup() {
 }
 
 private func gitWriteLogLine(to path: String) throws {
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = .current
-    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-    let line = gitLogEntry(formatter.string(from: Date()), UUID().uuidString)
-
+    let line = gitLogEntry()
     let contents = FileManager.default.fileExists(atPath: path) ? try otherReadFile(path) : Data()
     let prefix = contents.isEmpty || contents.last == 0x0A ? "" : "\n"
     try otherWriteFile(path, appending: prefix + line)
