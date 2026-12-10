@@ -146,6 +146,7 @@ GitComponent:
 HGPContext:
     type: context
     fields:
+        didClickAddLine: Bool
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
         didClickSave: Bool
@@ -172,8 +173,8 @@ HGPContext:
 HGPComponent:
     type: component
     oneliners:
+        - didClickAddLine: gitSet(F.willAppendLogLine, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
-        - didClickPush: gitSet(F.willAppendLogLine, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
         - password: HGPVM.shared!.password = c.password

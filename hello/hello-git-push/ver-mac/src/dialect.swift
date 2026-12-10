@@ -120,6 +120,7 @@ func registerOneliners<T>(
 // Context field names for static type check
 public struct F {
     public static let didAppendLogLine = "didAppendLogLine"
+    public static let didClickAddLine = "didClickAddLine"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
     public static let didClickSave = "didClickSave"
@@ -355,6 +356,7 @@ public struct GitContext: DialectContext {
 }
 
 public struct HGPContext: DialectContext {
+    public var didClickAddLine = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
     public var didClickSave = Bool()
@@ -381,7 +383,10 @@ public struct HGPContext: DialectContext {
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didClickOpenLocalRepoDir") {
+        if (name == "didClickAddLine") {
+            return didClickAddLine as! T
+        }
+        else if (name == "didClickOpenLocalRepoDir") {
             return didClickOpenLocalRepoDir as! T
         }
         else if (name == "didClickPush") {
@@ -455,7 +460,10 @@ public struct HGPContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didClickOpenLocalRepoDir") {
+        if (name == "didClickAddLine") {
+            didClickAddLine = value as! Bool
+        }
+        else if (name == "didClickOpenLocalRepoDir") {
             didClickOpenLocalRepoDir = value as! Bool
         }
         else if (name == "didClickPush") {
@@ -986,8 +994,8 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 
 func hgpRegisterEffects(_ ctrl: DialectController) {
     let _: HGPContext? = registerOneliners(ctrl, [
+        F.didClickAddLine, { (c: HGPContext) in gitSet(F.willAppendLogLine, true) },
         F.didClickOpenLocalRepoDir, { (c: HGPContext) in gitSet(F.willOpenLocalRepoDir, true) },
-        F.didClickPush, { (c: HGPContext) in gitSet(F.willAppendLogLine, true) },
         F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },
         F.password, { (c: HGPContext) in HGPVM.shared!.password = c.password },
