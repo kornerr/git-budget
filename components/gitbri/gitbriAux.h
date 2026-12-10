@@ -3,7 +3,7 @@
 
 #include "gitbriVM.h"
 
-static int gitbriCommitParent(git_commit** parent, git_repository* repo) {
+int gitbriCommitParent(git_commit** parent, git_repository* repo) {
     git_reference* head = NULL;
     int r = git_repository_head(&head, repo);
     if (r == 0) {
@@ -13,7 +13,7 @@ static int gitbriCommitParent(git_commit** parent, git_repository* repo) {
     return r == GIT_EUNBORNBRANCH ? 0 : r;
 }
 
-static int gitbriCommitStageLog(GitbriVM* vm, const char* fileName) {
+int gitbriCommitStageLog(GitbriVM* vm, const char* fileName) {
     int r;
     // Build from HEAD so unrelated staged changes stay out of this commit.
     if (
@@ -26,7 +26,7 @@ static int gitbriCommitStageLog(GitbriVM* vm, const char* fileName) {
     return git_index_add_bypath(vm->index, fileName);
 }
 
-static int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
+int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
     const git_index_entry* entry = git_index_get_bypath(vm->index, fileName, 0);
     git_oid treeId;
     int r;
@@ -42,7 +42,7 @@ static int gitbriCommitPrepare(GitbriVM* vm, const char* fileName) {
     return git_index_write(vm->index);
 }
 
-static int gitbriCommitWrite(const GitbriVM* vm) {
+int gitbriCommitWrite(const GitbriVM* vm) {
     git_oid commitId;
     const git_commit* parents[] = {vm->parent};
     return git_commit_create(
@@ -100,7 +100,7 @@ static void gitbriResetCallbacks(
     }
 }
 
-static int gitbriPullFetch(
+int gitbriPullFetch(
     GitbriVM* vm,
     const char* dstDir,
     const git_fetch_options* options
@@ -125,7 +125,7 @@ static int gitbriPullFetch(
     return r;
 }
 
-static int gitbriPullCheckFastForward(
+int gitbriPullCheckFastForward(
     GitbriVM* vm,
     size_t* behind
 ) {
@@ -148,7 +148,7 @@ static int gitbriPullCheckFastForward(
     return r;
 }
 
-static int gitbriPullFastForward(const GitbriVM* vm) {
+int gitbriPullFastForward(const GitbriVM* vm) {
     git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
     int r;
     if (

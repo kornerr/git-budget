@@ -5520,7 +5520,7 @@ the commit helpers keep the tree and commit IDs local.
 Trace every outcome through cleanup in the effect. Release the owned
 libgit2 handles, explicitly set the VM fields used by that operation to
 `NULL`, and then publish its Dialect result. Verify that failed and
-repeated operations can reuse the same VM. [Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L62)
+repeated operations can reuse the same VM. [Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L63)
 
 Keep the private helpers and VM implementation in the `umbri.c`
 translation unit. Check that the effect declarations are visible to
@@ -5544,22 +5544,28 @@ When a group of calls in a multi-step C Git operation would end in
 `goto cleanup`, end the stage there. Extract multi-call stages into
 helpers that return their status to the coordinating function. A stage
 that already fits in one call or condition can stay in the coordinator.
+Keep stage helpers independent so each is a leaf in the operation's
+call graph. The coordinator calls each helper directly and passes shared
+state between stages through the component VM (R169). Give stage helpers
+external linkage in `gitbriAux.h`.
 
 **Review check and exceptions**
 
 Keep the original call order and failure codes. Run the next stage only
 after the previous one succeeds and the operation still has work to do.
-Release handles shared across stages in one cleanup path. Keep values
-used by one stage local to it. See R167 and R169.
+Trace stage calls from the coordinator and flag any call from one stage
+helper into another. Release handles shared across stages in one cleanup
+path. Keep values used by one stage local to it. See R167 and R169.
 
-**Example** Commit opens the checkout and checks its state, then
-`gitbriCommitStageLog` stages the log, `gitbriCommitPrepare` prepares the
-tree and index, and `gitbriCommitWrite` creates the commit. An unchanged
-tree skips the write stage and reaches the same cleanup.
-[Commit stages](../components/gitbri/gitbriAux.h#L16)
+**Example** After opening the checkout and checking its state,
+`gitbriWillCommit` calls `gitbriCommitParent`, `gitbriCommitStageLog`,
+`gitbriCommitPrepare`, and `gitbriCommitWrite` directly, in that order. An
+unchanged tree skips the write stage and reaches the same cleanup.
+[Commit coordinator](../components/gitbri/gitbriEffect.h#L27)
 
-**Evidence** Git Budget `09b02af` · Chat · `gitbriCommitLog` was split at
-its former cleanup jumps.
+**Evidence** Git Budget `09b02af` `c57cf3d` · Chat · `gitbriCommitLog` was
+split at its former cleanup jumps. The parent lookup later moved from
+the staging helper into the effect's sequence of calls.
 
 ## Git Budget macOS clone verification record
 
