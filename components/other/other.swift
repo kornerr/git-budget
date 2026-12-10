@@ -7,6 +7,18 @@ func otherPrintStderr(_ txt: String) {
     }
 }
 
+/// Read UTF-8 text and return OTHER_ERROR on failure.
+func otherReadFile(_ path: String) -> String {
+    let url = URL(fileURLWithPath: path)
+    guard
+        let data = try? Data(contentsOf: url),
+        let contents = String(data: data, encoding: .utf8)
+    else {
+        return OTHER_ERROR
+    }
+    return contents
+}
+
 /// Print each key/value processed by a controller into stderr
 func otherSetupConsoleLogging(
     _ ctrl: DialectController,
@@ -21,4 +33,12 @@ func otherSetupConsoleLogging(
         let line = "ИГР \(prefix) k/v: '\(c.recentField)'/'\(value)'"
         otherPrintStderr(line)
     }
+}
+
+/// Write UTF-8 text as the entire file, creating it if needed.
+func otherWriteFile(
+    _ path: String,
+    _ content: String
+) -> Bool {
+    (try? content.write(toFile: path, atomically: true, encoding: .utf8)) != nil
 }

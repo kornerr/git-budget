@@ -7,8 +7,10 @@ output:
 GitContext:
     type: context
     fields:
+        didAppendLogLine: Bool
         didCreateDstDir: Bool
         didLaunch: Bool
+        didOpenLocalRepoDir: Bool
         didSetup: Bool
         dstDir: String
         error: String
@@ -20,10 +22,12 @@ GitContext:
         resultPull: Int
         skipCertValidation: Bool
         username: String
+        willAppendLogLine: Bool
         willCheckDstDir: Bool
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
         willCreateDstDir: Bool
+        willOpenLocalRepoDir: Bool
         willPull: Bool
         willResolveDstDir: Bool
         willSetupGit: Bool
@@ -38,10 +42,12 @@ GitComponent:
         - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
         - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
         - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSetup()
@@ -72,6 +78,18 @@ GitComponent:
                     c.resultPull != 0
                 then:
                     c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
+            4. Upon log append failure:
+                if:
+                    c.recentField == F.didAppendLogLine &&
+                    !c.didAppendLogLine
+                then:
+                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+            5. Upon opening the local repository directory failing:
+                if:
+                    c.recentField == F.didOpenLocalRepoDir &&
+                    !c.didOpenLocalRepoDir
+                then:
+                    c.error = "Could not open the local repository directory"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -128,14 +146,12 @@ GitComponent:
 HGPContext:
     type: context
     fields:
+        didClickOpenLocalRepoDir: Bool
+        didClickPush: Bool
         didClickSave: Bool
         didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
-        fileContents: String
-        fileName: String
-        inputFileContents: String
-        inputFileName: String
         inputPassword: String
         inputRepository: String
         inputSidebarItemId: Int
@@ -156,10 +172,10 @@ HGPContext:
 HGPComponent:
     type: component
     oneliners:
+        - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
+        - didClickPush: gitSet(F.willAppendLogLine, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
-        - fileContents: HGPVM.shared!.fileContents = c.fileContents
-        - fileName: HGPVM.shared!.fileName = c.fileName
         - password: HGPVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HGPVM.shared!.repository = c.repository
@@ -179,18 +195,6 @@ HGPComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        fileContents:
-            1. Upon editing the file contents:
-                if:
-                    c.recentField == F.inputFileContents
-                then:
-                    c.fileContents = c.inputFileContents
-        fileName:
-            1. Upon editing the file name:
-                if:
-                    c.recentField == F.inputFileName
-                then:
-                    c.fileName = c.inputFileName
         password:
             1. Upon editing the password:
                 if:

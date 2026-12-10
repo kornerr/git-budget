@@ -5,8 +5,6 @@
 #endif
 
 final class HGPVM: ObservableObject {
-    @Published var fileContents = ""
-    @Published var fileName = ""
     @Published var password = ""
     @Published var repository = ""
     @Published var selectedSidebarItemId = 0

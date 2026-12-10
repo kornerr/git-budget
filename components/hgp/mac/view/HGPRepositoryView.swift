@@ -15,15 +15,26 @@ struct HGPRepositoryView: View {
         VStack(alignment: .leading, spacing: 24) {
             connectionSection
             authenticationSection
-            Button("Save") {
-                hgpSet(F.didClickSave, true)
-            }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            actions
         }
             .frame(maxWidth: 640)
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    private var actions: some View {
+        HStack {
+            #if os(macOS)
+                Button("Open local dir") {
+                    hgpSet(F.didClickOpenLocalRepoDir, true)
+                }
+            #endif
+            Spacer()
+            Button("Save") {
+                hgpSet(F.didClickSave, true)
+            }
+                .buttonStyle(.borderedProminent)
+        }
     }
 
     private var authenticationSection: some View {

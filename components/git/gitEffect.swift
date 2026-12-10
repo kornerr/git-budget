@@ -5,6 +5,18 @@ import Foundation
     @_exported import umbri
 #endif
 
+func gitAppendLogLine(
+    _ dstDir: String,
+    _ keyResult: String
+) {
+    let path = URL(fileURLWithPath: dstDir, isDirectory: true)
+        .appendingPathComponent(GIT_LOG_FILE).path
+    let contents = FileManager.default.fileExists(atPath: path) ? otherReadFile(path) : ""
+    let prefix = contents.isEmpty || contents.utf8.last == 0x0A ? "" : "\n"
+    let ok = contents != OTHER_ERROR && otherWriteFile(path, contents + prefix + gitLogEntry())
+    gitSet(keyResult, ok)
+}
+
 func gitCheckDstDir(_ dstDir: String) {
     let fm = FileManager.default
     var isDirectory: ObjCBool = false
@@ -21,6 +33,16 @@ func gitCreateDstDir(_ dstDir: String) {
     let ok = !dstDir.isEmpty &&
         (try? fm.createDirectory(atPath: dstDir, withIntermediateDirectories: true)) != nil
     gitSet(F.didCreateDstDir, ok)
+}
+
+func gitOpenLocalRepoDir(
+    _ dstDir: String,
+    _ keyResult: String
+) {
+    #if os(macOS)
+        let ok = NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dstDir)
+        gitSet(keyResult, ok)
+    #endif
 }
 
 func gitReportError(_ error: String) {
