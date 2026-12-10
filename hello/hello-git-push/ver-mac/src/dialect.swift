@@ -937,7 +937,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.repository, { (c: GitContext) in gitbriSet(umbri.F.repository, dialectValueString(c.repository)) },
         F.skipCertValidation, { (c: GitContext) in gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation)) },
         F.username, { (c: GitContext) in gitbriSet(umbri.F.username, dialectValueString(c.username)) },
-        F.willAppendLogLine, { (c: GitContext) in gitSet(F.didAppendLogLine, gitAppendLogLine(c.dstDir)) },
+        F.willAppendLogLine, { (c: GitContext) in gitAppendLogLine(c.dstDir, F.didAppendLogLine) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },

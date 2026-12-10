@@ -40,7 +40,7 @@ GitComponent:
         - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
         - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
         - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
-        - willAppendLogLine: gitSet(F.didAppendLogLine, gitAppendLogLine(c.dstDir))
+        - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))

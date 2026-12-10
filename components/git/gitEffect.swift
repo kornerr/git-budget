@@ -5,12 +5,16 @@ import Foundation
     @_exported import umbri
 #endif
 
-func gitAppendLogLine(_ dstDir: String) -> Bool {
+func gitAppendLogLine(
+    _ dstDir: String,
+    _ keyResult: String
+) {
     let path = URL(fileURLWithPath: dstDir, isDirectory: true)
         .appendingPathComponent(GIT_LOG_FILE).path
     let contents = FileManager.default.fileExists(atPath: path) ? otherReadFile(path) : ""
     let prefix = contents.isEmpty || contents.utf8.last == 0x0A ? "" : "\n"
-    return contents != OTHER_ERROR && otherWriteFile(path, contents + prefix + gitLogEntry())
+    let ok = contents != OTHER_ERROR && otherWriteFile(path, contents + prefix + gitLogEntry())
+    gitSet(keyResult, ok)
 }
 
 func gitCheckDstDir(_ dstDir: String) {
