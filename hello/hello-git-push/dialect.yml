@@ -14,6 +14,7 @@ GitContext:
         didSetup: Bool
         dstDir: String
         error: String
+        fileName: String
         hasDstDir: Bool
         isDstDirEmpty: Bool
         password: String
@@ -27,7 +28,7 @@ GitContext:
         willCheckDstDir: Bool
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
-        willCommit: String
+        willCommit: Bool
         willCreateDstDir: Bool
         willOpenLocalRepoDir: Bool
         willPull: Bool
@@ -40,6 +41,7 @@ GitComponent:
     oneliners:
         - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
         - error: gitReportError(c.error)
+        - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))
         - password: gitbriSet(umbri.F.password, dialectValueString(c.password))
         - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
         - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
@@ -48,7 +50,7 @@ GitComponent:
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
-        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueString(c.willCommit))
+        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(c.willCommit))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
@@ -98,7 +100,7 @@ GitComponent:
                     c.recentField == F.resultCommit &&
                     c.resultCommit != 0
                 then:
-                    c.error = "Could not commit \(GIT_LOG_FILE) (libgit2 error \(c.resultCommit))"
+                    c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -184,7 +186,8 @@ HGPComponent:
     type: component
     oneliners:
         - didClickAddLine: gitSet(F.willAppendLogLine, true)
-        - didClickCommit: gitSet(F.willCommit, GIT_LOG_FILE)
+        - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
+        - didClickCommit: gitSet(F.willCommit, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)

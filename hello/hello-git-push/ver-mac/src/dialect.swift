@@ -132,6 +132,7 @@ public struct F {
     public static let didSetup = "didSetup"
     public static let dstDir = "dstDir"
     public static let error = "error"
+    public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
     public static let inputPassword = "inputPassword"
     public static let inputRepository = "inputRepository"
@@ -174,6 +175,7 @@ public struct GitContext: DialectContext {
     public var didSetup = Bool()
     public var dstDir = String()
     public var error = String()
+    public var fileName = String()
     public var hasDstDir = Bool()
     public var isDstDirEmpty = Bool()
     public var password = String()
@@ -187,7 +189,7 @@ public struct GitContext: DialectContext {
     public var willCheckDstDir = Bool()
     public var willCheckIfDstDirEmpty = Bool()
     public var willClone = Bool()
-    public var willCommit = String()
+    public var willCommit = Bool()
     public var willCreateDstDir = Bool()
     public var willOpenLocalRepoDir = Bool()
     public var willPull = Bool()
@@ -218,6 +220,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "error") {
             return error as! T
+        }
+        else if (name == "fileName") {
+            return fileName as! T
         }
         else if (name == "hasDstDir") {
             return hasDstDir as! T
@@ -308,6 +313,9 @@ public struct GitContext: DialectContext {
         else if (name == "error") {
             error = value as! String
         }
+        else if (name == "fileName") {
+            fileName = value as! String
+        }
         else if (name == "hasDstDir") {
             hasDstDir = value as! Bool
         }
@@ -348,7 +356,7 @@ public struct GitContext: DialectContext {
             willClone = value as! Bool
         }
         else if (name == "willCommit") {
-            willCommit = value as! String
+            willCommit = value as! Bool
         }
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
@@ -647,7 +655,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         c.recentField == F.resultCommit &&
         c.resultCommit != 0
     {
-        c.error = "Could not commit \(GIT_LOG_FILE) (libgit2 error \(c.resultCommit))"
+        c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
         c.recentField = F.error
         return c
     }
@@ -1009,6 +1017,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
         F.dstDir, { (c: GitContext) in gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir)) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
+        F.fileName, { (c: GitContext) in gitbriSet(umbri.F.fileName, dialectValueString(c.fileName)) },
         F.password, { (c: GitContext) in gitbriSet(umbri.F.password, dialectValueString(c.password)) },
         F.repository, { (c: GitContext) in gitbriSet(umbri.F.repository, dialectValueString(c.repository)) },
         F.skipCertValidation, { (c: GitContext) in gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation)) },
@@ -1017,7 +1026,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
-        F.willCommit, { (c: GitContext) in gitbriSet(umbri.F.willCommit, dialectValueString(c.willCommit)) },
+        F.willCommit, { (c: GitContext) in gitbriSet(umbri.F.willCommit, dialectValueBool(c.willCommit)) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
         F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
         F.willPull, { (c: GitContext) in gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull)) },
@@ -1030,7 +1039,8 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hgpRegisterEffects(_ ctrl: DialectController) {
     let _: HGPContext? = registerOneliners(ctrl, [
         F.didClickAddLine, { (c: HGPContext) in gitSet(F.willAppendLogLine, true) },
-        F.didClickCommit, { (c: HGPContext) in gitSet(F.willCommit, GIT_LOG_FILE) },
+        F.didClickCommit, { (c: HGPContext) in gitSet(F.fileName, GIT_LOG_FILE) },
+        F.didClickCommit, { (c: HGPContext) in gitSet(F.willCommit, true) },
         F.didClickOpenLocalRepoDir, { (c: HGPContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },

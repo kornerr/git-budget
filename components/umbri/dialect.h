@@ -34,6 +34,7 @@ typedef struct {
     int didLaunch;
     int didSetup;
     int dstDir;
+    int fileName;
     int password;
     int repository;
     int resultClone;
@@ -60,6 +61,7 @@ typedef struct {
     bool didLaunch;
     bool didSetup;
     char* dstDir;
+    char* fileName;
     char* password;
     char* repository;
     int resultClone;
@@ -69,7 +71,7 @@ typedef struct {
     bool skipCertValidation;
     char* username;
     bool willClone;
-    char* willCommit;
+    bool willCommit;
     bool willInitGit;
     bool willPull;
 
@@ -126,6 +128,7 @@ const DialectFields F = {
     .didLaunch = 1,
     .didSetup = 2,
     .dstDir = 5,
+    .fileName = 16,
     .password = 6,
     .repository = 7,
     .resultClone = 8,
@@ -149,6 +152,9 @@ const char* dialectFString(int field) {
     }
     if (field == F.dstDir) {
         return "dstDir";
+    }
+    if (field == F.fileName) {
+        return "fileName";
     }
     if (field == F.password) {
         return "password";
@@ -198,10 +204,10 @@ DialectContext* gitbriContextCopy(const DialectContext* dc) {
     var copy = gitbriContextCreate();
     *copy = *orig;
     copy->dstDir = otherCopyString(orig->dstDir);
+    copy->fileName = otherCopyString(orig->fileName);
     copy->password = otherCopyString(orig->password);
     copy->repository = otherCopyString(orig->repository);
     copy->username = otherCopyString(orig->username);
-    copy->willCommit = otherCopyString(orig->willCommit);
     return (DialectContext*)copy;
 }
 
@@ -227,10 +233,10 @@ GitbriContext* gitbriContextCreate(void) {
 
 void gitbriContextDestroy(GitbriContext* c) {
     free(c->dstDir);
+    free(c->fileName);
     free(c->password);
     free(c->repository);
     free(c->username);
-    free(c->willCommit);
     free(c);
 }
 
@@ -252,6 +258,9 @@ DialectValue gitbriContextField(
     }
     else if (field == F.dstDir) {
         return dialectValueString(c->dstDir);
+    }
+    else if (field == F.fileName) {
+        return dialectValueString(c->fileName);
     }
     else if (field == F.password) {
         return dialectValueString(c->password);
@@ -281,7 +290,7 @@ DialectValue gitbriContextField(
         return dialectValueBool(c->willClone);
     }
     else if (field == F.willCommit) {
-        return dialectValueString(c->willCommit);
+        return dialectValueBool(c->willCommit);
     }
     else if (field == F.willInitGit) {
         return dialectValueBool(c->willInitGit);
@@ -313,6 +322,9 @@ void gitbriContextSetField(
     else if (field == F.dstDir) {
         otherReplaceString(&c->dstDir, value.as.str);
     }
+    else if (field == F.fileName) {
+        otherReplaceString(&c->fileName, value.as.str);
+    }
     else if (field == F.password) {
         otherReplaceString(&c->password, value.as.str);
     }
@@ -341,7 +353,7 @@ void gitbriContextSetField(
         c->willClone = value.as.boolean;
     }
     else if (field == F.willCommit) {
-        otherReplaceString(&c->willCommit, value.as.str);
+        c->willCommit = value.as.boolean;
     }
     else if (field == F.willInitGit) {
         c->willInitGit = value.as.boolean;

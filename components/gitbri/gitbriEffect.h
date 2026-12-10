@@ -33,8 +33,8 @@ void gitbriWillCommit(DialectContext* dc) {
     int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
     r = r >= 0 && git_repository_state(repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
     r = r >= 0 ? gitbriCommitParent(&vm->parent, &head, repo) : r;
-    r = r >= 0 ? gitbriCommitStageLog(vm, repo, c->willCommit) : r;
-    r = r >= 0 ? gitbriCommitPrepare(vm, repo, c->willCommit) : r;
+    r = r >= 0 ? gitbriCommitStageLog(vm, repo, c->fileName) : r;
+    r = r >= 0 ? gitbriCommitPrepare(vm, repo, c->fileName) : r;
     // An unchanged commit tree leaves vm->tree empty
     r = r >= 0 && vm->tree ? gitbriCommitWrite(vm, repo, head, &updated) : r;
     r = r >= 0 && updated ? gitbriCommitWriteIndex(vm->index, head, updated) : r;
