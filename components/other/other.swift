@@ -40,20 +40,5 @@ func otherWriteFile(
     _ path: String,
     _ content: String
 ) -> Bool {
-    do {
-        let url = URL(fileURLWithPath: path)
-        if !FileManager.default.fileExists(atPath: path) {
-            try Data().write(to: url, options: .withoutOverwriting)
-        }
-
-        let file = try FileHandle(forWritingTo: url)
-        defer { try? file.close() }
-
-        let data = Data(content.utf8)
-        try file.write(contentsOf: data)
-        try file.truncate(atOffset: UInt64(data.count))
-        return true
-    } catch {
-        return false
-    }
+    (try? content.write(toFile: path, atomically: true, encoding: .utf8)) != nil
 }
