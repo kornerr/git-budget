@@ -29,6 +29,7 @@ void gitbriWillCommit(DialectContext* dc) {
     var vm = gitbriVM();
     int r = git_repository_open_ext(&vm->repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
     r = r >= 0 && git_repository_state(vm->repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
+    r = r >= 0 ? gitbriCommitParent(&vm->parent, vm->repo) : r;
     r = r >= 0 ? gitbriCommitStageLog(vm, c->willCommit) : r;
     r = r >= 0 ? gitbriCommitPrepare(vm, c->willCommit) : r;
     // An unchanged commit tree leaves vm->tree empty.

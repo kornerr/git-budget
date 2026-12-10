@@ -17,7 +17,6 @@ static int gitbriCommitStageLog(GitbriVM* vm, const char* fileName) {
     int r;
     // Build from HEAD so unrelated staged changes stay out of this commit.
     if (
-        (r = gitbriCommitParent(&vm->parent, vm->repo)) < 0 ||
         (vm->parent && (r = git_commit_tree(&vm->base, vm->parent)) < 0) ||
         (r = git_treebuilder_new(&vm->builder, vm->repo, vm->base)) < 0 ||
         (r = git_repository_index(&vm->index, vm->repo)) < 0
