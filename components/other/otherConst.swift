@@ -1,0 +1,1 @@
+let OTHER_ERROR = "ERROR"

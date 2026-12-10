@@ -7,14 +7,14 @@ func otherPrintStderr(_ txt: String) {
     }
 }
 
-/// Read UTF-8 text and return "ERROR" on failure.
+/// Read UTF-8 text and return OTHER_ERROR on failure.
 func otherReadFile(_ path: String) -> String {
     let url = URL(fileURLWithPath: path)
     guard
         let data = try? Data(contentsOf: url),
         let contents = String(data: data, encoding: .utf8)
     else {
-        return "ERROR"
+        return OTHER_ERROR
     }
     return contents
 }

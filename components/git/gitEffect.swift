@@ -6,12 +6,11 @@ import Foundation
 #endif
 
 func gitAppendLogLine(_ dstDir: String) -> Bool {
-    let repo = URL(fileURLWithPath: dstDir, isDirectory: true)
-    let metadata = repo.appendingPathComponent(".git")
-    let log = repo.appendingPathComponent(GIT_LOG_FILE)
-    return !dstDir.isEmpty &&
-        FileManager.default.fileExists(atPath: metadata.path) &&
-        gitWriteLogLine(to: log.path)
+    let path = URL(fileURLWithPath: dstDir, isDirectory: true)
+        .appendingPathComponent(GIT_LOG_FILE).path
+    let contents = FileManager.default.fileExists(atPath: path) ? otherReadFile(path) : ""
+    let prefix = contents.isEmpty || contents.utf8.last == 0x0A ? "" : "\n"
+    return contents != OTHER_ERROR && otherWriteFile(path, contents + prefix + gitLogEntry())
 }
 
 func gitCheckDstDir(_ dstDir: String) {
@@ -63,11 +62,4 @@ func gitSetup() {
     #if os(macOS)
         gitbriSet(umbri.F.didSetup, dialectValueBool(true))
     #endif
-}
-
-private func gitWriteLogLine(to path: String) -> Bool {
-    let line = gitLogEntry()
-    let contents = FileManager.default.fileExists(atPath: path) ? otherReadFile(path) : ""
-    let prefix = contents.isEmpty || contents.utf8.last == 0x0A ? "" : "\n"
-    return contents != "ERROR" && otherWriteFile(path, contents + prefix + line)
 }
