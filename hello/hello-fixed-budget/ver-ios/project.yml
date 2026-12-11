@@ -1,0 +1,15 @@
+name: hello-fixed-budget
+options:
+    bundleIdPrefix: org.gitjs
+targets:
+    hello-fixed-budget:
+        type: application
+        platform: iOS
+        deploymentTarget: "16.0"
+        sources:
+            - path: Assets.xcassets
+            - path: src
+        settings:
+            base:
+                INFOPLIST_FILE: Info.plist
+                PRODUCT_BUNDLE_IDENTIFIER: org.gitjs.hello-fixed-budget

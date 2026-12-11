@@ -35,6 +35,7 @@ void gitbriWillCommit(DialectContext* dc) {
     git_treebuilder* builder = NULL;
     git_index* index = NULL;
     git_tree* tree = NULL;
+    git_signature* signature = NULL;
     int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
     r = r >= 0 && git_repository_state(repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
     r = r >= 0 ? gitbriCommitParent(&parent, &head, repo) : r;
@@ -44,11 +45,13 @@ void gitbriWillCommit(DialectContext* dc) {
     r = r >= 0 ? gitbriCommitStageLog(&index, repo, c->fileName) : r;
     r = r >= 0 ? gitbriCommitPrepare(&tree, repo, base, builder, index, c->fileName) : r;
     // An unchanged commit tree leaves tree empty
-    r = r >= 0 && tree ? gitbriCommitWrite(&updated, repo, head, parent, tree) : r;
+    r = r >= 0 && tree ? gitbriCommitSignature(&signature, repo, c->username) : r;
+    r = r >= 0 && signature ? gitbriCommitWrite(&updated, repo, head, parent, tree, signature) : r;
     r = r >= 0 && updated ? gitbriCommitWriteIndex(index, head, updated) : r;
 
     git_reference_free(updated);
     git_reference_free(head);
+    git_signature_free(signature);
     git_tree_free(tree);
     git_treebuilder_free(builder);
     git_index_free(index);

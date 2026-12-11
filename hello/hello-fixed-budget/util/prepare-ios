@@ -1,0 +1,9 @@
+#!/bin/bash -e
+SDIR=$(cd "$(dirname "$0")" ; pwd -P)
+
+T=$SDIR/step
+TARGET=hello-fixed-budget
+
+STEP=0
+source "$T/generateDialect" "$TARGET"
+source "$T/prepareIOS" "$TARGET"

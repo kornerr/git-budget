@@ -1,0 +1,7 @@
+let HFB_SIDEBAR_ITEMS = ["Push", "Repository"]
+
+// Keep these keys stable so saved preferences survive field renames.
+let HFB_STORAGE_PASSWORD = "Password"
+let HFB_STORAGE_REPOSITORY = "Repository"
+let HFB_STORAGE_SKIP_CERT_VALIDATION = "SkipCertValidation"
+let HFB_STORAGE_USERNAME = "Username"

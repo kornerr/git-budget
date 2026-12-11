@@ -38,6 +38,25 @@ int gitbriCommitPrepare(
     return git_tree_lookup(tree, repo, &treeId);
 }
 
+int gitbriCommitSignature(
+    git_signature** signature,
+    git_repository* repo,
+    char* username
+) {
+    if (!username || !*username) {
+        return git_signature_default(signature, repo);
+    }
+    if (strpbrk(username, "<>\r\n")) {
+        return GIT_EINVALID;
+    }
+    git_signature identity = {
+        .name = username,
+        .email = "",
+        .when = {.time = time(NULL)},
+    };
+    return git_signature_dup(signature, &identity);
+}
+
 int gitbriCommitStageLog(
     git_index** index,
     git_repository* repo,
@@ -52,16 +71,12 @@ int gitbriCommitWrite(
     git_repository* repo,
     const git_reference* head,
     const git_commit* parent,
-    const git_tree* tree
+    const git_tree* tree,
+    const git_signature* signature
 ) {
-    git_signature* signature = NULL;
-    int r = git_signature_default(&signature, repo);
-    if (r < 0) {
-        return r;
-    }
     git_oid commitId;
     const git_commit* parents[] = {parent};
-    r = git_commit_create(
+    int r = git_commit_create(
         &commitId,
         repo,
         NULL,
@@ -73,7 +88,6 @@ int gitbriCommitWrite(
         parent ? 1 : 0,
         parents
     );
-    git_signature_free(signature);
     if (r < 0) {
         return r;
     }
