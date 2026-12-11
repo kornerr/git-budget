@@ -12,8 +12,16 @@ struct HGPPushView: View {
     }
 
     var body: some View {
-        Button("Push") {
-            hgpSet(F.didClickPush, true)
+        VStack {
+            Button("Add line") {
+                hgpSet(F.didClickAddLine, true)
+            }
+            Button("Commit") {
+                hgpSet(F.didClickCommit, true)
+            }
+            Button("Push") {
+                hgpSet(F.didClickPush, true)
+            }
         }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }

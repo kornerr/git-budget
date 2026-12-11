@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 169 rules and decisions from the sibling `mj` project and
+This guide records 170 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,7 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R169)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R170)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -303,15 +303,19 @@ let HCM_ITEMS_COUNT = 16
 
 **Evidence** `19fb68d`
 
-### R008 RenderVM fields
+### R008 Alphabetical VM fields
 
-**Scoped · Config**
+**Active · Auto**
 
-Alphabetize ordinary VM fields in the audited HCM RenderVM, including new gameplay fields. Keep native frame fields together while preserving platform branches, and keep singleton/bootstrap machinery separate.
+Sort fields in every VM alphabetically by identifier across project
+languages, including Swift and C. Keep singleton and bootstrap machinery
+separate from the fields. Sort within each platform conditional branch.
 
 **Review check and exceptions**
 
-Start with an app-specific rule for property groups. Do not impose a cross-repository alphabetical property rule without more evidence.
+Check declaration order by field name. Before reordering fields, verify
+that required native layouts, positional initializers, and initialization
+dependencies are preserved.
 
 **Example** (Illustrative · HCM Swift RenderVM field order)
 
@@ -331,7 +335,8 @@ var itemPositions = [HCMItemPosition]()
 var matchedItemIds = [Int]()
 ```
 
-**Evidence** Chat · “and renderVM, too” · `e275c18` `59e9239` `1c7d8df`
+**Evidence** Chat · HCM RenderVM field ordering and the GitbriVM field
+sort · `e275c18` `59e9239` `1c7d8df`
 
 ### R009 Android Gradle blocks
 
@@ -438,11 +443,12 @@ Column(
 
 **Active · Auto**
 
-In a C declaration or definition with two or more parameters, put each parameter on its own line. Include JNI functions.
+Apply R013 to handwritten C function definitions, including JNI
+functions. Use the same layout in handwritten C function declarations.
 
 **Review check and exceptions**
 
-The request concerned parameter declarations, not every call site.
+Check function declarations in headers as well as definitions.
 
 **Example** (Git diff `f06dc3b` · `components/raybri/raybriSetup2DFramebuffer.h`)
 
@@ -486,15 +492,19 @@ void raybriSetup2DFramebuffer(
 
 **Evidence** `f06dc3b`
 
-### R013 Multiline Swift calculation parameters
+### R013 Multiline parameters in handwritten function definitions
 
 **Active · Auto**
 
-In a component Fun Swift declaration with two or more parameters, put each on its own line.
+Put each parameter on its own indented line in every handwritten
+function or method definition with two or more parameters. Apply this
+across project languages, components, and platform implementations.
 
 **Review check and exceptions**
 
-It does not impose the same rule on all Swift call sites or unrelated helpers.
+Count the top-level parameters in the definition. Leave call arguments
+and generated code to their own formatting rules. See R012 for C
+function declarations and R019 for GTK callback closures.
 
 **Example** (Git diff `3444159` · `components/render/mac/renderFun.swift`)
 
@@ -531,7 +541,8 @@ func renderCoordFBtoSC(
 // Converts a position from scene coordinates into framebuffer coordinates for placing scene content correctly within the currently displayed rendering area
 ```
 
-**Evidence** `3444159` · codestyle.md
+**Evidence** `3444159` · codestyle.md · Chat · The `gitbriAux.h` change
+formatted the Gitbri definitions and preserved the libgit2 call layout.
 
 ### R014 Compound Swift if
 
@@ -5442,7 +5453,7 @@ Auth clone still succeeds. For a Negotiate-only server, the error code
 changed from `GIT_EAUTH` (`-16`) to `-1`. The user accepted that change
 and requested removal of the credential-type branch.
 
-### R168 One write site per Dialect field
+### R168 One write site per Dialect or VM field
 
 **Active · Review**
 
@@ -5453,6 +5464,16 @@ through that site. Give inputs with different meanings their own event
 fields. For a derived field, its named should group owns the updates.
 Use separate branches for distinct events or for state-dependent outcomes
 of the same event. The first matching branch applies the update.
+
+The same SSOT requirement applies to every mutable VM field in Swift
+and C. Exactly one authored line may write a given VM field. Count
+direct assignments, writes through aliases, Swift bindings and `inout`
+arguments, C output parameters, and explicit cleanup resets. Trace each
+write back to its call site so a shared setter cannot hide multiple
+writers. When several events drive a Swift VM field, handle them in
+Dialect and publish the resulting value to the VM at one site. If an
+operation needs multiple write sites for a temporary value, keep it
+local to that operation and pass it to the helpers that need it.
 
 **Review check**
 
@@ -5502,24 +5523,26 @@ Keep the C Git bridge organized by the responsibility of each header.
 | Header | Responsibility |
 | --- | --- |
 | `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
-| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. The VM holds native working state used by multiple pull stages. |
-| `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
-| `gitbriAux.h` | Owns the private callback helpers and the pull operations for fetching, checking whether a fast-forward is possible, and applying it. |
+| `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, release operation-local handles, and publish Dialect results. |
+| `gitbriAux.h` | Owns the private callback helpers and the native operation stages for pull and commit. |
 
 **Review check and exceptions**
 
-For pull, keep `repo`, `head`, `target`, `transaction`, `branch`, and
-`next` in the VM because at least two of the three pull helpers use each
-field. Keep single-stage values local. Fetch owns and frees `remoteName`,
-`remote`, and `upstream`. The effect keeps `behind` local and passes it
-as an output parameter to the fast-forward check.
+Trace every outcome through cleanup in the effect. Release owned
+libgit2 handles before publishing the Dialect result. If releasing a
+handle requires a second write to clear a VM field, keep the handle
+local. Verify that each invocation starts with fresh handles and that a
+failed operation releases everything it acquired.
 
-Trace all pull outcomes through cleanup in `gitbriWillPull`. Release the
-owned libgit2 handles, set each VM field to `NULL` explicitly, and publish
-`F.resultPull` after cleanup. Verify that a failed or repeated pull can
-reuse the VM. [Pull effect](../components/gitbri/gitbriEffect.h#L32)
+**Example** Pull and Commit each opened a repository into `vm->repo`
+and cleared that field in cleanup. Pull wrote `vm->head` through an
+output parameter and cleared it during cleanup. Each effect now owns
+its `repo` locally. Pull also owns `head` locally and keeps it alive
+through the last use of the borrowed `branch` name. The fetched target
+likewise owns the borrowed commit ID for the duration of the pull.
+[Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L67)
 
-Keep the private helpers and VM implementation in the `umbri.c`
+Keep the private helpers in the `umbri.c`
 translation unit. Check that the effect declarations are visible to
 Dialect registration and that the Swift importer can read them with
 libgit2 types and implementation bodies confined to C. See R150, R152,
@@ -5531,7 +5554,43 @@ callbacks, effects, and pull logic. The refactor extracted three pull
 stages from `gitbriPull`, moved orchestration into `gitbriWillPull`, and
 reduced `GitbriPullState` to the fields shared across stages before
 renaming it `GitbriVM`. The effects and helpers then moved to their
-own headers.
+own headers. Pull and Commit now pass their temporary handles directly
+between stages, so the bridge no longer needs a shared VM.
+
+### R170 Cleanup jumps mark the end of C Git operation stages
+
+**Scoped · Review**
+
+When a group of calls in a multi-step C Git operation would end in
+`goto cleanup`, end the stage there. Extract multi-call stages into
+helpers that return their status to the coordinating function. A stage
+that already fits in one call or condition can stay in the coordinator.
+Keep stage helpers independent so each is a leaf in the operation's
+call graph. The coordinator calls each helper directly and passes its
+local handles as arguments. Shared stage results may use the component
+VM when they satisfy the single-writer rule (R168). Give stage helpers
+external linkage in `gitbriAux.h`.
+
+**Review check and exceptions**
+
+Keep the original call order and failure codes. Run the next stage only
+after the previous one succeeds and the operation still has work to do.
+Trace stage calls from the coordinator and flag any call from one stage
+helper into another. Release handles shared across stages in one cleanup
+path. Keep values used by one stage local to it. See R167 and R169.
+
+**Example** After opening the checkout and checking its state,
+`gitbriWillCommit` calls `gitbriCommitParent`, `gitbriCommitStageLog`,
+`gitbriCommitPrepare`, `gitbriCommitWrite`, and `gitbriCommitWriteIndex`
+directly, in that order. An unchanged tree skips both write stages and
+reaches the same cleanup. The index is written after the branch advances.
+If the index write fails, restore the previous tip only if the branch
+still points to the commit created by this operation.
+[Commit coordinator](../components/gitbri/gitbriEffect.h#L27)
+
+**Evidence** Git Budget `09b02af` `c57cf3d` · Chat · `gitbriCommitLog` was
+split at its former cleanup jumps. The parent lookup later moved from
+the staging helper into the effect's sequence of calls.
 
 ## Git Budget macOS clone verification record
 

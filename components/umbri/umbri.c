@@ -20,9 +20,6 @@
 #include "DialectController.h"
 #include "registerOneliners.h"
 
-#define GITBRI_VM_IMPLEMENTATION
-#include "gitbriVM.h"
-
 #define GITBRI_EFFECT_IMPLEMENTATION
 #include "gitbriEffect.h"
 
