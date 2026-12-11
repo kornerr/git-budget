@@ -27,6 +27,10 @@ class HGPComponent {
                 let result = gitbriContextField(c, umbri.F.resultPull)
                 gitSet(F.resultPull, Int(result.as.integer))
             }
+            umbriSetupGitbriFieldCallback(umbri.F.resultPush) { c in
+                let result = gitbriContextField(c, umbri.F.resultPush)
+                gitSet(F.resultPush, Int(result.as.integer))
+            }
         #endif
         hgpSet(F.didSetup, true)
     }
