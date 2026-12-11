@@ -7,6 +7,7 @@ void gitbriWillClone(DialectContext* dc);
 void gitbriWillCommit(DialectContext* dc);
 void gitbriWillInitGit(DialectContext* dc);
 void gitbriWillPull(DialectContext* dc);
+void gitbriWillPush(DialectContext* dc);
 
 #endif // GITBRI_EFFECT_H
 
@@ -87,6 +88,30 @@ void gitbriWillPull(DialectContext* dc) {
     git_repository_free(repo);
 
     gitbriSet(F.resultPull, dialectValueInt(r));
+}
+
+void gitbriWillPush(DialectContext* dc) {
+    var c = (const GitbriContext*)dc;
+    git_push_options options = GIT_PUSH_OPTIONS_INIT;
+    gitbriResetCallbacks(&options.callbacks, dc);
+    options.callbacks.push_update_reference = gitbriPushUpdateReference;
+
+    git_repository* repo = NULL;
+    git_reference* head = NULL;
+    git_remote* remote = NULL;
+    git_buf upstream = GIT_BUF_INIT;
+    int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
+    r = r >= 0 ? git_repository_head(&head, repo) : r;
+    const char* branch = r >= 0 ? git_reference_name(head) : NULL;
+    r = r >= 0 ? gitbriPushRemote(&remote, repo, branch) : r;
+    r = r >= 0 ? git_branch_upstream_merge(&upstream, repo, branch) : r;
+    r = r >= 0 ? gitbriPushBranch(remote, branch, upstream.ptr, &options) : r;
+
+    git_buf_dispose(&upstream);
+    git_remote_free(remote);
+    git_reference_free(head);
+    git_repository_free(repo);
+    gitbriSet(F.resultPush, dialectValueInt(r));
 }
 
 #endif // GITBRI_EFFECT_IMPLEMENTATION

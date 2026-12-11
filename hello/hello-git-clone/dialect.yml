@@ -38,7 +38,7 @@ GitComponent:
         - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
-        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
+        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(true))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSetup()

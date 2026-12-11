@@ -1,7 +1,7 @@
 #ifndef GITBRI_AUX_H
 #define GITBRI_AUX_H
 
-static int gitbriSkipCertValidation(
+int gitbriSkipCertValidation(
     git_cert* cert,
     int valid,
     const char* host,
@@ -103,7 +103,7 @@ int gitbriCommitWriteIndex(
     return rollback < 0 ? rollback : r;
 }
 
-static int gitbriCredentials(
+int gitbriCredentials(
     git_credential** out,
     const char* url,
     const char* usernameFromURL,
@@ -184,7 +184,47 @@ int gitbriPullFetch(
     return r;
 }
 
-static void gitbriResetCallbacks(
+int gitbriPushBranch(
+    git_remote* remote,
+    const char* branch,
+    const char* upstream,
+    const git_push_options* options
+) {
+    size_t size = strlen(branch) + strlen(upstream) + 2;
+    char* refspec = malloc(size);
+    if (!refspec) {
+        return GIT_ERROR;
+    }
+    snprintf(refspec, size, "%s:%s", branch, upstream);
+    git_strarray refs = {&refspec, 1};
+    int r = git_remote_push(remote, &refs, options);
+    free(refspec);
+    return r;
+}
+
+int gitbriPushRemote(
+    git_remote** remote,
+    git_repository* repo,
+    const char* branch
+) {
+    git_buf name = GIT_BUF_INIT;
+    int r = git_branch_upstream_remote(&name, repo, branch);
+    r = r >= 0 ? git_remote_lookup(remote, repo, name.ptr) : r;
+    git_buf_dispose(&name);
+    return r;
+}
+
+int gitbriPushUpdateReference(
+    const char* ref,
+    const char* status,
+    void* payload
+) {
+    (void)ref;
+    (void)payload;
+    return status ? GIT_EUSER : 0;
+}
+
+void gitbriResetCallbacks(
     git_remote_callbacks* callbacks,
     DialectContext* dc
 ) {
@@ -198,7 +238,7 @@ static void gitbriResetCallbacks(
     }
 }
 
-static int gitbriSkipCertValidation(
+int gitbriSkipCertValidation(
     git_cert* cert,
     int valid,
     const char* host,

@@ -22,6 +22,7 @@ GitContext:
         resultClone: Int
         resultCommit: Int
         resultPull: Int
+        resultPush: Int
         skipCertValidation: Bool
         username: String
         willAppendLogLine: Bool
@@ -32,6 +33,7 @@ GitContext:
         willCreateDstDir: Bool
         willOpenLocalRepoDir: Bool
         willPull: Bool
+        willPush: Bool
         willResolveDstDir: Bool
         willSetupGit: Bool
         willSync: Bool
@@ -49,11 +51,12 @@ GitComponent:
         - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
-        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone))
-        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(c.willCommit))
+        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(true))
+        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(true))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
-        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull))
+        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(true))
+        - willPush: gitbriSet(umbri.F.willPush, dialectValueBool(true))
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSetup()
     shoulds:
@@ -101,6 +104,12 @@ GitComponent:
                     c.resultCommit != 0
                 then:
                     c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
+            7. Upon push failure:
+                if:
+                    c.recentField == F.resultPush &&
+                    c.resultPush != 0
+                then:
+                    c.error = "Could not push repository (libgit2 error \(c.resultPush))"
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -189,6 +198,7 @@ HGPComponent:
         - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
         - didClickCommit: gitSet(F.willCommit, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
+        - didClickPush: gitSet(F.willPush, true)
         - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
         - password: HGPVM.shared!.password = c.password

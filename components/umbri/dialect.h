@@ -41,12 +41,14 @@ typedef struct {
     int resultCommit;
     int resultInitGit;
     int resultPull;
+    int resultPush;
     int skipCertValidation;
     int username;
     int willClone;
     int willCommit;
     int willInitGit;
     int willPull;
+    int willPush;
 } DialectFields;
 
 extern const DialectFields F;
@@ -68,12 +70,14 @@ typedef struct {
     int resultCommit;
     int resultInitGit;
     int resultPull;
+    int resultPush;
     bool skipCertValidation;
     char* username;
     bool willClone;
     bool willCommit;
     bool willInitGit;
     bool willPull;
+    bool willPush;
 
     int recentField;
 } GitbriContext;
@@ -135,12 +139,14 @@ const DialectFields F = {
     .resultCommit = 14,
     .resultInitGit = 3,
     .resultPull = 12,
+    .resultPush = 17,
     .skipCertValidation = 9,
     .username = 10,
     .willClone = 11,
     .willCommit = 15,
     .willInitGit = 4,
     .willPull = 13,
+    .willPush = 18,
 };
 
 const char* dialectFString(int field) {
@@ -174,6 +180,9 @@ const char* dialectFString(int field) {
     if (field == F.resultPull) {
         return "resultPull";
     }
+    if (field == F.resultPush) {
+        return "resultPush";
+    }
     if (field == F.skipCertValidation) {
         return "skipCertValidation";
     }
@@ -191,6 +200,9 @@ const char* dialectFString(int field) {
     }
     if (field == F.willPull) {
         return "willPull";
+    }
+    if (field == F.willPush) {
+        return "willPush";
     }
     if (field == DIALECT_CONTEXT_RECENT_FIELD_NONE) {
         return "none";
@@ -280,6 +292,9 @@ DialectValue gitbriContextField(
     else if (field == F.resultPull) {
         return dialectValueInt(c->resultPull);
     }
+    else if (field == F.resultPush) {
+        return dialectValueInt(c->resultPush);
+    }
     else if (field == F.skipCertValidation) {
         return dialectValueBool(c->skipCertValidation);
     }
@@ -297,6 +312,9 @@ DialectValue gitbriContextField(
     }
     else if (field == F.willPull) {
         return dialectValueBool(c->willPull);
+    }
+    else if (field == F.willPush) {
+        return dialectValueBool(c->willPush);
     }
 
     return dialectValueString("unknown-field-name");
@@ -343,6 +361,9 @@ void gitbriContextSetField(
     else if (field == F.resultPull) {
         c->resultPull = value.as.integer;
     }
+    else if (field == F.resultPush) {
+        c->resultPush = value.as.integer;
+    }
     else if (field == F.skipCertValidation) {
         c->skipCertValidation = value.as.boolean;
     }
@@ -360,6 +381,9 @@ void gitbriContextSetField(
     }
     else if (field == F.willPull) {
         c->willPull = value.as.boolean;
+    }
+    else if (field == F.willPush) {
+        c->willPush = value.as.boolean;
     }
 }
 
@@ -414,6 +438,7 @@ void gitbriRegisterEffects(DialectController* ctrl) {
         {F.willCommit, gitbriWillCommit},
         {F.willInitGit, gitbriWillInitGit},
         {F.willPull, gitbriWillPull},
+        {F.willPush, gitbriWillPush},
     };
     dialectRegisterOneliners(ctrl, oneliners, sizeof(oneliners) / sizeof(oneliners[0]));
 }

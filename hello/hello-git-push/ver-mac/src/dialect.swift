@@ -149,6 +149,7 @@ public struct F {
     public static let resultClone = "resultClone"
     public static let resultCommit = "resultCommit"
     public static let resultPull = "resultPull"
+    public static let resultPush = "resultPush"
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
@@ -162,6 +163,7 @@ public struct F {
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willOpenLocalRepoDir = "willOpenLocalRepoDir"
     public static let willPull = "willPull"
+    public static let willPush = "willPush"
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
@@ -183,6 +185,7 @@ public struct GitContext: DialectContext {
     public var resultClone = Int()
     public var resultCommit = Int()
     public var resultPull = Int()
+    public var resultPush = Int()
     public var skipCertValidation = Bool()
     public var username = String()
     public var willAppendLogLine = Bool()
@@ -193,6 +196,7 @@ public struct GitContext: DialectContext {
     public var willCreateDstDir = Bool()
     public var willOpenLocalRepoDir = Bool()
     public var willPull = Bool()
+    public var willPush = Bool()
     public var willResolveDstDir = Bool()
     public var willSetupGit = Bool()
     public var willSync = Bool()
@@ -245,6 +249,9 @@ public struct GitContext: DialectContext {
         else if (name == "resultPull") {
             return resultPull as! T
         }
+        else if (name == "resultPush") {
+            return resultPush as! T
+        }
         else if (name == "skipCertValidation") {
             return skipCertValidation as! T
         }
@@ -274,6 +281,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willPull") {
             return willPull as! T
+        }
+        else if (name == "willPush") {
+            return willPush as! T
         }
         else if (name == "willResolveDstDir") {
             return willResolveDstDir as! T
@@ -337,6 +347,9 @@ public struct GitContext: DialectContext {
         else if (name == "resultPull") {
             resultPull = value as! Int
         }
+        else if (name == "resultPush") {
+            resultPush = value as! Int
+        }
         else if (name == "skipCertValidation") {
             skipCertValidation = value as! Bool
         }
@@ -366,6 +379,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willPull") {
             willPull = value as! Bool
+        }
+        else if (name == "willPush") {
+            willPush = value as! Bool
         }
         else if (name == "willResolveDstDir") {
             willResolveDstDir = value as! Bool
@@ -656,6 +672,16 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         c.resultCommit != 0
     {
         c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
+        c.recentField = F.error
+        return c
+    }
+
+    /* 7. Upon push failure */
+    if
+        c.recentField == F.resultPush &&
+        c.resultPush != 0
+    {
+        c.error = "Could not push repository (libgit2 error \(c.resultPush))"
         c.recentField = F.error
         return c
     }
@@ -1025,11 +1051,12 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willAppendLogLine, { (c: GitContext) in gitAppendLogLine(c.dstDir, F.didAppendLogLine) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
-        F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
-        F.willCommit, { (c: GitContext) in gitbriSet(umbri.F.willCommit, dialectValueBool(c.willCommit)) },
+        F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(true)) },
+        F.willCommit, { (c: GitContext) in gitbriSet(umbri.F.willCommit, dialectValueBool(true)) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
         F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
-        F.willPull, { (c: GitContext) in gitbriSet(umbri.F.willPull, dialectValueBool(c.willPull)) },
+        F.willPull, { (c: GitContext) in gitbriSet(umbri.F.willPull, dialectValueBool(true)) },
+        F.willPush, { (c: GitContext) in gitbriSet(umbri.F.willPush, dialectValueBool(true)) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
 
@@ -1042,6 +1069,7 @@ func hgpRegisterEffects(_ ctrl: DialectController) {
         F.didClickCommit, { (c: HGPContext) in gitSet(F.fileName, GIT_LOG_FILE) },
         F.didClickCommit, { (c: HGPContext) in gitSet(F.willCommit, true) },
         F.didClickOpenLocalRepoDir, { (c: HGPContext) in gitSet(F.willOpenLocalRepoDir, true) },
+        F.didClickPush, { (c: HGPContext) in gitSet(F.willPush, true) },
         F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },
         F.password, { (c: HGPContext) in HGPVM.shared!.password = c.password },
