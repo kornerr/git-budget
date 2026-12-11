@@ -5524,9 +5524,14 @@ Keep the C Git bridge organized by the responsibility of each header.
 | --- | --- |
 | `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
 | `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, release operation-local handles, and publish Dialect results. |
-| `gitbriAux.h` | Owns the private callback helpers and the native operation stages for pull and commit. |
+| `gitbriAux.h` | Owns the libgit2 callbacks, callback setup, and native operation stages for pull, commit, and push. |
 
 **Review check and exceptions**
+
+Use external linkage for every handwritten C function in the Git bridge.
+Omit `static` from function definitions and forward declarations, including
+libgit2 callbacks and helpers used only by `umbri.c`. Function-local data
+may use `static` storage, as `gitbriComponent()` does for its singleton.
 
 Trace every outcome through cleanup in the effect. Release owned
 libgit2 handles before publishing the Dialect result. If releasing a

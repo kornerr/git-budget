@@ -1,7 +1,7 @@
 #ifndef GITBRI_AUX_H
 #define GITBRI_AUX_H
 
-static int gitbriSkipCertValidation(
+int gitbriSkipCertValidation(
     git_cert* cert,
     int valid,
     const char* host,
@@ -103,7 +103,7 @@ int gitbriCommitWriteIndex(
     return rollback < 0 ? rollback : r;
 }
 
-static int gitbriCredentials(
+int gitbriCredentials(
     git_credential** out,
     const char* url,
     const char* usernameFromURL,
@@ -214,7 +214,7 @@ int gitbriPushRemote(
     return r;
 }
 
-static int gitbriPushUpdateReference(
+int gitbriPushUpdateReference(
     const char* ref,
     const char* status,
     void* payload
@@ -224,7 +224,7 @@ static int gitbriPushUpdateReference(
     return status ? GIT_EUSER : 0;
 }
 
-static void gitbriResetCallbacks(
+void gitbriResetCallbacks(
     git_remote_callbacks* callbacks,
     DialectContext* dc
 ) {
@@ -238,7 +238,7 @@ static void gitbriResetCallbacks(
     }
 }
 
-static int gitbriSkipCertValidation(
+int gitbriSkipCertValidation(
     git_cert* cert,
     int valid,
     const char* host,
