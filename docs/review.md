@@ -5523,8 +5523,7 @@ Keep the C Git bridge organized by the responsibility of each header.
 | Header | Responsibility |
 | --- | --- |
 | `gitbri.h` | Owns `GitbriComponent`, its controller accessor, and component logging. Includes the effect declarations. |
-| `gitbriVM.h` | Owns `GitbriVM` and the shared `gitbriVM()` accessor. Its fields follow R008 and R168. |
-| `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, clean up shared operation state, and publish Dialect results. |
+| `gitbriEffect.h` | Owns the declarations and definitions of the `gitbriWill*` effects. Group them alphabetically. The effects call the helpers, release operation-local handles, and publish Dialect results. |
 | `gitbriAux.h` | Owns the private callback helpers and the native operation stages for pull and commit. |
 
 **Review check and exceptions**
@@ -5532,16 +5531,18 @@ Keep the C Git bridge organized by the responsibility of each header.
 Trace every outcome through cleanup in the effect. Release owned
 libgit2 handles before publishing the Dialect result. If releasing a
 handle requires a second write to clear a VM field, keep the handle
-local. Verify that failed and repeated operations can reuse the VM.
+local. Verify that each invocation starts with fresh handles and that a
+failed operation releases everything it acquired.
 
 **Example** Pull and Commit each opened a repository into `vm->repo`
 and cleared that field in cleanup. Pull wrote `vm->head` through an
 output parameter and cleared it during cleanup. Each effect now owns
 its `repo` locally. Pull also owns `head` locally and keeps it alive
-through the last use of the borrowed `branch` name.
-[Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L63)
+through the last use of the borrowed `branch` name. The fetched target
+likewise owns the borrowed commit ID for the duration of the pull.
+[Commit effect](../components/gitbri/gitbriEffect.h#L27) · [Pull effect](../components/gitbri/gitbriEffect.h#L67)
 
-Keep the private helpers and VM implementation in the `umbri.c`
+Keep the private helpers in the `umbri.c`
 translation unit. Check that the effect declarations are visible to
 Dialect registration and that the Swift importer can read them with
 libgit2 types and implementation bodies confined to C. See R150, R152,
@@ -5553,7 +5554,8 @@ callbacks, effects, and pull logic. The refactor extracted three pull
 stages from `gitbriPull`, moved orchestration into `gitbriWillPull`, and
 reduced `GitbriPullState` to the fields shared across stages before
 renaming it `GitbriVM`. The effects and helpers then moved to their
-own headers. The commit stages use that same VM.
+own headers. Pull and Commit now pass their temporary handles directly
+between stages, so the bridge no longer needs a shared VM.
 
 ### R170 Cleanup jumps mark the end of C Git operation stages
 

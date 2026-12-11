@@ -1,8 +1,6 @@
 #ifndef GITBRI_AUX_H
 #define GITBRI_AUX_H
 
-#include "gitbriVM.h"
-
 static int gitbriSkipCertValidation(
     git_cert* cert,
     int valid,
@@ -23,65 +21,66 @@ int gitbriCommitParent(
 }
 
 int gitbriCommitPrepare(
-    GitbriVM* vm,
+    git_tree** tree,
     git_repository* repo,
+    const git_tree* base,
+    git_treebuilder* builder,
+    git_index* index,
     const char* fileName
 ) {
-    const git_index_entry* entry = git_index_get_bypath(vm->index, fileName, 0);
+    const git_index_entry* entry = git_index_get_bypath(index, fileName, 0);
     git_oid treeId;
-    int r = git_treebuilder_insert(NULL, vm->builder, fileName, &entry->id, entry->mode);
-    r = r < 0 ? r : git_treebuilder_write(&treeId, vm->builder);
-    if (r < 0 || (vm->base && git_oid_equal(&treeId, git_tree_id(vm->base)))) {
+    int r = git_treebuilder_insert(NULL, builder, fileName, &entry->id, entry->mode);
+    r = r < 0 ? r : git_treebuilder_write(&treeId, builder);
+    if (r < 0 || (base && git_oid_equal(&treeId, git_tree_id(base)))) {
         return r;
     }
-    r = git_tree_lookup(&vm->tree, repo, &treeId);
-    return r < 0 ? r : git_signature_default(&vm->signature, repo);
+    return git_tree_lookup(tree, repo, &treeId);
 }
 
 int gitbriCommitStageLog(
-    GitbriVM* vm,
+    git_index** index,
     git_repository* repo,
     const char* fileName
 ) {
-    int r;
-    // Build from HEAD so unrelated staged changes stay out of this commit
-    if (
-        (vm->parent && (r = git_commit_tree(&vm->base, vm->parent)) < 0) ||
-        (r = git_treebuilder_new(&vm->builder, repo, vm->base)) < 0 ||
-        (r = git_repository_index(&vm->index, repo)) < 0
-    ) {
-        return r;
-    }
-    return git_index_add_bypath(vm->index, fileName);
+    int r = git_repository_index(index, repo);
+    return r < 0 ? r : git_index_add_bypath(*index, fileName);
 }
 
 int gitbriCommitWrite(
-    const GitbriVM* vm,
+    git_reference** updated,
     git_repository* repo,
     const git_reference* head,
-    git_reference** updated
+    const git_commit* parent,
+    const git_tree* tree
 ) {
-    git_oid commitId;
-    const git_commit* parents[] = {vm->parent};
-    int r = git_commit_create(
-        &commitId,
-        repo,
-        NULL,
-        vm->signature,
-        vm->signature,
-        NULL,
-        "Append log entry",
-        vm->tree,
-        vm->parent ? 1 : 0,
-        parents
-    );
+    git_signature* signature = NULL;
+    int r = git_signature_default(&signature, repo);
     if (r < 0) {
         return r;
     }
-    const char* name = vm->parent ? git_reference_name(head) : git_reference_symbolic_target(head);
+    git_oid commitId;
+    const git_commit* parents[] = {parent};
+    r = git_commit_create(
+        &commitId,
+        repo,
+        NULL,
+        signature,
+        signature,
+        NULL,
+        "Append log entry",
+        tree,
+        parent ? 1 : 0,
+        parents
+    );
+    git_signature_free(signature);
+    if (r < 0) {
+        return r;
+    }
+    const char* name = parent ? git_reference_name(head) : git_reference_symbolic_target(head);
     const git_oid* previous = git_reference_target(head);
-    const char* message = vm->parent ? "commit: Append log entry" : "commit (initial): Append log entry";
-    return git_reference_create_matching(updated, repo, name, &commitId, vm->parent != NULL, previous, message);
+    const char* message = parent ? "commit: Append log entry" : "commit (initial): Append log entry";
+    return git_reference_create_matching(updated, repo, name, &commitId, parent != NULL, previous, message);
 }
 
 int gitbriCommitWriteIndex(
@@ -119,21 +118,20 @@ static int gitbriCredentials(
 }
 
 int gitbriPullCheckFastForward(
-    GitbriVM* vm,
+    git_transaction** transaction,
     git_repository* repo,
-    const git_reference* head,
+    const char* branch,
+    const git_oid* next,
     size_t* behind
 ) {
-    vm->branch = git_reference_name(head);
-    vm->next = git_object_id(vm->target);
     git_oid current;
     size_t ahead;
     int r;
     if (
-        (r = git_transaction_new(&vm->transaction, repo)) < 0 ||
-        (r = git_transaction_lock_ref(vm->transaction, vm->branch)) < 0 ||
-        (r = git_reference_name_to_id(&current, repo, vm->branch)) < 0 ||
-        (r = git_graph_ahead_behind(&ahead, behind, repo, &current, vm->next)) < 0
+        (r = git_transaction_new(transaction, repo)) < 0 ||
+        (r = git_transaction_lock_ref(*transaction, branch)) < 0 ||
+        (r = git_reference_name_to_id(&current, repo, branch)) < 0 ||
+        (r = git_graph_ahead_behind(&ahead, behind, repo, &current, next)) < 0
     ) {
         return r;
     }
@@ -144,22 +142,25 @@ int gitbriPullCheckFastForward(
 }
 
 int gitbriPullFastForward(
-    const GitbriVM* vm,
-    git_repository* repo
+    git_transaction* transaction,
+    git_repository* repo,
+    const char* branch,
+    const git_oid* next,
+    git_object* target
 ) {
     git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
     int r;
     if (
-        (r = git_transaction_set_target(vm->transaction, vm->branch, vm->next, NULL, "pull: fast-forward")) < 0 ||
-        (r = git_checkout_tree(repo, vm->target, &checkout)) < 0
+        (r = git_transaction_set_target(transaction, branch, next, NULL, "pull: fast-forward")) < 0 ||
+        (r = git_checkout_tree(repo, target, &checkout)) < 0
     ) {
         return r;
     }
-    return git_transaction_commit(vm->transaction);
+    return git_transaction_commit(transaction);
 }
 
 int gitbriPullFetch(
-    GitbriVM* vm,
+    git_object** target,
     git_repository* repo,
     git_reference** head,
     const git_fetch_options* options
@@ -175,7 +176,7 @@ int gitbriPullFetch(
         (r = git_remote_fetch(remote, NULL, options, NULL)) >= 0 &&
         (r = git_branch_upstream(&upstream, *head)) >= 0
     ) {
-        r = git_reference_peel(&vm->target, upstream, GIT_OBJECT_COMMIT);
+        r = git_reference_peel(target, upstream, GIT_OBJECT_COMMIT);
     }
     git_remote_free(remote);
     git_reference_free(upstream);

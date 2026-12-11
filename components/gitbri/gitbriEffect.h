@@ -26,35 +26,34 @@ void gitbriWillClone(DialectContext* dc) {
 
 void gitbriWillCommit(DialectContext* dc) {
     var c = (const GitbriContext*)dc;
-    var vm = gitbriVM();
     git_repository* repo = NULL;
     git_reference* head = NULL;
     git_reference* updated = NULL;
+    git_commit* parent = NULL;
+    git_tree* base = NULL;
+    git_treebuilder* builder = NULL;
+    git_index* index = NULL;
+    git_tree* tree = NULL;
     int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
     r = r >= 0 && git_repository_state(repo) != GIT_REPOSITORY_STATE_NONE ? GIT_EUNMERGED : r;
-    r = r >= 0 ? gitbriCommitParent(&vm->parent, &head, repo) : r;
-    r = r >= 0 ? gitbriCommitStageLog(vm, repo, c->fileName) : r;
-    r = r >= 0 ? gitbriCommitPrepare(vm, repo, c->fileName) : r;
-    // An unchanged commit tree leaves vm->tree empty
-    r = r >= 0 && vm->tree ? gitbriCommitWrite(vm, repo, head, &updated) : r;
-    r = r >= 0 && updated ? gitbriCommitWriteIndex(vm->index, head, updated) : r;
+    r = r >= 0 ? gitbriCommitParent(&parent, &head, repo) : r;
+    // Build from HEAD so unrelated staged changes stay out of this commit
+    r = r >= 0 && parent ? git_commit_tree(&base, parent) : r;
+    r = r >= 0 ? git_treebuilder_new(&builder, repo, base) : r;
+    r = r >= 0 ? gitbriCommitStageLog(&index, repo, c->fileName) : r;
+    r = r >= 0 ? gitbriCommitPrepare(&tree, repo, base, builder, index, c->fileName) : r;
+    // An unchanged commit tree leaves tree empty
+    r = r >= 0 && tree ? gitbriCommitWrite(&updated, repo, head, parent, tree) : r;
+    r = r >= 0 && updated ? gitbriCommitWriteIndex(index, head, updated) : r;
 
     git_reference_free(updated);
     git_reference_free(head);
-    git_signature_free(vm->signature);
-    git_tree_free(vm->tree);
-    git_treebuilder_free(vm->builder);
-    git_index_free(vm->index);
-    git_tree_free(vm->base);
-    git_commit_free(vm->parent);
+    git_tree_free(tree);
+    git_treebuilder_free(builder);
+    git_index_free(index);
+    git_tree_free(base);
+    git_commit_free(parent);
     git_repository_free(repo);
-
-    vm->base = NULL;
-    vm->builder = NULL;
-    vm->index = NULL;
-    vm->parent = NULL;
-    vm->signature = NULL;
-    vm->tree = NULL;
 
     gitbriSet(F.resultCommit, dialectValueInt(r));
 }
@@ -70,24 +69,22 @@ void gitbriWillPull(DialectContext* dc) {
     git_fetch_options options = GIT_FETCH_OPTIONS_INIT;
     gitbriResetCallbacks(&options.callbacks, dc);
 
-    var vm = gitbriVM();
     git_repository* repo = NULL;
     git_reference* head = NULL;
+    git_object* target = NULL;
+    git_transaction* transaction = NULL;
     size_t behind = 0;
     int r = git_repository_open_ext(&repo, c->dstDir, GIT_REPOSITORY_OPEN_NO_SEARCH, NULL);
-    r = r >= 0 ? gitbriPullFetch(vm, repo, &head, &options) : r;
-    r = r >= 0 ? gitbriPullCheckFastForward(vm, repo, head, &behind) : r;
-    r = r >= 0 && behind > 0 ? gitbriPullFastForward(vm, repo) : r;
+    r = r >= 0 ? gitbriPullFetch(&target, repo, &head, &options) : r;
+    const char* branch = r >= 0 ? git_reference_name(head) : NULL;
+    const git_oid* next = r >= 0 ? git_object_id(target) : NULL;
+    r = r >= 0 ? gitbriPullCheckFastForward(&transaction, repo, branch, next, &behind) : r;
+    r = r >= 0 && behind > 0 ? gitbriPullFastForward(transaction, repo, branch, next, target) : r;
 
-    git_transaction_free(vm->transaction);
-    git_object_free(vm->target);
+    git_transaction_free(transaction);
+    git_object_free(target);
     git_reference_free(head);
     git_repository_free(repo);
-
-    vm->target = NULL;
-    vm->transaction = NULL;
-    vm->branch = NULL;
-    vm->next = NULL;
 
     gitbriSet(F.resultPull, dialectValueInt(r));
 }
