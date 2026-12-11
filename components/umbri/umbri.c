@@ -3,6 +3,7 @@
 #include <git2.h>
 #include <limits.h>
 #include <stdio.h>
+#include <time.h>
 
 #define var __auto_type
 #include "gitbriAux.h"

@@ -1,0 +1,289 @@
+version: 4
+
+output:
+    ver-mac/src/dialect.swift:
+        type: swift
+
+GitContext:
+    type: context
+    fields:
+        didAppendLogLine: Bool
+        didCreateDstDir: Bool
+        didLaunch: Bool
+        didOpenLocalRepoDir: Bool
+        didSetup: Bool
+        dstDir: String
+        error: String
+        fileName: String
+        hasDstDir: Bool
+        isDstDirEmpty: Bool
+        password: String
+        repository: String
+        resultClone: Int
+        resultCommit: Int
+        resultPull: Int
+        resultPush: Int
+        skipCertValidation: Bool
+        username: String
+        willAppendLogLine: Bool
+        willCheckDstDir: Bool
+        willCheckIfDstDirEmpty: Bool
+        willClone: Bool
+        willCommit: Bool
+        willCreateDstDir: Bool
+        willOpenLocalRepoDir: Bool
+        willPull: Bool
+        willPush: Bool
+        willResolveDstDir: Bool
+        willSetupGit: Bool
+        willSync: Bool
+
+GitComponent:
+    type: component
+    oneliners:
+        - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
+        - error: gitReportError(c.error)
+        - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))
+        - password: gitbriSet(umbri.F.password, dialectValueString(c.password))
+        - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
+        - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
+        - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
+        - willCheckDstDir: gitCheckDstDir(c.dstDir)
+        - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
+        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(true))
+        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(true))
+        - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
+        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(true))
+        - willPush: gitbriSet(umbri.F.willPush, dialectValueBool(true))
+        - willResolveDstDir: gitResolveDstDir()
+        - willSetupGit: gitSetup()
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+        error:
+            1. Upon dst dir creation failure:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    !c.didCreateDstDir
+                then:
+                    c.error = "Could not create destination directory"
+            2. Upon clone failure:
+                if:
+                    c.recentField == F.resultClone &&
+                    c.resultClone != 0
+                then:
+                    c.error = "Could not clone repository (libgit2 error \(c.resultClone))"
+            3. Upon pull failure:
+                if:
+                    c.recentField == F.resultPull &&
+                    c.resultPull != 0
+                then:
+                    c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
+            4. Upon log append failure:
+                if:
+                    c.recentField == F.didAppendLogLine &&
+                    !c.didAppendLogLine
+                then:
+                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+            5. Upon opening the local repository directory failing:
+                if:
+                    c.recentField == F.didOpenLocalRepoDir &&
+                    !c.didOpenLocalRepoDir
+                then:
+                    c.error = "Could not open the local repository directory"
+            6. Upon commit failure:
+                if:
+                    c.recentField == F.resultCommit &&
+                    c.resultCommit != 0
+                then:
+                    c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
+            7. Upon push failure:
+                if:
+                    c.recentField == F.resultPush &&
+                    c.resultPush != 0
+                then:
+                    c.error = "Could not push repository (libgit2 error \(c.resultPush))"
+        willCheckDstDir:
+            1. Upon sync:
+                if:
+                    c.recentField == F.willSync
+                then:
+                    c.willCheckDstDir = true
+            2. Upon dst dir creation:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    c.didCreateDstDir
+                then:
+                    c.willCheckDstDir = true
+        willCheckIfDstDirEmpty:
+            1. Upon having dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    c.hasDstDir
+                then:
+                    c.willCheckIfDstDirEmpty = true
+        willClone:
+            1. If dst dir is empty:
+                if:
+                    c.recentField == F.isDstDirEmpty &&
+                    c.isDstDirEmpty
+                then:
+                    c.willClone = true
+        willCreateDstDir:
+            1. Upon no dst dir:
+                if:
+                    c.recentField == F.hasDstDir &&
+                    !c.hasDstDir
+                then:
+                    c.willCreateDstDir = true
+        willPull:
+            1. After the directory check reports false:
+                if:
+                    c.recentField == F.isDstDirEmpty &&
+                    !c.isDstDirEmpty
+                then:
+                    c.willPull = true
+        willResolveDstDir:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willResolveDstDir = true
+        willSetupGit:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willSetupGit = true
+
+HFBContext:
+    type: context
+    fields:
+        didClickAddLine: Bool
+        didClickCommit: Bool
+        didClickOpenLocalRepoDir: Bool
+        didClickPush: Bool
+        didClickSave: Bool
+        didClickSync: Bool
+        didLaunch: Bool
+        didSetup: Bool
+        inputPassword: String
+        inputRepository: String
+        inputSidebarItemId: Int
+        inputSkipCertValidation: Bool
+        inputUsername: String
+        loadedPassword: String
+        loadedRepository: String
+        loadedSkipCertValidation: Bool
+        loadedUsername: String
+        password: String
+        repository: String
+        selectedSidebarItemId: Int
+        sidebarItems: [String]
+        skipCertValidation: Bool
+        username: String
+        willLoadRepoDetails: Bool
+
+HFBComponent:
+    type: component
+    oneliners:
+        - didClickAddLine: gitSet(F.willAppendLogLine, true)
+        - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
+        - didClickCommit: gitSet(F.willCommit, true)
+        - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
+        - didClickPush: gitSet(F.willPush, true)
+        - didClickSave: hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
+        - didClickSync: gitSet(F.willSync, true)
+        - password: HFBVM.shared!.password = c.password
+        - password: gitSet(F.password, c.password)
+        - repository: HFBVM.shared!.repository = c.repository
+        - repository: gitSet(F.repository, c.repository)
+        - selectedSidebarItemId: HFBVM.shared!.selectedSidebarItemId = c.selectedSidebarItemId
+        - sidebarItems: HFBVM.shared!.sidebarItems = c.sidebarItems
+        - skipCertValidation: HFBVM.shared!.skipCertValidation = c.skipCertValidation
+        - skipCertValidation: gitSet(F.skipCertValidation, c.skipCertValidation)
+        - username: HFBVM.shared!.username = c.username
+        - username: gitSet(F.username, c.username)
+        - willLoadRepoDetails: hfbLoadRepoDetails()
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+        password:
+            1. Upon editing the password:
+                if:
+                    c.recentField == F.inputPassword
+                then:
+                    c.password = c.inputPassword
+            2. Upon loading the password:
+                if:
+                    c.recentField == F.loadedPassword
+                then:
+                    c.password = c.loadedPassword
+        repository:
+            1. Upon editing the repository location:
+                if:
+                    c.recentField == F.inputRepository
+                then:
+                    c.repository = c.inputRepository
+            2. Upon loading the repository location:
+                if:
+                    c.recentField == F.loadedRepository
+                then:
+                    c.repository = c.loadedRepository
+        selectedSidebarItemId:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.selectedSidebarItemId = 0
+            2. Upon user selection:
+                if:
+                    c.recentField == F.inputSidebarItemId
+                then:
+                    c.selectedSidebarItemId = c.inputSidebarItemId
+        sidebarItems:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.sidebarItems = HFB_SIDEBAR_ITEMS
+        skipCertValidation:
+            1. Upon toggling certificate validation:
+                if:
+                    c.recentField == F.inputSkipCertValidation
+                then:
+                    c.skipCertValidation = c.inputSkipCertValidation
+            2. Upon loading the certificate validation setting:
+                if:
+                    c.recentField == F.loadedSkipCertValidation
+                then:
+                    c.skipCertValidation = c.loadedSkipCertValidation
+        username:
+            1. Upon editing the username:
+                if:
+                    c.recentField == F.inputUsername
+                then:
+                    c.username = c.inputUsername
+            2. Upon loading the username:
+                if:
+                    c.recentField == F.loadedUsername
+                then:
+                    c.username = c.loadedUsername
+        willLoadRepoDetails:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.willLoadRepoDetails = true
