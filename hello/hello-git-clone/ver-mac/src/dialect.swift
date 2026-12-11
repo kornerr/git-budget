@@ -939,7 +939,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.username, { (c: GitContext) in gitbriSet(umbri.F.username, dialectValueString(c.username)) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
-        F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(c.willClone)) },
+        F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(true)) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitSetup() },
