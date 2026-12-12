@@ -14,12 +14,41 @@ struct FBView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                yesterdaySection
+                reportedSection
                 weekBudgetSection
             }
                 .frame(maxWidth: 640)
                 .padding(40)
                 .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var reportedSection: some View {
+        HFBSettingsSection("Reported") {
+            HFBSettingsRow("Date") {
+                TextField("dd.MM", text: Binding(
+                    get: { vm.reportedDate },
+                    set: { fbSet(F.inputReportedDate, $0) }
+                ))
+                    .cuiAccessibilityLabel("Date")
+            }
+            Divider()
+            HFBSettingsRow("Sum before the reported date") {
+                CUIFloatField("Sum before the reported date", value: Binding(
+                    get: { vm.sumBeforeReportedDate },
+                    set: { fbSet(F.inputSumBeforeReportedDate, $0) }
+                ))
+            }
+            Divider()
+            HFBSettingsRow("Spent on the reported date") {
+                CUIFloatField("Spent on the reported date", value: Binding(
+                    get: { vm.spentOnReportedDate },
+                    set: { fbSet(F.inputSpentOnReportedDate, $0) }
+                ))
+            }
+            Divider()
+            Text(vm.reportedDetails.isEmpty ? "No details available" : vm.reportedDetails)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         }
     }
 
@@ -38,35 +67,6 @@ struct FBView: View {
                     set: { fbSet(F.inputWeekEndBudget, $0) }
                 ))
             }
-        }
-    }
-
-    private var yesterdaySection: some View {
-        HFBSettingsSection("Yesterday") {
-            HFBSettingsRow("Date") {
-                TextField("YYYY-MM-DD", text: Binding(
-                    get: { vm.yesterdayDate },
-                    set: { fbSet(F.inputYesterdayDate, $0) }
-                ))
-                    .cuiAccessibilityLabel("Date")
-            }
-            Divider()
-            HFBSettingsRow("Left before yesterday") {
-                CUIFloatField("Left before yesterday", value: Binding(
-                    get: { vm.leftBeforeYesterday },
-                    set: { fbSet(F.inputLeftBeforeYesterday, $0) }
-                ))
-            }
-            Divider()
-            HFBSettingsRow("Spent yesterday") {
-                CUIFloatField("Spent yesterday", value: Binding(
-                    get: { vm.spentYesterday },
-                    set: { fbSet(F.inputSpentYesterday, $0) }
-                ))
-            }
-            Divider()
-            Text(vm.yesterdayDetails.isEmpty ? "No details available" : vm.yesterdayDetails)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         }
     }
 }

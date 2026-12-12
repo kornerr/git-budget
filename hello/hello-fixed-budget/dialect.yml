@@ -7,40 +7,46 @@ output:
 FBContext:
     type: context
     fields:
-        inputLeftBeforeYesterday: Float
-        inputSpentYesterday: Float
+        inputReportedDate: String
+        inputSpentOnReportedDate: Float
+        inputSumBeforeReportedDate: Float
         inputWeekEndBudget: Float
         inputWorkWeekBudget: Float
-        inputYesterdayDate: String
-        leftBeforeYesterday: Float
-        spentYesterday: Float
+        reportedDate: String
+        reportedDetails: String
+        spentOnReportedDate: Float
+        sumBeforeReportedDate: Float
         weekEndBudget: Float
         workWeekBudget: Float
-        yesterdayDate: String
-        yesterdayDetails: String
 
 FBComponent:
     type: component
     oneliners:
-        - leftBeforeYesterday: FBVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday
-        - spentYesterday: FBVM.shared!.spentYesterday = c.spentYesterday
+        - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
+        - reportedDetails: FBVM.shared!.reportedDetails = c.reportedDetails
+        - spentOnReportedDate: FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate
+        - sumBeforeReportedDate: FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate
         - weekEndBudget: FBVM.shared!.weekEndBudget = c.weekEndBudget
         - workWeekBudget: FBVM.shared!.workWeekBudget = c.workWeekBudget
-        - yesterdayDate: FBVM.shared!.yesterdayDate = c.yesterdayDate
-        - yesterdayDetails: FBVM.shared!.yesterdayDetails = c.yesterdayDetails
     shoulds:
-        leftBeforeYesterday:
-            1. Upon editing the amount left before yesterday:
+        reportedDate:
+            1. Upon editing the date:
                 if:
-                    c.recentField == F.inputLeftBeforeYesterday
+                    c.recentField == F.inputReportedDate
                 then:
-                    c.leftBeforeYesterday = c.inputLeftBeforeYesterday
-        spentYesterday:
-            1. Upon editing the amount spent yesterday:
+                    c.reportedDate = c.inputReportedDate
+        spentOnReportedDate:
+            1. Upon editing the amount spent on the reported date:
                 if:
-                    c.recentField == F.inputSpentYesterday
+                    c.recentField == F.inputSpentOnReportedDate
                 then:
-                    c.spentYesterday = c.inputSpentYesterday
+                    c.spentOnReportedDate = c.inputSpentOnReportedDate
+        sumBeforeReportedDate:
+            1. Upon editing the sum before the reported date:
+                if:
+                    c.recentField == F.inputSumBeforeReportedDate
+                then:
+                    c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
         weekEndBudget:
             1. Upon editing the week end budget:
                 if:
@@ -53,12 +59,6 @@ FBComponent:
                     c.recentField == F.inputWorkWeekBudget
                 then:
                     c.workWeekBudget = c.inputWorkWeekBudget
-        yesterdayDate:
-            1. Upon editing the date:
-                if:
-                    c.recentField == F.inputYesterdayDate
-                then:
-                    c.yesterdayDate = c.inputYesterdayDate
 
 GitContext:
     type: context
