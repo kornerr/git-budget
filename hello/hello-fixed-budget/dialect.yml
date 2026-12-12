@@ -11,10 +11,12 @@ FBContext:
         inputSpentYesterday: Float
         inputWeekEndBudget: Float
         inputWorkWeekBudget: Float
+        inputYesterdayDate: String
         leftBeforeYesterday: Float
         spentYesterday: Float
         weekEndBudget: Float
         workWeekBudget: Float
+        yesterdayDate: String
         yesterdayDetails: String
 
 FBComponent:
@@ -24,6 +26,7 @@ FBComponent:
         - spentYesterday: FBVM.shared!.spentYesterday = c.spentYesterday
         - weekEndBudget: FBVM.shared!.weekEndBudget = c.weekEndBudget
         - workWeekBudget: FBVM.shared!.workWeekBudget = c.workWeekBudget
+        - yesterdayDate: FBVM.shared!.yesterdayDate = c.yesterdayDate
         - yesterdayDetails: FBVM.shared!.yesterdayDetails = c.yesterdayDetails
     shoulds:
         leftBeforeYesterday:
@@ -50,6 +53,12 @@ FBComponent:
                     c.recentField == F.inputWorkWeekBudget
                 then:
                     c.workWeekBudget = c.inputWorkWeekBudget
+        yesterdayDate:
+            1. Upon editing the date:
+                if:
+                    c.recentField == F.inputYesterdayDate
+                then:
+                    c.yesterdayDate = c.inputYesterdayDate
 
 GitContext:
     type: context

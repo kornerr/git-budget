@@ -143,6 +143,7 @@ public struct F {
     public static let inputUsername = "inputUsername"
     public static let inputWeekEndBudget = "inputWeekEndBudget"
     public static let inputWorkWeekBudget = "inputWorkWeekBudget"
+    public static let inputYesterdayDate = "inputYesterdayDate"
     public static let isDstDirEmpty = "isDstDirEmpty"
     public static let leftBeforeYesterday = "leftBeforeYesterday"
     public static let loadedPassword = "loadedPassword"
@@ -175,6 +176,7 @@ public struct F {
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
     public static let workWeekBudget = "workWeekBudget"
+    public static let yesterdayDate = "yesterdayDate"
     public static let yesterdayDetails = "yesterdayDetails"
 
 }
@@ -183,10 +185,12 @@ public struct FBContext: DialectContext {
     public var inputSpentYesterday = Float()
     public var inputWeekEndBudget = Float()
     public var inputWorkWeekBudget = Float()
+    public var inputYesterdayDate = String()
     public var leftBeforeYesterday = Float()
     public var spentYesterday = Float()
     public var weekEndBudget = Float()
     public var workWeekBudget = Float()
+    public var yesterdayDate = String()
     public var yesterdayDetails = String()
 
     public var recentField = ""
@@ -204,6 +208,9 @@ public struct FBContext: DialectContext {
         else if (name == "inputWorkWeekBudget") {
             return inputWorkWeekBudget as! T
         }
+        else if (name == "inputYesterdayDate") {
+            return inputYesterdayDate as! T
+        }
         else if (name == "leftBeforeYesterday") {
             return leftBeforeYesterday as! T
         }
@@ -215,6 +222,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "workWeekBudget") {
             return workWeekBudget as! T
+        }
+        else if (name == "yesterdayDate") {
+            return yesterdayDate as! T
         }
         else if (name == "yesterdayDetails") {
             return yesterdayDetails as! T
@@ -239,6 +249,9 @@ public struct FBContext: DialectContext {
         else if (name == "inputWorkWeekBudget") {
             inputWorkWeekBudget = value as! Float
         }
+        else if (name == "inputYesterdayDate") {
+            inputYesterdayDate = value as! String
+        }
         else if (name == "leftBeforeYesterday") {
             leftBeforeYesterday = value as! Float
         }
@@ -250,6 +263,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "workWeekBudget") {
             workWeekBudget = value as! Float
+        }
+        else if (name == "yesterdayDate") {
+            yesterdayDate = value as! String
         }
         else if (name == "yesterdayDetails") {
             yesterdayDetails = value as! String
@@ -759,6 +775,23 @@ func fbShouldResetWorkWeekBudget(_ c: FBContext) -> FBContext {
     return c
 }
 
+func fbShouldResetYesterdayDate(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the date */
+    if
+        c.recentField == F.inputYesterdayDate
+    {
+        c.yesterdayDate = c.inputYesterdayDate
+        c.recentField = F.yesterdayDate
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     var c = c
 
@@ -1176,6 +1209,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetSpentYesterday,
         fbShouldResetWeekEndBudget,
         fbShouldResetWorkWeekBudget,
+        fbShouldResetYesterdayDate,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! FBContext) }
@@ -1221,6 +1255,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
         F.spentYesterday, { (c: FBContext) in FBVM.shared!.spentYesterday = c.spentYesterday },
         F.weekEndBudget, { (c: FBContext) in FBVM.shared!.weekEndBudget = c.weekEndBudget },
         F.workWeekBudget, { (c: FBContext) in FBVM.shared!.workWeekBudget = c.workWeekBudget },
+        F.yesterdayDate, { (c: FBContext) in FBVM.shared!.yesterdayDate = c.yesterdayDate },
         F.yesterdayDetails, { (c: FBContext) in FBVM.shared!.yesterdayDetails = c.yesterdayDetails },
 
     ])

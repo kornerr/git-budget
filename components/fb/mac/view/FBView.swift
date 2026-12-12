@@ -43,6 +43,14 @@ struct FBView: View {
 
     private var yesterdaySection: some View {
         HFBSettingsSection("Yesterday") {
+            HFBSettingsRow("Date") {
+                TextField("YYYY-MM-DD", text: Binding(
+                    get: { vm.yesterdayDate },
+                    set: { fbSet(F.inputYesterdayDate, $0) }
+                ))
+                    .cuiAccessibilityLabel("Date")
+            }
+            Divider()
             HFBSettingsRow("Left before yesterday") {
                 CUIFloatField("Left before yesterday", value: Binding(
                     get: { vm.leftBeforeYesterday },
