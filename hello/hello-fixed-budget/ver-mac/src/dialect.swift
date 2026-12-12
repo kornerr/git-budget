@@ -135,16 +135,23 @@ public struct F {
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
     public static let inputPassword = "inputPassword"
+    public static let inputReportedDate = "inputReportedDate"
     public static let inputRepository = "inputRepository"
     public static let inputSidebarItemId = "inputSidebarItemId"
     public static let inputSkipCertValidation = "inputSkipCertValidation"
+    public static let inputSpentOnReportedDate = "inputSpentOnReportedDate"
+    public static let inputSumBeforeReportedDate = "inputSumBeforeReportedDate"
     public static let inputUsername = "inputUsername"
+    public static let inputWeekEndBudget = "inputWeekEndBudget"
+    public static let inputWorkWeekBudget = "inputWorkWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
     public static let loadedUsername = "loadedUsername"
     public static let password = "password"
+    public static let reportedDate = "reportedDate"
+    public static let reportedDetails = "reportedDetails"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
     public static let resultCommit = "resultCommit"
@@ -153,7 +160,10 @@ public struct F {
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
+    public static let spentOnReportedDate = "spentOnReportedDate"
+    public static let sumBeforeReportedDate = "sumBeforeReportedDate"
     public static let username = "username"
+    public static let weekEndBudget = "weekEndBudget"
     public static let willAppendLogLine = "willAppendLogLine"
     public static let willCheckDstDir = "willCheckDstDir"
     public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
@@ -167,8 +177,125 @@ public struct F {
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
+    public static let workWeekBudget = "workWeekBudget"
+    public static let yesterdayDate = "yesterdayDate"
 
 }
+public struct FBContext: DialectContext {
+    public var didLaunch = Bool()
+    public var didSetup = Bool()
+    public var inputReportedDate = String()
+    public var inputSpentOnReportedDate = Float()
+    public var inputSumBeforeReportedDate = Float()
+    public var inputWeekEndBudget = Float()
+    public var inputWorkWeekBudget = Float()
+    public var reportedDate = String()
+    public var reportedDetails = String()
+    public var spentOnReportedDate = Float()
+    public var sumBeforeReportedDate = Float()
+    public var weekEndBudget = Float()
+    public var workWeekBudget = Float()
+    public var yesterdayDate = String()
+
+    public var recentField = ""
+
+    public func field<T>(_ name: String) -> T {
+        if (name == "didLaunch") {
+            return didLaunch as! T
+        }
+        else if (name == "didSetup") {
+            return didSetup as! T
+        }
+        else if (name == "inputReportedDate") {
+            return inputReportedDate as! T
+        }
+        else if (name == "inputSpentOnReportedDate") {
+            return inputSpentOnReportedDate as! T
+        }
+        else if (name == "inputSumBeforeReportedDate") {
+            return inputSumBeforeReportedDate as! T
+        }
+        else if (name == "inputWeekEndBudget") {
+            return inputWeekEndBudget as! T
+        }
+        else if (name == "inputWorkWeekBudget") {
+            return inputWorkWeekBudget as! T
+        }
+        else if (name == "reportedDate") {
+            return reportedDate as! T
+        }
+        else if (name == "reportedDetails") {
+            return reportedDetails as! T
+        }
+        else if (name == "spentOnReportedDate") {
+            return spentOnReportedDate as! T
+        }
+        else if (name == "sumBeforeReportedDate") {
+            return sumBeforeReportedDate as! T
+        }
+        else if (name == "weekEndBudget") {
+            return weekEndBudget as! T
+        }
+        else if (name == "workWeekBudget") {
+            return workWeekBudget as! T
+        }
+        else if (name == "yesterdayDate") {
+            return yesterdayDate as! T
+        }
+
+        return "unknown-field-name" as! T
+    }
+
+    public mutating func setField(
+        _ name: String,
+        _ value: Any
+    ) {
+        if (name == "didLaunch") {
+            didLaunch = value as! Bool
+        }
+        else if (name == "didSetup") {
+            didSetup = value as! Bool
+        }
+        else if (name == "inputReportedDate") {
+            inputReportedDate = value as! String
+        }
+        else if (name == "inputSpentOnReportedDate") {
+            inputSpentOnReportedDate = value as! Float
+        }
+        else if (name == "inputSumBeforeReportedDate") {
+            inputSumBeforeReportedDate = value as! Float
+        }
+        else if (name == "inputWeekEndBudget") {
+            inputWeekEndBudget = value as! Float
+        }
+        else if (name == "inputWorkWeekBudget") {
+            inputWorkWeekBudget = value as! Float
+        }
+        else if (name == "reportedDate") {
+            reportedDate = value as! String
+        }
+        else if (name == "reportedDetails") {
+            reportedDetails = value as! String
+        }
+        else if (name == "spentOnReportedDate") {
+            spentOnReportedDate = value as! Float
+        }
+        else if (name == "sumBeforeReportedDate") {
+            sumBeforeReportedDate = value as! Float
+        }
+        else if (name == "weekEndBudget") {
+            weekEndBudget = value as! Float
+        }
+        else if (name == "workWeekBudget") {
+            workWeekBudget = value as! Float
+        }
+        else if (name == "yesterdayDate") {
+            yesterdayDate = value as! String
+        }
+
+    }
+}
+
 public struct GitContext: DialectContext {
     public var didAppendLogLine = Bool()
     public var didCreateDstDir = Bool()
@@ -581,6 +708,13 @@ public struct HFBContext: DialectContext {
     }
 }
 
+public func fbSet(
+    _ key: String,
+    _ value: Any
+) {
+    FBComponent.singleton!.ctrl.set(key, value)
+}
+
 public func gitSet(
     _ key: String,
     _ value: Any
@@ -593,6 +727,118 @@ public func hfbSet(
     _ value: Any
 ) {
     HFBComponent.singleton!.ctrl.set(key, value)
+}
+
+func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Only once during the first setup */
+    if
+        c.recentField == F.didSetup &&
+        c.didLaunch == false
+    {
+        c.didLaunch = true
+        c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetReportedDate(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the date by user */
+    if
+        c.recentField == F.inputReportedDate
+    {
+        c.reportedDate = c.inputReportedDate
+        c.recentField = F.reportedDate
+        return c
+    }
+
+    /* 2. Upon yesterday date availability */
+    if
+        c.recentField == F.yesterdayDate
+    {
+        c.reportedDate = c.yesterdayDate
+        c.recentField = F.reportedDate
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetSpentOnReportedDate(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the amount spent on the reported date */
+    if
+        c.recentField == F.inputSpentOnReportedDate
+    {
+        c.spentOnReportedDate = c.inputSpentOnReportedDate
+        c.recentField = F.spentOnReportedDate
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetSumBeforeReportedDate(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the sum before the reported date */
+    if
+        c.recentField == F.inputSumBeforeReportedDate
+    {
+        c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
+        c.recentField = F.sumBeforeReportedDate
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetWeekEndBudget(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the week end budget */
+    if
+        c.recentField == F.inputWeekEndBudget
+    {
+        c.weekEndBudget = c.inputWeekEndBudget
+        c.recentField = F.weekEndBudget
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetWorkWeekBudget(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the work week budget */
+    if
+        c.recentField == F.inputWorkWeekBudget
+    {
+        c.workWeekBudget = c.inputWorkWeekBudget
+        c.recentField = F.workWeekBudget
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
 }
 
 func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
@@ -1006,6 +1252,20 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
     return c
 }
 
+func fbRegisterShoulds(_ ctrl: DialectController) {
+    [
+        fbShouldResetDidLaunch,
+        fbShouldResetReportedDate,
+        fbShouldResetSpentOnReportedDate,
+        fbShouldResetSumBeforeReportedDate,
+        fbShouldResetWeekEndBudget,
+        fbShouldResetWorkWeekBudget,
+
+    ].forEach { f in
+        ctrl.registerFunction { c in f(c as! FBContext) }
+    }
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -1037,6 +1297,19 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HFBContext) }
     }
+}
+
+func fbRegisterEffects(_ ctrl: DialectController) {
+    let _: FBContext? = registerOneliners(ctrl, [
+        F.didLaunch, { (c: FBContext) in fbReportYesterday() },
+        F.reportedDate, { (c: FBContext) in FBVM.shared!.reportedDate = c.reportedDate },
+        F.reportedDetails, { (c: FBContext) in FBVM.shared!.reportedDetails = c.reportedDetails },
+        F.spentOnReportedDate, { (c: FBContext) in FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate },
+        F.sumBeforeReportedDate, { (c: FBContext) in FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate },
+        F.weekEndBudget, { (c: FBContext) in FBVM.shared!.weekEndBudget = c.weekEndBudget },
+        F.workWeekBudget, { (c: FBContext) in FBVM.shared!.workWeekBudget = c.workWeekBudget },
+
+    ])
 }
 
 func gitRegisterEffects(_ ctrl: DialectController) {

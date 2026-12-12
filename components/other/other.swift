@@ -42,3 +42,11 @@ func otherWriteFile(
 ) -> Bool {
     (try? content.write(toFile: path, atomically: true, encoding: .utf8)) != nil
 }
+
+/// Return yesterday's date in dd.MM format
+func otherYesterdayDate() -> String {
+    let cal = Calendar.current
+    let yesterday = cal.date(byAdding: .day, value: -1, to: Date())!
+    let parts = cal.dateComponents([.day, .month], from: yesterday)
+    return String(format: "%02d.%02d", parts.day!, parts.month!)
+}

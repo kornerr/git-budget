@@ -6,7 +6,10 @@ struct HFBApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HFBView(appDelegate.impl.hfbVM)
+            HFBView(
+                FBView(appDelegate.impl.fbVM),
+                appDelegate.impl.hfbVM
+            )
         }
     }
 }

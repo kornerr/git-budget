@@ -7,7 +7,10 @@ struct HFBApp: App {
 
     var body: some Scene {
         WindowGroup("Hello fixed budget") {
-            HFBView(delegate.impl.hfbVM)
+            HFBView(
+                FBView(delegate.impl.fbVM),
+                delegate.impl.hfbVM
+            )
                 .onAppear {
                     delegate.setup()
                 }

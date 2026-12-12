@@ -4,6 +4,78 @@ output:
     ver-mac/src/dialect.swift:
         type: swift
 
+FBContext:
+    type: context
+    fields:
+        didLaunch: Bool
+        didSetup: Bool
+        inputReportedDate: String
+        inputSpentOnReportedDate: Float
+        inputSumBeforeReportedDate: Float
+        inputWeekEndBudget: Float
+        inputWorkWeekBudget: Float
+        reportedDate: String
+        reportedDetails: String
+        spentOnReportedDate: Float
+        sumBeforeReportedDate: Float
+        weekEndBudget: Float
+        workWeekBudget: Float
+        yesterdayDate: String
+
+FBComponent:
+    type: component
+    oneliners:
+        - didLaunch: fbReportYesterday()
+        - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
+        - reportedDetails: FBVM.shared!.reportedDetails = c.reportedDetails
+        - spentOnReportedDate: FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate
+        - sumBeforeReportedDate: FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate
+        - weekEndBudget: FBVM.shared!.weekEndBudget = c.weekEndBudget
+        - workWeekBudget: FBVM.shared!.workWeekBudget = c.workWeekBudget
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
+        reportedDate:
+            1. Upon editing the date by user:
+                if:
+                    c.recentField == F.inputReportedDate
+                then:
+                    c.reportedDate = c.inputReportedDate
+            2. Upon yesterday date availability:
+                if:
+                    c.recentField == F.yesterdayDate
+                then:
+                    c.reportedDate = c.yesterdayDate
+        spentOnReportedDate:
+            1. Upon editing the amount spent on the reported date:
+                if:
+                    c.recentField == F.inputSpentOnReportedDate
+                then:
+                    c.spentOnReportedDate = c.inputSpentOnReportedDate
+        sumBeforeReportedDate:
+            1. Upon editing the sum before the reported date:
+                if:
+                    c.recentField == F.inputSumBeforeReportedDate
+                then:
+                    c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
+        weekEndBudget:
+            1. Upon editing the week end budget:
+                if:
+                    c.recentField == F.inputWeekEndBudget
+                then:
+                    c.weekEndBudget = c.inputWeekEndBudget
+        workWeekBudget:
+            1. Upon editing the work week budget:
+                if:
+                    c.recentField == F.inputWorkWeekBudget
+                then:
+                    c.workWeekBudget = c.inputWorkWeekBudget
+
 GitContext:
     type: context
     fields:
