@@ -33,6 +33,13 @@ FBComponent:
         - weekEndBudget: FBVM.shared!.weekEndBudget = c.weekEndBudget
         - workWeekBudget: FBVM.shared!.workWeekBudget = c.workWeekBudget
     shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
         reportedDate:
             1. Upon editing the date by user:
                 if:

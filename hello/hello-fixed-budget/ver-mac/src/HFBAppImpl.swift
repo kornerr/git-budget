@@ -12,6 +12,7 @@ final class HFBAppImpl {
     }
 
     func setup() {
+        fb.setup()
         hfb.setup()
         git.setup()
     }

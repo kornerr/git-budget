@@ -7,4 +7,8 @@ class FBComponent {
         fbRegisterEffects(ctrl)
         fbRegisterShoulds(ctrl)
     }
+
+    func setup() {
+        fbSet(F.didSetup, true)
+    }
 }

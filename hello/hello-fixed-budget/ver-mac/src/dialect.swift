@@ -178,9 +178,12 @@ public struct F {
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
     public static let workWeekBudget = "workWeekBudget"
+    public static let yesterdayDate = "yesterdayDate"
 
 }
 public struct FBContext: DialectContext {
+    public var didLaunch = Bool()
+    public var didSetup = Bool()
     public var inputReportedDate = String()
     public var inputSpentOnReportedDate = Float()
     public var inputSumBeforeReportedDate = Float()
@@ -192,11 +195,18 @@ public struct FBContext: DialectContext {
     public var sumBeforeReportedDate = Float()
     public var weekEndBudget = Float()
     public var workWeekBudget = Float()
+    public var yesterdayDate = String()
 
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "inputReportedDate") {
+        if (name == "didLaunch") {
+            return didLaunch as! T
+        }
+        else if (name == "didSetup") {
+            return didSetup as! T
+        }
+        else if (name == "inputReportedDate") {
             return inputReportedDate as! T
         }
         else if (name == "inputSpentOnReportedDate") {
@@ -229,6 +239,9 @@ public struct FBContext: DialectContext {
         else if (name == "workWeekBudget") {
             return workWeekBudget as! T
         }
+        else if (name == "yesterdayDate") {
+            return yesterdayDate as! T
+        }
 
         return "unknown-field-name" as! T
     }
@@ -237,7 +250,13 @@ public struct FBContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "inputReportedDate") {
+        if (name == "didLaunch") {
+            didLaunch = value as! Bool
+        }
+        else if (name == "didSetup") {
+            didSetup = value as! Bool
+        }
+        else if (name == "inputReportedDate") {
             inputReportedDate = value as! String
         }
         else if (name == "inputSpentOnReportedDate") {
@@ -269,6 +288,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "workWeekBudget") {
             workWeekBudget = value as! Float
+        }
+        else if (name == "yesterdayDate") {
+            yesterdayDate = value as! String
         }
 
     }
@@ -707,14 +729,41 @@ public func hfbSet(
     HFBComponent.singleton!.ctrl.set(key, value)
 }
 
+func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Only once during the first setup */
+    if
+        c.recentField == F.didSetup &&
+        c.didLaunch == false
+    {
+        c.didLaunch = true
+        c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbShouldResetReportedDate(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. Upon editing the date */
+    /* 1. Upon editing the date by user */
     if
         c.recentField == F.inputReportedDate
     {
         c.reportedDate = c.inputReportedDate
+        c.recentField = F.reportedDate
+        return c
+    }
+
+    /* 2. Upon yesterday date availability */
+    if
+        c.recentField == F.yesterdayDate
+    {
+        c.reportedDate = c.yesterdayDate
         c.recentField = F.reportedDate
         return c
     }
@@ -1205,6 +1254,7 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
 
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
+        fbShouldResetDidLaunch,
         fbShouldResetReportedDate,
         fbShouldResetSpentOnReportedDate,
         fbShouldResetSumBeforeReportedDate,
@@ -1251,6 +1301,7 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
 
 func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
+        F.didLaunch, { (c: FBContext) in fbReportYesterday() },
         F.reportedDate, { (c: FBContext) in FBVM.shared!.reportedDate = c.reportedDate },
         F.reportedDetails, { (c: FBContext) in FBVM.shared!.reportedDetails = c.reportedDetails },
         F.spentOnReportedDate, { (c: FBContext) in FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate },
