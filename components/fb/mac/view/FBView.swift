@@ -57,18 +57,10 @@ struct FBView: View {
 
     private var weekBudgetSection: some View {
         HFBSettingsSection("Week budget") {
-            HFBSettingsRow("Work week (Mon–Fri)") {
-                CUIFloatField("Work week budget", value: Binding(
-                    get: { vm.workWeekBudget },
-                    set: { fbSet(F.inputWorkWeekBudget, $0) }
-                ))
-                    .font(.body.bold())
-            }
-            Divider()
-            HFBSettingsRow("Week end (Sat, Sun)") {
-                CUIFloatField("Week end budget", value: Binding(
-                    get: { vm.weekEndBudget },
-                    set: { fbSet(F.inputWeekEndBudget, $0) }
+            HFBSettingsRow("Week budget") {
+                CUIFloatField("Week budget", value: Binding(
+                    get: { vm.weekBudget },
+                    set: { fbSet(F.inputWeekBudget, $0) }
                 ))
                     .font(.body.bold())
             }
