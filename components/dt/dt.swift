@@ -1,6 +1,6 @@
 import Foundation
 
-func dtDateString(_ date: Date) -> String {
+func dtDayMonthString(_ date: Date) -> String {
     let parts = Calendar.current.dateComponents([.day, .month], from: date)
     return String(format: "%02d.%02d", parts.day!, parts.month!)
 }
