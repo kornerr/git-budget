@@ -15,6 +15,7 @@ struct FBView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 reportedSection
+                summarySection
                 weekBudgetSection
             }
                 .frame(maxWidth: 640)
@@ -49,9 +50,14 @@ struct FBView: View {
                 ))
                     .font(.body.bold())
             }
-            Divider()
+        }
+    }
+
+    private var summarySection: some View {
+        HFBSettingsSection("Summary") {
             Text(vm.summary)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .padding(.vertical, 12)
         }
     }
 

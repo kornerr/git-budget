@@ -4,8 +4,8 @@ func fbLineDate(_ reportedDate: String) -> String {
 
 func fbSummary(_ lineDate: String) -> String {
     return """
-    \(lineDate)
+\(lineDate)
 
-    todo
-    """
+todo
+"""
 }
