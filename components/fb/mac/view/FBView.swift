@@ -50,7 +50,7 @@ struct FBView: View {
                     .font(.body.bold())
             }
             Divider()
-            Text(vm.reportedDetails.isEmpty ? "No details available" : vm.reportedDetails)
+            Text(vm.summary)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         }
     }

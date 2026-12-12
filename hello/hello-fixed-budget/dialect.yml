@@ -13,11 +13,12 @@ FBContext:
         inputSpentOnReportedDate: Float
         inputSumBeforeReportedDate: Float
         inputWeekBudget: Float
+        lineDate: String
         loadedWeekBudget: Float
         reportedDate: String
-        reportedDetails: String
         spentOnReportedDate: Float
         sumBeforeReportedDate: Float
+        summary: String
         weekBudget: Float
         yesterdayDate: String
 
@@ -28,9 +29,9 @@ FBComponent:
         - didLaunch: fbLoadWeekBudget()
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
-        - reportedDetails: FBVM.shared!.reportedDetails = c.reportedDetails
         - spentOnReportedDate: FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate
         - sumBeforeReportedDate: FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate
+        - summary: FBVM.shared!.summary = c.summary
         - weekBudget: FBVM.shared!.weekBudget = c.weekBudget
     shoulds:
         didLaunch:
@@ -40,6 +41,12 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        lineDate:
+            1. When reported date changes:
+                if:
+                    c.recentField == F.reportedDate
+                then:
+                    c.lineDate = fbLineDate(c.reportedDate)
         reportedDate:
             1. Upon editing the date by user:
                 if:
@@ -63,6 +70,12 @@ FBComponent:
                     c.recentField == F.inputSumBeforeReportedDate
                 then:
                     c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
+        summary:
+            1. Upon dependencies' changes:
+                if:
+                    c.recentField == F.lineDate
+                then:
+                    c.summary = fbSummary(c.lineDate)
         weekBudget:
             1. Upon editing the week budget:
                 if:

@@ -144,6 +144,7 @@ public struct F {
     public static let inputUsername = "inputUsername"
     public static let inputWeekBudget = "inputWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
+    public static let lineDate = "lineDate"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
@@ -151,7 +152,6 @@ public struct F {
     public static let loadedWeekBudget = "loadedWeekBudget"
     public static let password = "password"
     public static let reportedDate = "reportedDate"
-    public static let reportedDetails = "reportedDetails"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
     public static let resultCommit = "resultCommit"
@@ -162,6 +162,7 @@ public struct F {
     public static let skipCertValidation = "skipCertValidation"
     public static let spentOnReportedDate = "spentOnReportedDate"
     public static let sumBeforeReportedDate = "sumBeforeReportedDate"
+    public static let summary = "summary"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let willAppendLogLine = "willAppendLogLine"
@@ -187,11 +188,12 @@ public struct FBContext: DialectContext {
     public var inputSpentOnReportedDate = Float()
     public var inputSumBeforeReportedDate = Float()
     public var inputWeekBudget = Float()
+    public var lineDate = String()
     public var loadedWeekBudget = Float()
     public var reportedDate = String()
-    public var reportedDetails = String()
     public var spentOnReportedDate = Float()
     public var sumBeforeReportedDate = Float()
+    public var summary = String()
     public var weekBudget = Float()
     public var yesterdayDate = String()
 
@@ -216,20 +218,23 @@ public struct FBContext: DialectContext {
         else if (name == "inputWeekBudget") {
             return inputWeekBudget as! T
         }
+        else if (name == "lineDate") {
+            return lineDate as! T
+        }
         else if (name == "loadedWeekBudget") {
             return loadedWeekBudget as! T
         }
         else if (name == "reportedDate") {
             return reportedDate as! T
         }
-        else if (name == "reportedDetails") {
-            return reportedDetails as! T
-        }
         else if (name == "spentOnReportedDate") {
             return spentOnReportedDate as! T
         }
         else if (name == "sumBeforeReportedDate") {
             return sumBeforeReportedDate as! T
+        }
+        else if (name == "summary") {
+            return summary as! T
         }
         else if (name == "weekBudget") {
             return weekBudget as! T
@@ -263,20 +268,23 @@ public struct FBContext: DialectContext {
         else if (name == "inputWeekBudget") {
             inputWeekBudget = value as! Float
         }
+        else if (name == "lineDate") {
+            lineDate = value as! String
+        }
         else if (name == "loadedWeekBudget") {
             loadedWeekBudget = value as! Float
         }
         else if (name == "reportedDate") {
             reportedDate = value as! String
         }
-        else if (name == "reportedDetails") {
-            reportedDetails = value as! String
-        }
         else if (name == "spentOnReportedDate") {
             spentOnReportedDate = value as! Float
         }
         else if (name == "sumBeforeReportedDate") {
             sumBeforeReportedDate = value as! Float
+        }
+        else if (name == "summary") {
+            summary = value as! String
         }
         else if (name == "weekBudget") {
             weekBudget = value as! Float
@@ -739,6 +747,23 @@ func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
     return c
 }
 
+func fbShouldResetLineDate(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. When reported date changes */
+    if
+        c.recentField == F.reportedDate
+    {
+        c.lineDate = fbLineDate(c.reportedDate)
+        c.recentField = F.lineDate
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbShouldResetReportedDate(_ c: FBContext) -> FBContext {
     var c = c
 
@@ -791,6 +816,23 @@ func fbShouldResetSumBeforeReportedDate(_ c: FBContext) -> FBContext {
     {
         c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
         c.recentField = F.sumBeforeReportedDate
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetSummary(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon dependencies' changes */
+    if
+        c.recentField == F.lineDate
+    {
+        c.summary = fbSummary(c.lineDate)
+        c.recentField = F.summary
         return c
     }
 
@@ -1239,9 +1281,11 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
+        fbShouldResetLineDate,
         fbShouldResetReportedDate,
         fbShouldResetSpentOnReportedDate,
         fbShouldResetSumBeforeReportedDate,
+        fbShouldResetSummary,
         fbShouldResetWeekBudget,
 
     ].forEach { f in
@@ -1288,9 +1332,9 @@ func fbRegisterEffects(_ ctrl: DialectController) {
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDate, { (c: FBContext) in FBVM.shared!.reportedDate = c.reportedDate },
-        F.reportedDetails, { (c: FBContext) in FBVM.shared!.reportedDetails = c.reportedDetails },
         F.spentOnReportedDate, { (c: FBContext) in FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate },
         F.sumBeforeReportedDate, { (c: FBContext) in FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate },
+        F.summary, { (c: FBContext) in FBVM.shared!.summary = c.summary },
         F.weekBudget, { (c: FBContext) in FBVM.shared!.weekBudget = c.weekBudget },
 
     ])
