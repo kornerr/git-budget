@@ -9,8 +9,8 @@ struct HFBView: View {
     @CUIObservedObject var vm: HFBVM
 
     init(
-        _ vm: HFBVM,
-        fbView: FBView
+        _ fbView: FBView,
+        _ vm: HFBVM
     ) {
         self.fbView = fbView
         self.vm = vm

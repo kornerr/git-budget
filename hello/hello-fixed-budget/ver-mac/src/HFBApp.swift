@@ -8,8 +8,8 @@ struct HFBApp: App {
     var body: some Scene {
         WindowGroup {
             HFBView(
-                appDelegate.impl.hfbVM,
-                fbView: FBView(appDelegate.impl.fbVM)
+                FBView(appDelegate.impl.fbVM),
+                appDelegate.impl.hfbVM
             )
         }
             .desktopSize([640, 480])
