@@ -10,13 +10,14 @@ FBContext:
         didLaunch: Bool
         didSetup: Bool
         inputReportedDate: String
-        inputSpentOnReportedDate: Float
+        inputSpent: Float
         inputSumBeforeReportedDate: Float
         inputWeekBudget: Float
         lineDate: String
+        lineWorkday: String
         loadedWeekBudget: Float
         reportedDate: String
-        spentOnReportedDate: Float
+        spent: Float
         sumBeforeReportedDate: Float
         summary: String
         weekBudget: Float
@@ -29,7 +30,7 @@ FBComponent:
         - didLaunch: fbLoadWeekBudget()
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
-        - spentOnReportedDate: FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate
+        - spent: FBVM.shared!.spent = c.spent
         - sumBeforeReportedDate: FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate
         - summary: FBVM.shared!.summary = c.summary
         - weekBudget: FBVM.shared!.weekBudget = c.weekBudget
@@ -47,6 +48,13 @@ FBComponent:
                     c.recentField == F.reportedDate
                 then:
                     c.lineDate = fbLineDate(c.reportedDate)
+        lineWorkday:
+            1. Upon launch or when spent changes:
+                if:
+                    c.recentField == F.didLaunch ||
+                    c.recentField == F.spent
+                then:
+                    c.lineWorkday = fbLineWorkday(c.spent)
         reportedDate:
             1. Upon editing the date by user:
                 if:
@@ -58,12 +66,12 @@ FBComponent:
                     c.recentField == F.yesterdayDate
                 then:
                     c.reportedDate = c.yesterdayDate
-        spentOnReportedDate:
+        spent:
             1. Upon editing the amount spent on the reported date:
                 if:
-                    c.recentField == F.inputSpentOnReportedDate
+                    c.recentField == F.inputSpent
                 then:
-                    c.spentOnReportedDate = c.inputSpentOnReportedDate
+                    c.spent = c.inputSpent
         sumBeforeReportedDate:
             1. Upon editing the sum before the reported date:
                 if:
@@ -71,11 +79,12 @@ FBComponent:
                 then:
                     c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
         summary:
-            1. Upon dependencies' changes:
+            1. When either summary line changes:
                 if:
-                    c.recentField == F.lineDate
+                    c.recentField == F.lineDate ||
+                    c.recentField == F.lineWorkday
                 then:
-                    c.summary = fbSummary(c.lineDate)
+                    c.summary = fbSummary(c.lineDate, c.lineWorkday)
         weekBudget:
             1. Upon editing the week budget:
                 if:

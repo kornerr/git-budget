@@ -45,8 +45,8 @@ struct FBView: View {
             Divider()
             HFBSettingsRow("Spent on the reported date") {
                 CUIFloatField("Spent on the reported date", value: Binding(
-                    get: { vm.spentOnReportedDate },
-                    set: { fbSet(F.inputSpentOnReportedDate, $0) }
+                    get: { vm.spent },
+                    set: { fbSet(F.inputSpent, $0) }
                 ))
                     .font(.body.bold())
             }

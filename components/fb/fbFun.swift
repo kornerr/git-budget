@@ -1,11 +1,17 @@
 func fbLineDate(_ reportedDate: String) -> String {
-    return reportedDate
+    return reportedDate + "\n"
 }
 
-func fbSummary(_ lineDate: String) -> String {
-    return """
-\(lineDate)
+func fbLineWorkday(_ spent: Float) -> String {
+    return "Будни: \(spent)\n"
+}
 
-todo
-"""
+func fbSummary(
+    _ lineDate: String,
+    _ lineWorkday: String
+) -> String {
+    return lineDate +
+        "\n" +
+        lineWorkday +
+        " todo "
 }
