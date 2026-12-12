@@ -9,7 +9,7 @@ struct HFBApp: App {
         WindowGroup {
             HFBView(
                 appDelegate.impl.hfbVM,
-                fixedBudgetView: FixedBudgetView(appDelegate.impl.fixedBudgetVM)
+                fbView: FBView(appDelegate.impl.fbVM)
             )
         }
             .desktopSize([640, 480])

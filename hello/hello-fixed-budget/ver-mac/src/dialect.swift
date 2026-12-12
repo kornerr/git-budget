@@ -178,7 +178,7 @@ public struct F {
     public static let yesterdayDetails = "yesterdayDetails"
 
 }
-public struct FixedBudgetContext: DialectContext {
+public struct FBContext: DialectContext {
     public var inputLeftBeforeYesterday = Float()
     public var inputSpentYesterday = Float()
     public var inputWeekEndBudget = Float()
@@ -670,11 +670,11 @@ public struct HFBContext: DialectContext {
     }
 }
 
-public func fixedbudgetSet(
+public func fbSet(
     _ key: String,
     _ value: Any
 ) {
-    FixedBudgetComponent.singleton!.ctrl.set(key, value)
+    FBComponent.singleton!.ctrl.set(key, value)
 }
 
 public func gitSet(
@@ -691,7 +691,7 @@ public func hfbSet(
     HFBComponent.singleton!.ctrl.set(key, value)
 }
 
-func fixedbudgetShouldResetLeftBeforeYesterday(_ c: FixedBudgetContext) -> FixedBudgetContext {
+func fbShouldResetLeftBeforeYesterday(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon editing the amount left before yesterday */
@@ -708,7 +708,7 @@ func fixedbudgetShouldResetLeftBeforeYesterday(_ c: FixedBudgetContext) -> Fixed
     return c
 }
 
-func fixedbudgetShouldResetSpentYesterday(_ c: FixedBudgetContext) -> FixedBudgetContext {
+func fbShouldResetSpentYesterday(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon editing the amount spent yesterday */
@@ -725,7 +725,7 @@ func fixedbudgetShouldResetSpentYesterday(_ c: FixedBudgetContext) -> FixedBudge
     return c
 }
 
-func fixedbudgetShouldResetWeekEndBudget(_ c: FixedBudgetContext) -> FixedBudgetContext {
+func fbShouldResetWeekEndBudget(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon editing the week end budget */
@@ -742,7 +742,7 @@ func fixedbudgetShouldResetWeekEndBudget(_ c: FixedBudgetContext) -> FixedBudget
     return c
 }
 
-func fixedbudgetShouldResetWorkWeekBudget(_ c: FixedBudgetContext) -> FixedBudgetContext {
+func fbShouldResetWorkWeekBudget(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon editing the work week budget */
@@ -1170,15 +1170,15 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
     return c
 }
 
-func fixedbudgetRegisterShoulds(_ ctrl: DialectController) {
+func fbRegisterShoulds(_ ctrl: DialectController) {
     [
-        fixedbudgetShouldResetLeftBeforeYesterday,
-        fixedbudgetShouldResetSpentYesterday,
-        fixedbudgetShouldResetWeekEndBudget,
-        fixedbudgetShouldResetWorkWeekBudget,
+        fbShouldResetLeftBeforeYesterday,
+        fbShouldResetSpentYesterday,
+        fbShouldResetWeekEndBudget,
+        fbShouldResetWorkWeekBudget,
 
     ].forEach { f in
-        ctrl.registerFunction { c in f(c as! FixedBudgetContext) }
+        ctrl.registerFunction { c in f(c as! FBContext) }
     }
 }
 
@@ -1215,13 +1215,13 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
     }
 }
 
-func fixedbudgetRegisterEffects(_ ctrl: DialectController) {
-    let _: FixedBudgetContext? = registerOneliners(ctrl, [
-        F.leftBeforeYesterday, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday },
-        F.spentYesterday, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.spentYesterday = c.spentYesterday },
-        F.weekEndBudget, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.weekEndBudget = c.weekEndBudget },
-        F.workWeekBudget, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.workWeekBudget = c.workWeekBudget },
-        F.yesterdayDetails, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.yesterdayDetails = c.yesterdayDetails },
+func fbRegisterEffects(_ ctrl: DialectController) {
+    let _: FBContext? = registerOneliners(ctrl, [
+        F.leftBeforeYesterday, { (c: FBContext) in FBVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday },
+        F.spentYesterday, { (c: FBContext) in FBVM.shared!.spentYesterday = c.spentYesterday },
+        F.weekEndBudget, { (c: FBContext) in FBVM.shared!.weekEndBudget = c.weekEndBudget },
+        F.workWeekBudget, { (c: FBContext) in FBVM.shared!.workWeekBudget = c.workWeekBudget },
+        F.yesterdayDetails, { (c: FBContext) in FBVM.shared!.yesterdayDetails = c.yesterdayDetails },
 
     ])
 }

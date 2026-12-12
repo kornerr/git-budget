@@ -9,7 +9,7 @@ struct HFBApp: App {
         WindowGroup("Hello fixed budget") {
             HFBView(
                 delegate.impl.hfbVM,
-                fixedBudgetView: FixedBudgetView(delegate.impl.fixedBudgetVM)
+                fbView: FBView(delegate.impl.fbVM)
             )
                 .onAppear {
                     delegate.setup()

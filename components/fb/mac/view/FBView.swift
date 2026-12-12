@@ -4,10 +4,10 @@
     import SwiftUI
 #endif
 
-struct FixedBudgetView: View {
-    @CUIObservedObject var vm: FixedBudgetVM
+struct FBView: View {
+    @CUIObservedObject var vm: FBVM
 
-    init(_ vm: FixedBudgetVM) {
+    init(_ vm: FBVM) {
         self.vm = vm
     }
 
@@ -28,14 +28,14 @@ struct FixedBudgetView: View {
             HFBSettingsRow("Work week (Mon–Fri)") {
                 CUIFloatField("Work week budget", value: Binding(
                     get: { vm.workWeekBudget },
-                    set: { fixedbudgetSet(F.inputWorkWeekBudget, $0) }
+                    set: { fbSet(F.inputWorkWeekBudget, $0) }
                 ))
             }
             Divider()
             HFBSettingsRow("Week end (Sat, Sun)") {
                 CUIFloatField("Week end budget", value: Binding(
                     get: { vm.weekEndBudget },
-                    set: { fixedbudgetSet(F.inputWeekEndBudget, $0) }
+                    set: { fbSet(F.inputWeekEndBudget, $0) }
                 ))
             }
         }
@@ -46,14 +46,14 @@ struct FixedBudgetView: View {
             HFBSettingsRow("Left before yesterday") {
                 CUIFloatField("Left before yesterday", value: Binding(
                     get: { vm.leftBeforeYesterday },
-                    set: { fixedbudgetSet(F.inputLeftBeforeYesterday, $0) }
+                    set: { fbSet(F.inputLeftBeforeYesterday, $0) }
                 ))
             }
             Divider()
             HFBSettingsRow("Spent yesterday") {
                 CUIFloatField("Spent yesterday", value: Binding(
                     get: { vm.spentYesterday },
-                    set: { fixedbudgetSet(F.inputSpentYesterday, $0) }
+                    set: { fbSet(F.inputSpentYesterday, $0) }
                 ))
             }
             Divider()

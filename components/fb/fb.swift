@@ -1,10 +1,10 @@
-class FixedBudgetComponent {
-    let ctrl = DialectController(FixedBudgetContext())
-    static private(set) weak var singleton: FixedBudgetComponent?
+class FBComponent {
+    let ctrl = DialectController(FBContext())
+    static private(set) weak var singleton: FBComponent?
 
     init() {
         Self.singleton = self
-        fixedbudgetRegisterEffects(ctrl)
-        fixedbudgetRegisterShoulds(ctrl)
+        fbRegisterEffects(ctrl)
+        fbRegisterShoulds(ctrl)
     }
 }

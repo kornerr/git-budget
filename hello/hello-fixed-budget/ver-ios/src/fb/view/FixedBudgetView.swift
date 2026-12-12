@@ -1,1 +1,0 @@
-../../../../../../components/fb/mac/view/FixedBudgetView.swift

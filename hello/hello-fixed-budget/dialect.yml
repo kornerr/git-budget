@@ -4,7 +4,7 @@ output:
     ver-mac/src/dialect.swift:
         type: swift
 
-FixedBudgetContext:
+FBContext:
     type: context
     fields:
         inputLeftBeforeYesterday: Float
@@ -17,14 +17,14 @@ FixedBudgetContext:
         workWeekBudget: Float
         yesterdayDetails: String
 
-FixedBudgetComponent:
+FBComponent:
     type: component
     oneliners:
-        - leftBeforeYesterday: FixedBudgetVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday
-        - spentYesterday: FixedBudgetVM.shared!.spentYesterday = c.spentYesterday
-        - weekEndBudget: FixedBudgetVM.shared!.weekEndBudget = c.weekEndBudget
-        - workWeekBudget: FixedBudgetVM.shared!.workWeekBudget = c.workWeekBudget
-        - yesterdayDetails: FixedBudgetVM.shared!.yesterdayDetails = c.yesterdayDetails
+        - leftBeforeYesterday: FBVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday
+        - spentYesterday: FBVM.shared!.spentYesterday = c.spentYesterday
+        - weekEndBudget: FBVM.shared!.weekEndBudget = c.weekEndBudget
+        - workWeekBudget: FBVM.shared!.workWeekBudget = c.workWeekBudget
+        - yesterdayDetails: FBVM.shared!.yesterdayDetails = c.yesterdayDetails
     shoulds:
         leftBeforeYesterday:
             1. Upon editing the amount left before yesterday:
