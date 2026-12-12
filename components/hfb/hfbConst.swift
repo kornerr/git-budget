@@ -1,4 +1,4 @@
-let HFB_SIDEBAR_ITEMS = ["Push", "Repository"]
+let HFB_SIDEBAR_ITEMS = ["Fixed budget", "Push", "Repository"]
 
 // Keep these keys stable so saved preferences survive field renames.
 let HFB_STORAGE_PASSWORD = "Password"

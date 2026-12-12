@@ -134,12 +134,17 @@ public struct F {
     public static let error = "error"
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
+    public static let inputLeftBeforeYesterday = "inputLeftBeforeYesterday"
     public static let inputPassword = "inputPassword"
     public static let inputRepository = "inputRepository"
     public static let inputSidebarItemId = "inputSidebarItemId"
     public static let inputSkipCertValidation = "inputSkipCertValidation"
+    public static let inputSpentYesterday = "inputSpentYesterday"
     public static let inputUsername = "inputUsername"
+    public static let inputWeekEndBudget = "inputWeekEndBudget"
+    public static let inputWorkWeekBudget = "inputWorkWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
+    public static let leftBeforeYesterday = "leftBeforeYesterday"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
@@ -153,7 +158,9 @@ public struct F {
     public static let selectedSidebarItemId = "selectedSidebarItemId"
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
+    public static let spentYesterday = "spentYesterday"
     public static let username = "username"
+    public static let weekEndBudget = "weekEndBudget"
     public static let willAppendLogLine = "willAppendLogLine"
     public static let willCheckDstDir = "willCheckDstDir"
     public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
@@ -167,8 +174,90 @@ public struct F {
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
+    public static let workWeekBudget = "workWeekBudget"
+    public static let yesterdayDetails = "yesterdayDetails"
 
 }
+public struct FixedBudgetContext: DialectContext {
+    public var inputLeftBeforeYesterday = Float()
+    public var inputSpentYesterday = Float()
+    public var inputWeekEndBudget = Float()
+    public var inputWorkWeekBudget = Float()
+    public var leftBeforeYesterday = Float()
+    public var spentYesterday = Float()
+    public var weekEndBudget = Float()
+    public var workWeekBudget = Float()
+    public var yesterdayDetails = String()
+
+    public var recentField = ""
+
+    public func field<T>(_ name: String) -> T {
+        if (name == "inputLeftBeforeYesterday") {
+            return inputLeftBeforeYesterday as! T
+        }
+        else if (name == "inputSpentYesterday") {
+            return inputSpentYesterday as! T
+        }
+        else if (name == "inputWeekEndBudget") {
+            return inputWeekEndBudget as! T
+        }
+        else if (name == "inputWorkWeekBudget") {
+            return inputWorkWeekBudget as! T
+        }
+        else if (name == "leftBeforeYesterday") {
+            return leftBeforeYesterday as! T
+        }
+        else if (name == "spentYesterday") {
+            return spentYesterday as! T
+        }
+        else if (name == "weekEndBudget") {
+            return weekEndBudget as! T
+        }
+        else if (name == "workWeekBudget") {
+            return workWeekBudget as! T
+        }
+        else if (name == "yesterdayDetails") {
+            return yesterdayDetails as! T
+        }
+
+        return "unknown-field-name" as! T
+    }
+
+    public mutating func setField(
+        _ name: String,
+        _ value: Any
+    ) {
+        if (name == "inputLeftBeforeYesterday") {
+            inputLeftBeforeYesterday = value as! Float
+        }
+        else if (name == "inputSpentYesterday") {
+            inputSpentYesterday = value as! Float
+        }
+        else if (name == "inputWeekEndBudget") {
+            inputWeekEndBudget = value as! Float
+        }
+        else if (name == "inputWorkWeekBudget") {
+            inputWorkWeekBudget = value as! Float
+        }
+        else if (name == "leftBeforeYesterday") {
+            leftBeforeYesterday = value as! Float
+        }
+        else if (name == "spentYesterday") {
+            spentYesterday = value as! Float
+        }
+        else if (name == "weekEndBudget") {
+            weekEndBudget = value as! Float
+        }
+        else if (name == "workWeekBudget") {
+            workWeekBudget = value as! Float
+        }
+        else if (name == "yesterdayDetails") {
+            yesterdayDetails = value as! String
+        }
+
+    }
+}
+
 public struct GitContext: DialectContext {
     public var didAppendLogLine = Bool()
     public var didCreateDstDir = Bool()
@@ -581,6 +670,13 @@ public struct HFBContext: DialectContext {
     }
 }
 
+public func fixedbudgetSet(
+    _ key: String,
+    _ value: Any
+) {
+    FixedBudgetComponent.singleton!.ctrl.set(key, value)
+}
+
 public func gitSet(
     _ key: String,
     _ value: Any
@@ -593,6 +689,74 @@ public func hfbSet(
     _ value: Any
 ) {
     HFBComponent.singleton!.ctrl.set(key, value)
+}
+
+func fixedbudgetShouldResetLeftBeforeYesterday(_ c: FixedBudgetContext) -> FixedBudgetContext {
+    var c = c
+
+    /* 1. Upon editing the amount left before yesterday */
+    if
+        c.recentField == F.inputLeftBeforeYesterday
+    {
+        c.leftBeforeYesterday = c.inputLeftBeforeYesterday
+        c.recentField = F.leftBeforeYesterday
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fixedbudgetShouldResetSpentYesterday(_ c: FixedBudgetContext) -> FixedBudgetContext {
+    var c = c
+
+    /* 1. Upon editing the amount spent yesterday */
+    if
+        c.recentField == F.inputSpentYesterday
+    {
+        c.spentYesterday = c.inputSpentYesterday
+        c.recentField = F.spentYesterday
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fixedbudgetShouldResetWeekEndBudget(_ c: FixedBudgetContext) -> FixedBudgetContext {
+    var c = c
+
+    /* 1. Upon editing the week end budget */
+    if
+        c.recentField == F.inputWeekEndBudget
+    {
+        c.weekEndBudget = c.inputWeekEndBudget
+        c.recentField = F.weekEndBudget
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fixedbudgetShouldResetWorkWeekBudget(_ c: FixedBudgetContext) -> FixedBudgetContext {
+    var c = c
+
+    /* 1. Upon editing the work week budget */
+    if
+        c.recentField == F.inputWorkWeekBudget
+    {
+        c.workWeekBudget = c.inputWorkWeekBudget
+        c.recentField = F.workWeekBudget
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
 }
 
 func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
@@ -1006,6 +1170,18 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
     return c
 }
 
+func fixedbudgetRegisterShoulds(_ ctrl: DialectController) {
+    [
+        fixedbudgetShouldResetLeftBeforeYesterday,
+        fixedbudgetShouldResetSpentYesterday,
+        fixedbudgetShouldResetWeekEndBudget,
+        fixedbudgetShouldResetWorkWeekBudget,
+
+    ].forEach { f in
+        ctrl.registerFunction { c in f(c as! FixedBudgetContext) }
+    }
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -1037,6 +1213,17 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HFBContext) }
     }
+}
+
+func fixedbudgetRegisterEffects(_ ctrl: DialectController) {
+    let _: FixedBudgetContext? = registerOneliners(ctrl, [
+        F.leftBeforeYesterday, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday },
+        F.spentYesterday, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.spentYesterday = c.spentYesterday },
+        F.weekEndBudget, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.weekEndBudget = c.weekEndBudget },
+        F.workWeekBudget, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.workWeekBudget = c.workWeekBudget },
+        F.yesterdayDetails, { (c: FixedBudgetContext) in FixedBudgetVM.shared!.yesterdayDetails = c.yesterdayDetails },
+
+    ])
 }
 
 func gitRegisterEffects(_ ctrl: DialectController) {

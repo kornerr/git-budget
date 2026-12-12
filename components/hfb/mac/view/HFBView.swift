@@ -5,9 +5,14 @@
 #endif
 
 struct HFBView: View {
+    let fixedBudgetView: FixedBudgetView
     @CUIObservedObject var vm: HFBVM
 
-    init(_ vm: HFBVM) {
+    init(
+        _ vm: HFBVM,
+        fixedBudgetView: FixedBudgetView
+    ) {
+        self.fixedBudgetView = fixedBudgetView
         self.vm = vm
     }
 
@@ -26,8 +31,12 @@ struct HFBView: View {
         } detail: {
             VStack {
                 if vm.selectedSidebarItemId == 0 {
+                    fixedBudgetView
+                }
+                else if vm.selectedSidebarItemId == 1 {
                     HFBPushView(vm)
-                } else {
+                }
+                else {
                     HFBRepositoryView(vm)
                 }
             }

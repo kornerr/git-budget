@@ -4,6 +4,53 @@ output:
     ver-mac/src/dialect.swift:
         type: swift
 
+FixedBudgetContext:
+    type: context
+    fields:
+        inputLeftBeforeYesterday: Float
+        inputSpentYesterday: Float
+        inputWeekEndBudget: Float
+        inputWorkWeekBudget: Float
+        leftBeforeYesterday: Float
+        spentYesterday: Float
+        weekEndBudget: Float
+        workWeekBudget: Float
+        yesterdayDetails: String
+
+FixedBudgetComponent:
+    type: component
+    oneliners:
+        - leftBeforeYesterday: FixedBudgetVM.shared!.leftBeforeYesterday = c.leftBeforeYesterday
+        - spentYesterday: FixedBudgetVM.shared!.spentYesterday = c.spentYesterday
+        - weekEndBudget: FixedBudgetVM.shared!.weekEndBudget = c.weekEndBudget
+        - workWeekBudget: FixedBudgetVM.shared!.workWeekBudget = c.workWeekBudget
+        - yesterdayDetails: FixedBudgetVM.shared!.yesterdayDetails = c.yesterdayDetails
+    shoulds:
+        leftBeforeYesterday:
+            1. Upon editing the amount left before yesterday:
+                if:
+                    c.recentField == F.inputLeftBeforeYesterday
+                then:
+                    c.leftBeforeYesterday = c.inputLeftBeforeYesterday
+        spentYesterday:
+            1. Upon editing the amount spent yesterday:
+                if:
+                    c.recentField == F.inputSpentYesterday
+                then:
+                    c.spentYesterday = c.inputSpentYesterday
+        weekEndBudget:
+            1. Upon editing the week end budget:
+                if:
+                    c.recentField == F.inputWeekEndBudget
+                then:
+                    c.weekEndBudget = c.inputWeekEndBudget
+        workWeekBudget:
+            1. Upon editing the work week budget:
+                if:
+                    c.recentField == F.inputWorkWeekBudget
+                then:
+                    c.workWeekBudget = c.inputWorkWeekBudget
+
 GitContext:
     type: context
     fields:
