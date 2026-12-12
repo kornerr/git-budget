@@ -6,7 +6,7 @@ func fbLoadWeekBudget() {
 }
 
 func fbReportYesterday() {
-    fbSet(F.yesterdayDate, otherYesterdayDate())
+    fbSet(F.yesterdayDate, dtDateString(dtYesterday()))
 }
 
 func fbSaveWeekBudget(_ weekBudget: Float) {
