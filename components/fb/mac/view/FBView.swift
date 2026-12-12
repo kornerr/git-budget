@@ -30,6 +30,7 @@ struct FBView: View {
                     get: { vm.reportedDate },
                     set: { fbSet(F.inputReportedDate, $0) }
                 ))
+                    .font(.body.bold())
                     .cuiAccessibilityLabel("Date")
             }
             Divider()
@@ -38,6 +39,7 @@ struct FBView: View {
                     get: { vm.sumBeforeReportedDate },
                     set: { fbSet(F.inputSumBeforeReportedDate, $0) }
                 ))
+                    .font(.body.bold())
             }
             Divider()
             HFBSettingsRow("Spent on the reported date") {
@@ -45,6 +47,7 @@ struct FBView: View {
                     get: { vm.spentOnReportedDate },
                     set: { fbSet(F.inputSpentOnReportedDate, $0) }
                 ))
+                    .font(.body.bold())
             }
             Divider()
             Text(vm.reportedDetails.isEmpty ? "No details available" : vm.reportedDetails)
@@ -59,6 +62,7 @@ struct FBView: View {
                     get: { vm.workWeekBudget },
                     set: { fbSet(F.inputWorkWeekBudget, $0) }
                 ))
+                    .font(.body.bold())
             }
             Divider()
             HFBSettingsRow("Week end (Sat, Sun)") {
@@ -66,6 +70,7 @@ struct FBView: View {
                     get: { vm.weekEndBudget },
                     set: { fbSet(F.inputWeekEndBudget, $0) }
                 ))
+                    .font(.body.bold())
             }
         }
     }
