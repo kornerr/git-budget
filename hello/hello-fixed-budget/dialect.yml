@@ -7,6 +7,8 @@ output:
 FBContext:
     type: context
     fields:
+        didLaunch: Bool
+        didSetup: Bool
         inputReportedDate: String
         inputSpentOnReportedDate: Float
         inputSumBeforeReportedDate: Float
@@ -18,10 +20,12 @@ FBContext:
         sumBeforeReportedDate: Float
         weekEndBudget: Float
         workWeekBudget: Float
+        yesterdayDate: String
 
 FBComponent:
     type: component
     oneliners:
+        - didLaunch: fbReportYesterday()
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
         - reportedDetails: FBVM.shared!.reportedDetails = c.reportedDetails
         - spentOnReportedDate: FBVM.shared!.spentOnReportedDate = c.spentOnReportedDate
@@ -30,11 +34,16 @@ FBComponent:
         - workWeekBudget: FBVM.shared!.workWeekBudget = c.workWeekBudget
     shoulds:
         reportedDate:
-            1. Upon editing the date:
+            1. Upon editing the date by user:
                 if:
                     c.recentField == F.inputReportedDate
                 then:
                     c.reportedDate = c.inputReportedDate
+            2. Upon yesterday date availability:
+                if:
+                    c.recentField == F.yesterdayDate
+                then:
+                    c.reportedDate = c.yesterdayDate
         spentOnReportedDate:
             1. Upon editing the amount spent on the reported date:
                 if:
