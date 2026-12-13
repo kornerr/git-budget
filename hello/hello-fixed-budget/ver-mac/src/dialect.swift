@@ -151,7 +151,6 @@ public struct F {
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
     public static let loadedUsername = "loadedUsername"
     public static let loadedWeekBudget = "loadedWeekBudget"
-    public static let parsedReportedTimestamp = "parsedReportedTimestamp"
     public static let password = "password"
     public static let reported = "reported"
     public static let reportedDayMonth = "reportedDayMonth"
@@ -194,7 +193,6 @@ public struct FBContext: DialectContext {
     public var lineDayMonth = String()
     public var lineWorkday = String()
     public var loadedWeekBudget = String()
-    public var parsedReportedTimestamp = Int()
     public var reported = Int()
     public var reportedDayMonth = String()
     public var reportedWeekday = Int()
@@ -232,9 +230,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "loadedWeekBudget") {
             return loadedWeekBudget as! T
-        }
-        else if (name == "parsedReportedTimestamp") {
-            return parsedReportedTimestamp as! T
         }
         else if (name == "reported") {
             return reported as! T
@@ -291,9 +286,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "loadedWeekBudget") {
             loadedWeekBudget = value as! String
-        }
-        else if (name == "parsedReportedTimestamp") {
-            parsedReportedTimestamp = value as! Int
         }
         else if (name == "reported") {
             reported = value as! Int
@@ -807,32 +799,15 @@ func fbShouldResetLineWorkday(_ c: FBContext) -> FBContext {
     return c
 }
 
-func fbShouldResetParsedReportedTimestamp(_ c: FBContext) -> FBContext {
-    var c = c
-
-    /* 1. Upon editing the day and month */
-    if
-        c.recentField == F.inputReportedDayMonth
-    {
-        c.parsedReportedTimestamp = fbDayMonthToTimestamp(c.inputReportedDayMonth)
-        c.recentField = F.parsedReportedTimestamp
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
 func fbShouldResetReported(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon entering a valid day and month */
     if
-        c.recentField == F.parsedReportedTimestamp &&
-        c.parsedReportedTimestamp != -1
+        c.recentField == F.inputReportedDayMonth &&
+        fbIsValidDayMonth(c.inputReportedDayMonth)
     {
-        c.reported = c.parsedReportedTimestamp
+        c.reported = fbDayMonthToTimestamp(c.inputReportedDayMonth)
         c.recentField = F.reported
         return c
     }
@@ -1389,7 +1364,6 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetDidLaunch,
         fbShouldResetLineDayMonth,
         fbShouldResetLineWorkday,
-        fbShouldResetParsedReportedTimestamp,
         fbShouldResetReported,
         fbShouldResetReportedDayMonth,
         fbShouldResetReportedWeekday,
