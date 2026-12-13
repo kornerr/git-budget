@@ -37,7 +37,7 @@ struct FBView: View {
             Divider()
             HFBSettingsRow("Sum before the reported date") {
                 TextField("0", text: Binding(
-                    get: { vm.inputSumBefore },
+                    get: { vm.sumBefore },
                     set: { fbSet(F.inputSumBefore, $0) }
                 ))
                     .font(.body.bold())
@@ -46,7 +46,7 @@ struct FBView: View {
             Divider()
             HFBSettingsRow("Spent on the reported date") {
                 TextField("0", text: Binding(
-                    get: { vm.inputSpent },
+                    get: { vm.spent },
                     set: { fbSet(F.inputSpent, $0) }
                 ))
                     .font(.body.bold())
@@ -67,7 +67,7 @@ struct FBView: View {
         HFBSettingsSection("Week budget") {
             HFBSettingsRow("Week budget") {
                 TextField("0", text: Binding(
-                    get: { vm.inputWeekBudget },
+                    get: { vm.weekBudget },
                     set: { fbSet(F.inputWeekBudget, $0) }
                 ))
                     .font(.body.bold())

@@ -15,12 +15,12 @@ FBContext:
         inputWeekBudget: String
         lineDate: String
         lineWorkday: String
-        loadedWeekBudget: Float
+        loadedWeekBudget: String
         reportedDate: String
-        spent: Float
-        sumBefore: Float
+        spent: String
+        sumBefore: String
         summary: String
-        weekBudget: Float
+        weekBudget: String
         yesterdayDate: String
 
 FBComponent:
@@ -28,12 +28,12 @@ FBComponent:
     oneliners:
         - didLaunch: fbReportYesterday()
         - didLaunch: fbLoadWeekBudget()
-        - inputSpent: FBVM.shared!.inputSpent = c.inputSpent
-        - inputSumBefore: FBVM.shared!.inputSumBefore = c.inputSumBefore
+        - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
+        - spent: FBVM.shared!.spent = c.spent
+        - sumBefore: FBVM.shared!.sumBefore = c.sumBefore
         - summary: FBVM.shared!.summary = c.summary
-        - weekBudget: FBVM.shared!.inputWeekBudget = fbWeekBudgetInput(c.inputWeekBudget, c.weekBudget)
-        - weekBudget: fbSaveWeekBudget(c.weekBudget)
+        - weekBudget: FBVM.shared!.weekBudget = c.weekBudget
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -54,7 +54,7 @@ FBComponent:
                     c.recentField == F.didLaunch ||
                     c.recentField == F.spent
                 then:
-                    c.lineWorkday = fbLineWorkday(c.spent)
+                    c.lineWorkday = fbLineWorkday(btNumber(c.spent))
         reportedDate:
             1. Upon editing the date by user:
                 if:
@@ -71,13 +71,13 @@ FBComponent:
                 if:
                     c.recentField == F.inputSpent
                 then:
-                    c.spent = btNumber(c.inputSpent)
+                    c.spent = c.inputSpent
         sumBefore:
             1. Upon editing the sum before the reported date:
                 if:
                     c.recentField == F.inputSumBefore
                 then:
-                    c.sumBefore = btNumber(c.inputSumBefore)
+                    c.sumBefore = c.inputSumBefore
         summary:
             1. When either summary line changes:
                 if:
@@ -90,7 +90,7 @@ FBComponent:
                 if:
                     c.recentField == F.inputWeekBudget
                 then:
-                    c.weekBudget = btNumber(c.inputWeekBudget)
+                    c.weekBudget = c.inputWeekBudget
             2. Upon loading the week budget:
                 if:
                     c.recentField == F.loadedWeekBudget
