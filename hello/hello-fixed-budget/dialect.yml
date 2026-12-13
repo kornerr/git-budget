@@ -9,10 +9,11 @@ FBContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        editedWeekBudget: Float
         inputReportedDate: String
         inputSpent: String
         inputSumBefore: String
-        inputWeekBudget: Float
+        inputWeekBudget: String
         lineDate: String
         lineWorkday: String
         loadedWeekBudget: Float
@@ -21,6 +22,7 @@ FBContext:
         sumBefore: Float
         summary: String
         weekBudget: Float
+        weekBudgetText: String
         yesterdayDate: String
 
 FBComponent:
@@ -28,12 +30,12 @@ FBComponent:
     oneliners:
         - didLaunch: fbReportYesterday()
         - didLaunch: fbLoadWeekBudget()
+        - editedWeekBudget: fbSaveWeekBudget(c.editedWeekBudget)
         - inputSpent: FBVM.shared!.inputSpent = c.inputSpent
         - inputSumBefore: FBVM.shared!.inputSumBefore = c.inputSumBefore
-        - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
         - summary: FBVM.shared!.summary = c.summary
-        - weekBudget: FBVM.shared!.weekBudget = c.weekBudget
+        - weekBudgetText: FBVM.shared!.weekBudgetText = c.weekBudgetText
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -42,6 +44,12 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        editedWeekBudget:
+            1. Upon editing the week budget:
+                if:
+                    c.recentField == F.inputWeekBudget
+                then:
+                    c.editedWeekBudget = btNumber(c.inputWeekBudget)
         lineDate:
             1. When reported date changes:
                 if:
@@ -86,16 +94,27 @@ FBComponent:
                 then:
                     c.summary = fbSummary(c.lineDate, c.lineWorkday)
         weekBudget:
-            1. Upon editing the week budget:
+            1. Upon parsing the edited week budget:
                 if:
-                    c.recentField == F.inputWeekBudget
+                    c.recentField == F.editedWeekBudget
                 then:
-                    c.weekBudget = c.inputWeekBudget
+                    c.weekBudget = c.editedWeekBudget
             2. Upon loading the week budget:
                 if:
                     c.recentField == F.loadedWeekBudget
                 then:
                     c.weekBudget = c.loadedWeekBudget
+        weekBudgetText:
+            1. Upon editing the week budget:
+                if:
+                    c.recentField == F.inputWeekBudget
+                then:
+                    c.weekBudgetText = c.inputWeekBudget
+            2. Upon loading the week budget:
+                if:
+                    c.recentField == F.loadedWeekBudget
+                then:
+                    c.weekBudgetText = String(c.loadedWeekBudget)
 
 GitContext:
     type: context

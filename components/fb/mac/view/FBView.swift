@@ -66,11 +66,12 @@ struct FBView: View {
     private var weekBudgetSection: some View {
         HFBSettingsSection("Week budget") {
             HFBSettingsRow("Week budget") {
-                CUIFloatField("Week budget", value: Binding(
-                    get: { vm.weekBudget },
+                TextField("0", text: Binding(
+                    get: { vm.weekBudgetText },
                     set: { fbSet(F.inputWeekBudget, $0) }
                 ))
                     .font(.body.bold())
+                    .cuiAccessibilityLabel("Week budget")
             }
         }
     }
