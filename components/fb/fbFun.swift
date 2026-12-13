@@ -8,6 +8,18 @@ func fbLineWorkday(_ spent: Float) -> String {
         + "\n"
 }
 
+func fbNumber(_ text: String) -> Float {
+    var normalized = ""
+    for ch in text {
+        if ch.isNumber || ch == "." || ch == "-" {
+            normalized.append(ch)
+        } else if ch == "," {
+            normalized.append(".")
+        }
+    }
+    return Float(normalized) ?? 0
+}
+
 func fbSummary(
     _ lineDate: String,
     _ lineWorkday: String

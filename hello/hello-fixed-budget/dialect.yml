@@ -54,7 +54,7 @@ FBComponent:
                     c.recentField == F.didLaunch ||
                     c.recentField == F.spent
                 then:
-                    c.lineWorkday = fbLineWorkday(btNumber(c.spent))
+                    c.lineWorkday = fbLineWorkday(fbNumber(c.spent))
         reportedDate:
             1. Upon editing the date by user:
                 if:
