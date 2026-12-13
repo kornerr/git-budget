@@ -13,10 +13,11 @@ FBContext:
         inputSpent: String
         inputSumBefore: String
         inputWeekBudget: String
-        lineDate: String
+        lineDayMonth: String
         lineWorkday: String
         loadedWeekBudget: String
-        reported: Date
+        parsedReportedTimestamp: Int
+        reported: Int
         reportedDayMonth: String
         reportedWeekday: Int
         spent: String
@@ -42,12 +43,12 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        lineDate:
+        lineDayMonth:
             1. Upon reported date change:
                 if:
                     c.recentField == F.reported
                 then:
-                    c.lineDate = fbLineDate(fbDayMonth(c.reported))
+                    c.lineDayMonth = fbLineDayMonth(fbDayMonth(c.reported))
         lineWorkday:
             1. Upon launch, spent, weekday:
                 if:
@@ -56,13 +57,19 @@ FBComponent:
                     c.recentField == F.reportedWeekday
                 then:
                     c.lineWorkday = fbLineWorkday(fbNumber(c.spent), c.reportedWeekday)
+        parsedReportedTimestamp:
+            1. Upon editing the day and month:
+                if:
+                    c.recentField == F.inputReportedDayMonth
+                then:
+                    c.parsedReportedTimestamp = fbDayMonthToTimestamp(c.inputReportedDayMonth)
         reported:
             1. Upon entering a valid day and month:
                 if:
-                    c.recentField == F.inputReportedDayMonth,
-                    let date = fbDayMonthToDate(c.inputReportedDayMonth)
+                    c.recentField == F.parsedReportedTimestamp &&
+                    c.parsedReportedTimestamp != -1
                 then:
-                    c.reported = date
+                    c.reported = c.parsedReportedTimestamp
             2. Upon launching:
                 if:
                     c.recentField == F.didLaunch
@@ -101,10 +108,10 @@ FBComponent:
         summary:
             1. When either summary line changes:
                 if:
-                    c.recentField == F.lineDate ||
+                    c.recentField == F.lineDayMonth ||
                     c.recentField == F.lineWorkday
                 then:
-                    c.summary = fbSummary(c.lineDate, c.lineWorkday)
+                    c.summary = fbSummary(c.lineDayMonth, c.lineWorkday)
         weekBudget:
             1. Upon editing the week budget:
                 if:

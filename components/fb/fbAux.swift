@@ -1,11 +1,12 @@
-@_exported import Foundation
+import Foundation
 
-func fbDayMonth(_ date: Date) -> String {
+func fbDayMonth(_ timestamp: Int) -> String {
+    let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
     let parts = Calendar.current.dateComponents([.day, .month], from: date)
     return String(format: "%02d.%02d", parts.day!, parts.month!)
 }
 
-func fbDayMonthToDate(_ dayMonth: String) -> Date? {
+func fbDayMonthToTimestamp(_ dayMonth: String) -> Int {
     let parts = dayMonth.split(separator: ".", omittingEmptySubsequences: false)
     guard
         parts.count == 2,
@@ -14,7 +15,7 @@ func fbDayMonthToDate(_ dayMonth: String) -> Date? {
         let day = Int(parts[0]),
         let month = Int(parts[1])
     else {
-        return nil
+        return -1
     }
 
     let cal = Calendar.current
@@ -23,16 +24,22 @@ func fbDayMonthToDate(_ dayMonth: String) -> Date? {
     if (month, day) > (today.month!, today.day!) {
         year -= 1
     }
-    let date = DateComponents(year: year, month: month, day: day)
-    return date.isValidDate(in: cal) ? cal.date(from: date) : nil
+    let components = DateComponents(year: year, month: month, day: day)
+    guard components.isValidDate(in: cal), let date = cal.date(from: components) else {
+        return -1
+    }
+    return Int(date.timeIntervalSince1970)
 }
 
 /// Monday is 1 and Sunday is 7
-func fbWeekday(_ date: Date) -> Int {
+func fbWeekday(_ timestamp: Int) -> Int {
+    let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
     let weekday = Calendar.current.component(.weekday, from: date)
     return (weekday + 5) % 7 + 1
 }
 
-func fbYesterday() -> Date {
-    return Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+func fbYesterday() -> Int {
+    let cal = Calendar.current
+    let yesterday = cal.date(byAdding: .day, value: -1, to: Date())!
+    return Int(cal.startOfDay(for: yesterday).timeIntervalSince1970)
 }

@@ -144,13 +144,14 @@ public struct F {
     public static let inputUsername = "inputUsername"
     public static let inputWeekBudget = "inputWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
-    public static let lineDate = "lineDate"
+    public static let lineDayMonth = "lineDayMonth"
     public static let lineWorkday = "lineWorkday"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
     public static let loadedUsername = "loadedUsername"
     public static let loadedWeekBudget = "loadedWeekBudget"
+    public static let parsedReportedTimestamp = "parsedReportedTimestamp"
     public static let password = "password"
     public static let reported = "reported"
     public static let reportedDayMonth = "reportedDayMonth"
@@ -190,10 +191,11 @@ public struct FBContext: DialectContext {
     public var inputSpent = String()
     public var inputSumBefore = String()
     public var inputWeekBudget = String()
-    public var lineDate = String()
+    public var lineDayMonth = String()
     public var lineWorkday = String()
     public var loadedWeekBudget = String()
-    public var reported = Date()
+    public var parsedReportedTimestamp = Int()
+    public var reported = Int()
     public var reportedDayMonth = String()
     public var reportedWeekday = Int()
     public var spent = String()
@@ -222,14 +224,17 @@ public struct FBContext: DialectContext {
         else if (name == "inputWeekBudget") {
             return inputWeekBudget as! T
         }
-        else if (name == "lineDate") {
-            return lineDate as! T
+        else if (name == "lineDayMonth") {
+            return lineDayMonth as! T
         }
         else if (name == "lineWorkday") {
             return lineWorkday as! T
         }
         else if (name == "loadedWeekBudget") {
             return loadedWeekBudget as! T
+        }
+        else if (name == "parsedReportedTimestamp") {
+            return parsedReportedTimestamp as! T
         }
         else if (name == "reported") {
             return reported as! T
@@ -278,8 +283,8 @@ public struct FBContext: DialectContext {
         else if (name == "inputWeekBudget") {
             inputWeekBudget = value as! String
         }
-        else if (name == "lineDate") {
-            lineDate = value as! String
+        else if (name == "lineDayMonth") {
+            lineDayMonth = value as! String
         }
         else if (name == "lineWorkday") {
             lineWorkday = value as! String
@@ -287,8 +292,11 @@ public struct FBContext: DialectContext {
         else if (name == "loadedWeekBudget") {
             loadedWeekBudget = value as! String
         }
+        else if (name == "parsedReportedTimestamp") {
+            parsedReportedTimestamp = value as! Int
+        }
         else if (name == "reported") {
-            reported = value as! Date
+            reported = value as! Int
         }
         else if (name == "reportedDayMonth") {
             reportedDayMonth = value as! String
@@ -763,15 +771,15 @@ func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
     return c
 }
 
-func fbShouldResetLineDate(_ c: FBContext) -> FBContext {
+func fbShouldResetLineDayMonth(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon reported date change */
     if
         c.recentField == F.reported
     {
-        c.lineDate = fbLineDate(fbDayMonth(c.reported))
-        c.recentField = F.lineDate
+        c.lineDayMonth = fbLineDayMonth(fbDayMonth(c.reported))
+        c.recentField = F.lineDayMonth
         return c
     }
 
@@ -799,15 +807,32 @@ func fbShouldResetLineWorkday(_ c: FBContext) -> FBContext {
     return c
 }
 
+func fbShouldResetParsedReportedTimestamp(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the day and month */
+    if
+        c.recentField == F.inputReportedDayMonth
+    {
+        c.parsedReportedTimestamp = fbDayMonthToTimestamp(c.inputReportedDayMonth)
+        c.recentField = F.parsedReportedTimestamp
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbShouldResetReported(_ c: FBContext) -> FBContext {
     var c = c
 
     /* 1. Upon entering a valid day and month */
     if
-        c.recentField == F.inputReportedDayMonth,
-        let date = fbDayMonthToDate(c.inputReportedDayMonth)
+        c.recentField == F.parsedReportedTimestamp &&
+        c.parsedReportedTimestamp != -1
     {
-        c.reported = date
+        c.reported = c.parsedReportedTimestamp
         c.recentField = F.reported
         return c
     }
@@ -909,10 +934,10 @@ func fbShouldResetSummary(_ c: FBContext) -> FBContext {
 
     /* 1. When either summary line changes */
     if
-        c.recentField == F.lineDate ||
+        c.recentField == F.lineDayMonth ||
         c.recentField == F.lineWorkday
     {
-        c.summary = fbSummary(c.lineDate, c.lineWorkday)
+        c.summary = fbSummary(c.lineDayMonth, c.lineWorkday)
         c.recentField = F.summary
         return c
     }
@@ -1362,8 +1387,9 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
-        fbShouldResetLineDate,
+        fbShouldResetLineDayMonth,
         fbShouldResetLineWorkday,
+        fbShouldResetParsedReportedTimestamp,
         fbShouldResetReported,
         fbShouldResetReportedDayMonth,
         fbShouldResetReportedWeekday,

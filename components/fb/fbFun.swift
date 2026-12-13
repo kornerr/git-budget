@@ -1,4 +1,4 @@
-func fbLineDate(_ reportedDayMonth: String) -> String {
+func fbLineDayMonth(_ reportedDayMonth: String) -> String {
     return reportedDayMonth + "\n"
 }
 
@@ -25,10 +25,10 @@ func fbNumber(_ text: String) -> Float {
 }
 
 func fbSummary(
-    _ lineDate: String,
+    _ lineDayMonth: String,
     _ lineWorkday: String
 ) -> String {
-    return lineDate +
+    return lineDayMonth +
         "\n" +
         lineWorkday +
         " todo "
