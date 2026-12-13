@@ -67,7 +67,7 @@ struct FBView: View {
         HFBSettingsSection("Week budget") {
             HFBSettingsRow("Week budget") {
                 TextField("0", text: Binding(
-                    get: { vm.weekBudgetText },
+                    get: { vm.inputWeekBudget ?? String(vm.loadedWeekBudget) },
                     set: { fbSet(F.inputWeekBudget, $0) }
                 ))
                     .font(.body.bold())

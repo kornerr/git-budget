@@ -7,9 +7,10 @@
 final class FBVM: ObservableObject {
     @Published var inputSpent = ""
     @Published var inputSumBefore = ""
+    @Published var inputWeekBudget: String?
+    @Published var loadedWeekBudget: Float = 0
     @Published var reportedDate = ""
     @Published var summary = ""
-    @Published var weekBudgetText = ""
 
     static private(set) weak var shared: FBVM?
 
