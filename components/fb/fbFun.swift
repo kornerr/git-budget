@@ -4,10 +4,13 @@ func fbLineDayMonth(_ reportedDayMonth: String) -> String {
 
 func fbLineWorkday(
     _ spent: Float,
-    _ reportedWeekday: Int
+    _ weekday: Int
 ) -> String {
-    let template = reportedWeekday >= 6 ? FB_LINE_WEEKEND_T : FB_LINE_WORKDAY_T
-    return template
+    if weekday >= 6 {
+        return ""
+    }
+
+    return FB_LINE_WORKDAY_T
         .replacingOccurrences(of: "%SPENT%", with: "\(spent)")
         + "\n"
 }
