@@ -28,8 +28,8 @@ struct FBView: View {
         HFBSettingsSection("Reported") {
             HFBSettingsRow("Date") {
                 TextField("dd.MM", text: Binding(
-                    get: { vm.reportedDate },
-                    set: { fbSet(F.inputReportedDate, $0) }
+                    get: { vm.reportedDayMonth },
+                    set: { fbSet(F.inputReportedDayMonth, $0) }
                 ))
                     .font(.body.bold())
                     .cuiAccessibilityLabel("Date")

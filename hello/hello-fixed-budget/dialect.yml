@@ -9,27 +9,27 @@ FBContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
-        inputReportedDate: String
+        inputReportedDayMonth: String
         inputSpent: String
         inputSumBefore: String
         inputWeekBudget: String
         lineDate: String
         lineWorkday: String
         loadedWeekBudget: String
-        reportedDate: String
+        reported: Date
+        reportedDayMonth: String
+        reportedWeekday: Int
         spent: String
         sumBefore: String
         summary: String
         weekBudget: String
-        yesterdayDate: String
 
 FBComponent:
     type: component
     oneliners:
-        - didLaunch: fbReportYesterday()
         - didLaunch: fbLoadWeekBudget()
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
-        - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
+        - reportedDayMonth: FBVM.shared!.reportedDayMonth = c.reportedDayMonth
         - spent: FBVM.shared!.spent = c.spent
         - sumBefore: FBVM.shared!.sumBefore = c.sumBefore
         - summary: FBVM.shared!.summary = c.summary
@@ -43,29 +43,49 @@ FBComponent:
                 then:
                     c.didLaunch = true
         lineDate:
-            1. When reported date changes:
+            1. Upon reported date change:
                 if:
-                    c.recentField == F.reportedDate
+                    c.recentField == F.reported
                 then:
-                    c.lineDate = fbLineDate(c.reportedDate)
+                    c.lineDate = fbLineDate(fbDayMonth(c.reported))
         lineWorkday:
-            1. Upon launch or when spent changes:
+            1. Upon launch, spent, weekday:
                 if:
                     c.recentField == F.didLaunch ||
-                    c.recentField == F.spent
+                    c.recentField == F.spent ||
+                    c.recentField == F.reportedWeekday
                 then:
-                    c.lineWorkday = fbLineWorkday(fbNumber(c.spent))
-        reportedDate:
-            1. Upon editing the date by user:
+                    c.lineWorkday = fbLineWorkday(fbNumber(c.spent), c.reportedWeekday)
+        reported:
+            1. Upon entering a valid day and month:
                 if:
-                    c.recentField == F.inputReportedDate
+                    c.recentField == F.inputReportedDayMonth,
+                    let date = fbDayMonthToDate(c.inputReportedDayMonth)
                 then:
-                    c.reportedDate = c.inputReportedDate
-            2. Upon yesterday date availability:
+                    c.reported = date
+            2. Upon launching:
                 if:
-                    c.recentField == F.yesterdayDate
+                    c.recentField == F.didLaunch
                 then:
-                    c.reportedDate = c.yesterdayDate
+                    c.reported = fbYesterday()
+        reportedDayMonth:
+            1. Upon editing the day and month:
+                if:
+                    c.recentField == F.inputReportedDayMonth
+                then:
+                    c.reportedDayMonth = c.inputReportedDayMonth
+            2. Upon receiving the initial reported date:
+                if:
+                    c.recentField == F.reported &&
+                    c.inputReportedDayMonth.isEmpty
+                then:
+                    c.reportedDayMonth = fbDayMonth(c.reported)
+        reportedWeekday:
+            1. Upon reported date change:
+                if:
+                    c.recentField == F.reported
+                then:
+                    c.reportedWeekday = fbWeekday(c.reported)
         spent:
             1. Upon editing the amount spent on the reported date:
                 if:

@@ -135,7 +135,7 @@ public struct F {
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
     public static let inputPassword = "inputPassword"
-    public static let inputReportedDate = "inputReportedDate"
+    public static let inputReportedDayMonth = "inputReportedDayMonth"
     public static let inputRepository = "inputRepository"
     public static let inputSidebarItemId = "inputSidebarItemId"
     public static let inputSkipCertValidation = "inputSkipCertValidation"
@@ -152,7 +152,9 @@ public struct F {
     public static let loadedUsername = "loadedUsername"
     public static let loadedWeekBudget = "loadedWeekBudget"
     public static let password = "password"
-    public static let reportedDate = "reportedDate"
+    public static let reported = "reported"
+    public static let reportedDayMonth = "reportedDayMonth"
+    public static let reportedWeekday = "reportedWeekday"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
     public static let resultCommit = "resultCommit"
@@ -179,25 +181,25 @@ public struct F {
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
-    public static let yesterdayDate = "yesterdayDate"
 
 }
 public struct FBContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
-    public var inputReportedDate = String()
+    public var inputReportedDayMonth = String()
     public var inputSpent = String()
     public var inputSumBefore = String()
     public var inputWeekBudget = String()
     public var lineDate = String()
     public var lineWorkday = String()
     public var loadedWeekBudget = String()
-    public var reportedDate = String()
+    public var reported = Date()
+    public var reportedDayMonth = String()
+    public var reportedWeekday = Int()
     public var spent = String()
     public var sumBefore = String()
     public var summary = String()
     public var weekBudget = String()
-    public var yesterdayDate = String()
 
     public var recentField = ""
 
@@ -208,8 +210,8 @@ public struct FBContext: DialectContext {
         else if (name == "didSetup") {
             return didSetup as! T
         }
-        else if (name == "inputReportedDate") {
-            return inputReportedDate as! T
+        else if (name == "inputReportedDayMonth") {
+            return inputReportedDayMonth as! T
         }
         else if (name == "inputSpent") {
             return inputSpent as! T
@@ -229,8 +231,14 @@ public struct FBContext: DialectContext {
         else if (name == "loadedWeekBudget") {
             return loadedWeekBudget as! T
         }
-        else if (name == "reportedDate") {
-            return reportedDate as! T
+        else if (name == "reported") {
+            return reported as! T
+        }
+        else if (name == "reportedDayMonth") {
+            return reportedDayMonth as! T
+        }
+        else if (name == "reportedWeekday") {
+            return reportedWeekday as! T
         }
         else if (name == "spent") {
             return spent as! T
@@ -243,9 +251,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "weekBudget") {
             return weekBudget as! T
-        }
-        else if (name == "yesterdayDate") {
-            return yesterdayDate as! T
         }
 
         return "unknown-field-name" as! T
@@ -261,8 +266,8 @@ public struct FBContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
-        else if (name == "inputReportedDate") {
-            inputReportedDate = value as! String
+        else if (name == "inputReportedDayMonth") {
+            inputReportedDayMonth = value as! String
         }
         else if (name == "inputSpent") {
             inputSpent = value as! String
@@ -282,8 +287,14 @@ public struct FBContext: DialectContext {
         else if (name == "loadedWeekBudget") {
             loadedWeekBudget = value as! String
         }
-        else if (name == "reportedDate") {
-            reportedDate = value as! String
+        else if (name == "reported") {
+            reported = value as! Date
+        }
+        else if (name == "reportedDayMonth") {
+            reportedDayMonth = value as! String
+        }
+        else if (name == "reportedWeekday") {
+            reportedWeekday = value as! Int
         }
         else if (name == "spent") {
             spent = value as! String
@@ -296,9 +307,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "weekBudget") {
             weekBudget = value as! String
-        }
-        else if (name == "yesterdayDate") {
-            yesterdayDate = value as! String
         }
 
     }
@@ -758,11 +766,11 @@ func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
 func fbShouldResetLineDate(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. When reported date changes */
+    /* 1. Upon reported date change */
     if
-        c.recentField == F.reportedDate
+        c.recentField == F.reported
     {
-        c.lineDate = fbLineDate(c.reportedDate)
+        c.lineDate = fbLineDate(fbDayMonth(c.reported))
         c.recentField = F.lineDate
         return c
     }
@@ -775,12 +783,13 @@ func fbShouldResetLineDate(_ c: FBContext) -> FBContext {
 func fbShouldResetLineWorkday(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. Upon launch or when spent changes */
+    /* 1. Upon launch, spent, weekday */
     if
         c.recentField == F.didLaunch ||
-        c.recentField == F.spent
+        c.recentField == F.spent ||
+        c.recentField == F.reportedWeekday
     {
-        c.lineWorkday = fbLineWorkday(fbNumber(c.spent))
+        c.lineWorkday = fbLineWorkday(fbNumber(c.spent), c.reportedWeekday)
         c.recentField = F.lineWorkday
         return c
     }
@@ -790,24 +799,69 @@ func fbShouldResetLineWorkday(_ c: FBContext) -> FBContext {
     return c
 }
 
-func fbShouldResetReportedDate(_ c: FBContext) -> FBContext {
+func fbShouldResetReported(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. Upon editing the date by user */
+    /* 1. Upon entering a valid day and month */
     if
-        c.recentField == F.inputReportedDate
+        c.recentField == F.inputReportedDayMonth,
+        let date = fbDayMonthToDate(c.inputReportedDayMonth)
     {
-        c.reportedDate = c.inputReportedDate
-        c.recentField = F.reportedDate
+        c.reported = date
+        c.recentField = F.reported
         return c
     }
 
-    /* 2. Upon yesterday date availability */
+    /* 2. Upon launching */
     if
-        c.recentField == F.yesterdayDate
+        c.recentField == F.didLaunch
     {
-        c.reportedDate = c.yesterdayDate
-        c.recentField = F.reportedDate
+        c.reported = fbYesterday()
+        c.recentField = F.reported
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetReportedDayMonth(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon editing the day and month */
+    if
+        c.recentField == F.inputReportedDayMonth
+    {
+        c.reportedDayMonth = c.inputReportedDayMonth
+        c.recentField = F.reportedDayMonth
+        return c
+    }
+
+    /* 2. Upon receiving the initial reported date */
+    if
+        c.recentField == F.reported &&
+        c.inputReportedDayMonth.isEmpty
+    {
+        c.reportedDayMonth = fbDayMonth(c.reported)
+        c.recentField = F.reportedDayMonth
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetReportedWeekday(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon reported date change */
+    if
+        c.recentField == F.reported
+    {
+        c.reportedWeekday = fbWeekday(c.reported)
+        c.recentField = F.reportedWeekday
         return c
     }
 
@@ -1310,7 +1364,9 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetDidLaunch,
         fbShouldResetLineDate,
         fbShouldResetLineWorkday,
-        fbShouldResetReportedDate,
+        fbShouldResetReported,
+        fbShouldResetReportedDayMonth,
+        fbShouldResetReportedWeekday,
         fbShouldResetSpent,
         fbShouldResetSumBefore,
         fbShouldResetSummary,
@@ -1356,10 +1412,9 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
 
 func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
-        F.didLaunch, { (c: FBContext) in fbReportYesterday() },
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
-        F.reportedDate, { (c: FBContext) in FBVM.shared!.reportedDate = c.reportedDate },
+        F.reportedDayMonth, { (c: FBContext) in FBVM.shared!.reportedDayMonth = c.reportedDayMonth },
         F.spent, { (c: FBContext) in FBVM.shared!.spent = c.spent },
         F.sumBefore, { (c: FBContext) in FBVM.shared!.sumBefore = c.sumBefore },
         F.summary, { (c: FBContext) in FBVM.shared!.summary = c.summary },
