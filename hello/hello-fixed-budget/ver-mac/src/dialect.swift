@@ -1360,10 +1360,9 @@ func fbRegisterEffects(_ ctrl: DialectController) {
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
         F.inputSpent, { (c: FBContext) in FBVM.shared!.inputSpent = c.inputSpent },
         F.inputSumBefore, { (c: FBContext) in FBVM.shared!.inputSumBefore = c.inputSumBefore },
-        F.inputWeekBudget, { (c: FBContext) in FBVM.shared!.inputWeekBudget = c.inputWeekBudget },
-        F.loadedWeekBudget, { (c: FBContext) in FBVM.shared!.loadedWeekBudget = c.loadedWeekBudget },
         F.reportedDate, { (c: FBContext) in FBVM.shared!.reportedDate = c.reportedDate },
         F.summary, { (c: FBContext) in FBVM.shared!.summary = c.summary },
+        F.weekBudget, { (c: FBContext) in FBVM.shared!.inputWeekBudget = fbWeekBudgetInput(c.inputWeekBudget, c.weekBudget) },
         F.weekBudget, { (c: FBContext) in fbSaveWeekBudget(c.weekBudget) },
 
     ])

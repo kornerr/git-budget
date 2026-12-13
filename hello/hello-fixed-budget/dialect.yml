@@ -30,10 +30,9 @@ FBComponent:
         - didLaunch: fbLoadWeekBudget()
         - inputSpent: FBVM.shared!.inputSpent = c.inputSpent
         - inputSumBefore: FBVM.shared!.inputSumBefore = c.inputSumBefore
-        - inputWeekBudget: FBVM.shared!.inputWeekBudget = c.inputWeekBudget
-        - loadedWeekBudget: FBVM.shared!.loadedWeekBudget = c.loadedWeekBudget
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
         - summary: FBVM.shared!.summary = c.summary
+        - weekBudget: FBVM.shared!.inputWeekBudget = fbWeekBudgetInput(c.inputWeekBudget, c.weekBudget)
         - weekBudget: fbSaveWeekBudget(c.weekBudget)
     shoulds:
         didLaunch:

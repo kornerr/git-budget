@@ -17,3 +17,13 @@ func fbSummary(
         lineWorkday +
         " todo "
 }
+
+func fbWeekBudgetInput(
+    _ inputWeekBudget: String,
+    _ weekBudget: Float
+) -> String {
+    if inputWeekBudget.isEmpty && weekBudget != 0 {
+        return String(weekBudget)
+    }
+    return inputWeekBudget
+}
