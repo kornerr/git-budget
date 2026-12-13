@@ -10,15 +10,15 @@ FBContext:
         didLaunch: Bool
         didSetup: Bool
         inputReportedDate: String
-        inputSpent: Float
-        inputSumBeforeReportedDate: Float
+        inputSpent: String
+        inputSumBefore: String
         inputWeekBudget: Float
         lineDate: String
         lineWorkday: String
         loadedWeekBudget: Float
         reportedDate: String
         spent: Float
-        sumBeforeReportedDate: Float
+        sumBefore: Float
         summary: String
         weekBudget: Float
         yesterdayDate: String
@@ -28,10 +28,10 @@ FBComponent:
     oneliners:
         - didLaunch: fbReportYesterday()
         - didLaunch: fbLoadWeekBudget()
+        - inputSpent: FBVM.shared!.inputSpent = c.inputSpent
+        - inputSumBefore: FBVM.shared!.inputSumBefore = c.inputSumBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDate: FBVM.shared!.reportedDate = c.reportedDate
-        - spent: FBVM.shared!.spent = c.spent
-        - sumBeforeReportedDate: FBVM.shared!.sumBeforeReportedDate = c.sumBeforeReportedDate
         - summary: FBVM.shared!.summary = c.summary
         - weekBudget: FBVM.shared!.weekBudget = c.weekBudget
     shoulds:
@@ -71,13 +71,13 @@ FBComponent:
                 if:
                     c.recentField == F.inputSpent
                 then:
-                    c.spent = c.inputSpent
-        sumBeforeReportedDate:
+                    c.spent = btNumber(c.inputSpent)
+        sumBefore:
             1. Upon editing the sum before the reported date:
                 if:
-                    c.recentField == F.inputSumBeforeReportedDate
+                    c.recentField == F.inputSumBefore
                 then:
-                    c.sumBeforeReportedDate = c.inputSumBeforeReportedDate
+                    c.sumBefore = btNumber(c.inputSumBefore)
         summary:
             1. When either summary line changes:
                 if:

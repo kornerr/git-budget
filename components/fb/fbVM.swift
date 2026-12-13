@@ -5,9 +5,9 @@
 #endif
 
 final class FBVM: ObservableObject {
+    @Published var inputSpent = ""
+    @Published var inputSumBefore = ""
     @Published var reportedDate = ""
-    @Published var spent: Float = 0
-    @Published var sumBeforeReportedDate: Float = 0
     @Published var summary = ""
     @Published var weekBudget: Float = 0
 

@@ -36,19 +36,21 @@ struct FBView: View {
             }
             Divider()
             HFBSettingsRow("Sum before the reported date") {
-                CUIFloatField("Sum before the reported date", value: Binding(
-                    get: { vm.sumBeforeReportedDate },
-                    set: { fbSet(F.inputSumBeforeReportedDate, $0) }
+                TextField("0", text: Binding(
+                    get: { vm.inputSumBefore },
+                    set: { fbSet(F.inputSumBefore, $0) }
                 ))
                     .font(.body.bold())
+                    .cuiAccessibilityLabel("Sum before the reported date")
             }
             Divider()
             HFBSettingsRow("Spent on the reported date") {
-                CUIFloatField("Spent on the reported date", value: Binding(
-                    get: { vm.spent },
+                TextField("0", text: Binding(
+                    get: { vm.inputSpent },
                     set: { fbSet(F.inputSpent, $0) }
                 ))
                     .font(.body.bold())
+                    .cuiAccessibilityLabel("Spent on the reported date")
             }
         }
     }
