@@ -3,7 +3,9 @@ func fbLineDate(_ reportedDate: String) -> String {
 }
 
 func fbLineWorkday(_ spent: Float) -> String {
-    return "Будни: \(spent)\n"
+    return FB_LINE_WORKDAY_T
+        .replacingOccurrences(of: "%SPENT%", with: "\(spent)")
+        + "\n"
 }
 
 func fbSummary(
