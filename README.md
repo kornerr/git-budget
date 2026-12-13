@@ -6,6 +6,7 @@ Git Budget allows you to track your spendings and see if you're in the budget
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | cui | X | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | N/A |
 | diabri | X | ? | ? | √ | ? | **Dia**lect C version **bri**dge | N/A |
+| fb | ? | ? | ? | √ | ? | **F**ixed **b**udget contains functions for fixed budget logic | N/A |
 | git | ? | ? | ? | √ | ? | **Git** access | N/A |
 | gitbri | X | ? | ? | √ | ? | **Git bri**dge for libgit2 in C | N/A |
 | hfb | ? | ? | ? | √ | ? | **H**ello **f**ixed **b**udget is a sample UI for calculating budget using fixed formula | ![](docs/img/hello-fixed-budget_mac.jpg) |

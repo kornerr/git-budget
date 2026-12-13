@@ -15,6 +15,7 @@ struct FBView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 reportedSection
+                summarySection
                 weekBudgetSection
             }
                 .frame(maxWidth: 640)
@@ -35,42 +36,42 @@ struct FBView: View {
             }
             Divider()
             HFBSettingsRow("Sum before the reported date") {
-                CUIFloatField("Sum before the reported date", value: Binding(
-                    get: { vm.sumBeforeReportedDate },
-                    set: { fbSet(F.inputSumBeforeReportedDate, $0) }
+                TextField("0", text: Binding(
+                    get: { vm.sumBefore },
+                    set: { fbSet(F.inputSumBefore, $0) }
                 ))
                     .font(.body.bold())
+                    .cuiAccessibilityLabel("Sum before the reported date")
             }
             Divider()
             HFBSettingsRow("Spent on the reported date") {
-                CUIFloatField("Spent on the reported date", value: Binding(
-                    get: { vm.spentOnReportedDate },
-                    set: { fbSet(F.inputSpentOnReportedDate, $0) }
+                TextField("0", text: Binding(
+                    get: { vm.spent },
+                    set: { fbSet(F.inputSpent, $0) }
                 ))
                     .font(.body.bold())
+                    .cuiAccessibilityLabel("Spent on the reported date")
             }
-            Divider()
-            Text(vm.reportedDetails.isEmpty ? "No details available" : vm.reportedDetails)
+        }
+    }
+
+    private var summarySection: some View {
+        HFBSettingsSection("Summary") {
+            Text(vm.summary)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .padding(.vertical, 12)
         }
     }
 
     private var weekBudgetSection: some View {
         HFBSettingsSection("Week budget") {
-            HFBSettingsRow("Work week (Mon–Fri)") {
-                CUIFloatField("Work week budget", value: Binding(
-                    get: { vm.workWeekBudget },
-                    set: { fbSet(F.inputWorkWeekBudget, $0) }
+            HFBSettingsRow("Week budget") {
+                TextField("0", text: Binding(
+                    get: { vm.weekBudget },
+                    set: { fbSet(F.inputWeekBudget, $0) }
                 ))
                     .font(.body.bold())
-            }
-            Divider()
-            HFBSettingsRow("Week end (Sat, Sun)") {
-                CUIFloatField("Week end budget", value: Binding(
-                    get: { vm.weekEndBudget },
-                    set: { fbSet(F.inputWeekEndBudget, $0) }
-                ))
-                    .font(.body.bold())
+                    .cuiAccessibilityLabel("Week budget")
             }
         }
     }

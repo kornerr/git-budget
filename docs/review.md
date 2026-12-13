@@ -639,11 +639,14 @@ func renderRecreateSurface(_ vm: RenderVM) {
 
 **Active · Auto**
 
-Code comments do not end with a dot.
+Omit the final period from line comments, block comments, and documentation
+comments, including Swift `///` comments.
 
 **Review check and exceptions**
 
-Check the end of a prose comment, allowing URLs, decimals and code tokens where punctuation is data.
+Check every added or edited comment in the branch diff, including inline
+comments. For block comments, check the text before the closing delimiter.
+Preserve periods that are part of URLs, decimals, or code tokens.
 
 **Example** (Git diff `dbfccc2` · `components/raybri/mac/raybri.c`)
 
