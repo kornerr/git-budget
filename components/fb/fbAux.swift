@@ -25,7 +25,10 @@ func fbDayMonthToTimestamp(_ dayMonth: String) -> Int {
         year -= 1
     }
     let components = DateComponents(year: year, month: month, day: day)
-    guard components.isValidDate(in: cal), let date = cal.date(from: components) else {
+    guard
+        components.isValidDate(in: cal),
+        let date = cal.date(from: components)
+    else {
         return -1
     }
     return Int(date.timeIntervalSince1970)
