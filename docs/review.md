@@ -544,15 +544,32 @@ func renderCoordFBtoSC(
 **Evidence** `3444159` · codestyle.md · Chat · The `gitbriAux.h` change
 formatted the Gitbri definitions and preserved the libgit2 call layout.
 
-### R014 Compound Swift if
+### R014 Compound Swift if and guard
 
 **Active · Auto**
 
-With two or more logical conditions put if on a line by itself, each condition on its own indented line, the opening brace on its own line, and `&&` or `||` at the end of the preceding condition.
+When a Swift `if` or `guard` has two or more conditions, put the keyword
+on its own line and each condition on a separate indented line. Keep
+`,`, `&&`, or `||` at the end of the preceding condition. After the last
+condition, put `{` for `if` or `else {` for `guard` on its own line,
+aligned with the keyword.
 
 **Review check and exceptions**
 
-Parse Bool operators and multiline conditions. A simple if can stay on one line.
+Count comma-separated conditions, including optional bindings, and
+conditions joined by Boolean operators. A single condition can stay on
+the same line as the keyword.
+
+**Example** (Git Budget · `components/fb/fbAux.swift`)
+
+```swift
+guard
+    components.isValidDate(in: cal),
+    let date = cal.date(from: components)
+else {
+    return -1
+}
+```
 
 **Example** (Git diff `ca3f8d0` · `components/hcm/hcmFun.swift`)
 

@@ -5,7 +5,7 @@
 #endif
 
 final class FBVM: ObservableObject {
-    @Published var reportedDate = ""
+    @Published var reportedDayMonth = ""
     @Published var spent = ""
     @Published var sumBefore = ""
     @Published var summary = ""
