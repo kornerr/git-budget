@@ -16,14 +16,25 @@ func fbLeft(
     return fbNumber(sumBefore) - spent
 }
 
+func fbLeftPercent(
+    _ left: Float,
+    _ weekBudget: Float
+) -> Float {
+    let halfBudget = weekBudget / 2
+    if halfBudget == 0 {
+        return 0
+    }
+    return left / halfBudget * 100
+}
+
 func fbLineDayMonth(_ reportedDayMonth: String) -> String {
     return reportedDayMonth + "\n"
 }
 
 func fbLineWorkday(
     _ left: String,
+    _ percent: String,
     _ spent: String,
-    _ percent: String
     _ weekday: Int
 ) -> String {
     var template = FB_LINE_WORKDAY_T
@@ -33,8 +44,8 @@ func fbLineWorkday(
 
     return template
         .replacingOccurrences(of: "%LEFT%", with: left)
-        .replacingOccurrences(of: "%SPENT%", with: spent)
         .replacingOccurrences(of: "%PERCENT%", with: percent)
+        .replacingOccurrences(of: "%SPENT%", with: spent)
         + "\n"
 }
 
@@ -50,8 +61,12 @@ func fbNumber(_ text: String) -> Float {
     return Float(normalized) ?? 0
 }
 
-func fbString(_ val: Float) -> String {
-    return String(format: "%.2f", val)
+func fbString(
+    _ value: Float,
+    _ decimalCount: Int = 2
+) -> String {
+    let fmt = "%.\(decimalCount)f"
+    return String(format: fmt, value)
 }
 
 func fbSummary(

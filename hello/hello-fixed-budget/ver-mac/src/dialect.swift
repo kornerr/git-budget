@@ -145,6 +145,7 @@ public struct F {
     public static let inputWeekBudget = "inputWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
     public static let left = "left"
+    public static let leftPercent = "leftPercent"
     public static let lineDayMonth = "lineDayMonth"
     public static let lineWorkday = "lineWorkday"
     public static let loadedPassword = "loadedPassword"
@@ -191,7 +192,8 @@ public struct FBContext: DialectContext {
     public var inputSpent = String()
     public var inputSumBefore = String()
     public var inputWeekBudget = String()
-    public var left = String()
+    public var left = Float()
+    public var leftPercent = Float()
     public var lineDayMonth = String()
     public var lineWorkday = String()
     public var loadedWeekBudget = String()
@@ -226,6 +228,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "left") {
             return left as! T
+        }
+        else if (name == "leftPercent") {
+            return leftPercent as! T
         }
         else if (name == "lineDayMonth") {
             return lineDayMonth as! T
@@ -284,7 +289,10 @@ public struct FBContext: DialectContext {
             inputWeekBudget = value as! String
         }
         else if (name == "left") {
-            left = value as! String
+            left = value as! Float
+        }
+        else if (name == "leftPercent") {
+            leftPercent = value as! Float
         }
         else if (name == "lineDayMonth") {
             lineDayMonth = value as! String
@@ -774,15 +782,32 @@ func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
 func fbShouldResetLeft(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. Upon changes to the reported weekday, prior sum, or weekly budget */
+    /* 1. Upon changes to the reported weekday, spending, prior sum, or weekly budget */
     if
         c.recentField == F.reportedWeekday ||
         c.recentField == F.spent ||
         c.recentField == F.sumBefore ||
         c.recentField == F.weekBudget
     {
-        c.left = fbString(fbLeft(c.reportedWeekday, fbNumber(c.spent), c.sumBefore, c.weekBudget))
+        c.left = fbLeft(c.reportedWeekday, fbNumber(c.spent), c.sumBefore, fbNumber(c.weekBudget))
         c.recentField = F.left
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetLeftPercent(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon recalculating the balance */
+    if
+        c.recentField == F.left
+    {
+        c.leftPercent = fbLeftPercent(c.left, fbNumber(c.weekBudget))
+        c.recentField = F.leftPercent
         return c
     }
 
@@ -811,12 +836,11 @@ func fbShouldResetLineDayMonth(_ c: FBContext) -> FBContext {
 func fbShouldResetLineWorkday(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. Upon changes to the opening balance or spending */
+    /* 1. Upon recalculating the remaining percentage */
     if
-        c.recentField == F.left ||
-        c.recentField == F.spent
+        c.recentField == F.leftPercent
     {
-        c.lineWorkday = fbLineWorkday(c.left, c.spent, c.reportedWeekday)
+        c.lineWorkday = fbLineWorkday(fbString(c.left), fbString(c.leftPercent, 0), c.spent, c.reportedWeekday)
         c.recentField = F.lineWorkday
         return c
     }
@@ -1390,6 +1414,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
         fbShouldResetLeft,
+        fbShouldResetLeftPercent,
         fbShouldResetLineDayMonth,
         fbShouldResetLineWorkday,
         fbShouldResetReported,
