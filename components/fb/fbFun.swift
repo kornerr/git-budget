@@ -13,7 +13,7 @@ func fbLeft(
     }
 
     // For other days use the before sum
-    return sumBefore
+    return fbNumber(sumBefore)
 }
 
 func fbLineDayMonth(_ reportedDayMonth: String) -> String {

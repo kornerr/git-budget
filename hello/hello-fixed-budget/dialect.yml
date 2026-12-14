@@ -63,7 +63,7 @@ FBComponent:
                     c.recentField == F.left ||
                     c.recentField == F.spent
                 then:
-                    c.lineWorkday = fbLineWorkday(fbNumber(c.left), fbNumber(c.spent), c.reportedWeekday)
+                    c.lineWorkday = fbLineWorkday(c.left, fbNumber(c.spent), c.reportedWeekday)
         reported:
             1. Upon entering a valid day and month:
                 if:

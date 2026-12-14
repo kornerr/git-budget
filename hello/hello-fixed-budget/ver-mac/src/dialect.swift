@@ -815,7 +815,7 @@ func fbShouldResetLineWorkday(_ c: FBContext) -> FBContext {
         c.recentField == F.left ||
         c.recentField == F.spent
     {
-        c.lineWorkday = fbLineWorkday(fbNumber(c.left), fbNumber(c.spent), c.reportedWeekday)
+        c.lineWorkday = fbLineWorkday(c.left, fbNumber(c.spent), c.reportedWeekday)
         c.recentField = F.lineWorkday
         return c
     }

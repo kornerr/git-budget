@@ -4,7 +4,7 @@ let FB_DAY_TUE = 2
 let FB_DAY_WED = 3
 let FB_DAY_THU = 4
 let FB_DAY_FRI = 5
-let FB_DAY_SAT = 5
+let FB_DAY_SAT = 6
 let FB_DAY_SUN = 7
 
 let FB_LINE_WEEKEND_T = "Выходные: %SPENT% / %LEFT% %PERCENT%"
