@@ -2,9 +2,9 @@ func fbLeft(
     _ reportedWeekday: Int,
     _ spent: Float,
     _ sumBefore: String,
-    _ weekBudget: String
+    _ weekBudget: Float
 ) -> Float {
-    let halfBudget = fbNumber(weekBudget) / 2.0
+    let halfBudget = weekBudget / 2.0
     // When Monday or Saturday are reported they start with half-budget
     if
         reportedWeekday == FB_DAY_MON ||
@@ -23,6 +23,7 @@ func fbLineDayMonth(_ reportedDayMonth: String) -> String {
 func fbLineWorkday(
     _ left: String,
     _ spent: String,
+    _ percent: String
     _ weekday: Int
 ) -> String {
     var template = FB_LINE_WORKDAY_T
@@ -31,8 +32,9 @@ func fbLineWorkday(
     }
 
     return template
-        .replacingOccurrences(of: "%SPENT%", with: spent)
         .replacingOccurrences(of: "%LEFT%", with: left)
+        .replacingOccurrences(of: "%SPENT%", with: spent)
+        .replacingOccurrences(of: "%PERCENT%", with: percent)
         + "\n"
 }
 

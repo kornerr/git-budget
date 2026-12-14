@@ -13,7 +13,7 @@ FBContext:
         inputSpent: String
         inputSumBefore: String
         inputWeekBudget: String
-        left: String
+        left: Float
         lineDayMonth: String
         lineWorkday: String
         loadedWeekBudget: String
@@ -51,7 +51,14 @@ FBComponent:
                     c.recentField == F.sumBefore ||
                     c.recentField == F.weekBudget
                 then:
-                    c.left = fbString(fbLeft(c.reportedWeekday, fbNumber(c.spent), c.sumBefore, c.weekBudget))
+                    c.left = fbLeft(c.reportedWeekday, fbNumber(c.spent), c.sumBefore, fbNumber(c.weekBudget))
+        leftPercent:
+            1. Upon left or budget:
+                if:
+                    c.recentField == F.left ||
+                    c.recentField == F.weekBudget
+                then:
+                    c.leftPercent = fbLeftPercent(c.left, fbNumber(c.weekBudget))
         lineDayMonth:
             1. Upon reported date change:
                 if:
@@ -59,12 +66,13 @@ FBComponent:
                 then:
                     c.lineDayMonth = fbLineDayMonth(fbDayMonth(c.reported))
         lineWorkday:
-            1. Upon changes to the opening balance or spending:
+          1. Upon bits:
                 if:
-                    c.recentField == F.left ||
+                    c.recentField == F.leftPercent ||
+                    c.recentField == F.reportedWeekday ||
                     c.recentField == F.spent
                 then:
-                    c.lineWorkday = fbLineWorkday(c.left, c.spent, c.reportedWeekday)
+                    c.lineWorkday = fbLineWorkday(fbString(c.left), fbString(c.leftPercent), c.spent, c.reportedWeekday)
         reported:
             1. Upon entering a valid day and month:
                 if:
