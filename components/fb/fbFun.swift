@@ -1,8 +1,23 @@
+func fbLeft(
+    _ weekday: Int,
+    _ sumBefore: String,
+    _ weekBudget: String
+) -> String {
+    if
+        weekday == 1 ||
+        weekday == 6
+    {
+        return String(fbNumber(weekBudget) / 2)
+    }
+    return sumBefore
+}
+
 func fbLineDayMonth(_ reportedDayMonth: String) -> String {
     return reportedDayMonth + "\n"
 }
 
 func fbLineWorkday(
+    _ left: Float,
     _ spent: Float,
     _ weekday: Int
 ) -> String {
@@ -13,6 +28,7 @@ func fbLineWorkday(
 
     return template
         .replacingOccurrences(of: "%SPENT%", with: "\(spent)")
+        .replacingOccurrences(of: "%LEFT%", with: "\(left)")
         + "\n"
 }
 
