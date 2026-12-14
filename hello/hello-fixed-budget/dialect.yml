@@ -13,7 +13,7 @@ FBContext:
         inputSpent: String
         inputSumBefore: String
         inputWeekBudget: String
-        left: String
+        left: Float
         lineDayMonth: String
         lineWorkday: String
         loadedWeekBudget: String

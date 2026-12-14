@@ -191,7 +191,7 @@ public struct FBContext: DialectContext {
     public var inputSpent = String()
     public var inputSumBefore = String()
     public var inputWeekBudget = String()
-    public var left = String()
+    public var left = Float()
     public var lineDayMonth = String()
     public var lineWorkday = String()
     public var loadedWeekBudget = String()
@@ -284,7 +284,7 @@ public struct FBContext: DialectContext {
             inputWeekBudget = value as! String
         }
         else if (name == "left") {
-            left = value as! String
+            left = value as! Float
         }
         else if (name == "lineDayMonth") {
             lineDayMonth = value as! String

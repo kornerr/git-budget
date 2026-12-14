@@ -1,14 +1,18 @@
 func fbLeft(
-    _ weekday: Int,
+    _ reportedWeekday: Int,
     _ sumBefore: String,
     _ weekBudget: String
-) -> String {
+) -> Float {
+    let halfBudget = fbNumber(weekBudget) / 2.0
+    // When Monday or Saturday are reported they start with half-budget
     if
-        weekday == 1 ||
-        weekday == 6
+        reportedWeekday == FB_DAY_MON ||
+        reportedWeekday == FB_DAY_SAT
     {
-        return String(fbNumber(weekBudget) / 2)
+        return halfBudget
     }
+
+    // For other days use the before sum
     return sumBefore
 }
 
