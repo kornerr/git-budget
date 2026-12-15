@@ -25,6 +25,7 @@ FBContext:
         sumBefore: String
         summary: String
         summaryIn: SummaryIn
+        summaryOut: SummaryOut
         weekBudget: String
 
 FBComponent:
@@ -140,6 +141,15 @@ FBComponent:
                     s.weeklyBudget = fbNumber(c.weekBudget)
                     s.spentBefore = fbSpentBefore(fbNumber(c.sumBefore), s.weeklyBudget / 2)
                     c.summaryIn = s
+        summaryIn:
+            1. Upon summary-in change:
+                if:
+                    c.recentField == F.summaryIn
+                then:
+                    var s = SummaryOut()
+                    s.lineDay = 
+                    s.lineWorkday = 
+                    c.summaryOut = s
         weekBudget:
             1. Upon editing the week budget:
                 if:
@@ -449,6 +459,6 @@ SummaryIn:
 SummaryOut:
     type: struct
     fields:
-        lineDate: String
+        lineDay: String
         lineWeekend: String
         lineWorkday: String
