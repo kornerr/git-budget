@@ -27,28 +27,6 @@ func fbLeftPercent(
     return left / halfBudget * 100
 }
 
-func fbLineDayMonth(_ i: SummaryIn) -> String {
-    return i.reportedDayMonth + "\n"
-}
-
-func fbLineWorkday(
-    _ left: String,
-    _ percent: String,
-    _ spent: String,
-    _ weekday: Int
-) -> String {
-    var template = FB_LINE_WORKDAY_T
-    if weekday >= 6 {
-        template = FB_LINE_WORKDAY_OVER_T
-    }
-
-    return template
-        .replacingOccurrences(of: "%LEFT%", with: left)
-        .replacingOccurrences(of: "%PERCENT%", with: percent)
-        .replacingOccurrences(of: "%SPENT%", with: spent)
-        + "\n"
-}
-
 func fbNumber(_ text: String) -> Float {
     var normalized = ""
     for ch in text {

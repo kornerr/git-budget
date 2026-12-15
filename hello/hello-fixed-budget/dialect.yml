@@ -17,7 +17,6 @@ FBContext:
         reportedDayMonth: String
         summary: String
         summaryIn: SummaryIn
-        summaryOut: SummaryOut
         weekBudget: String
 
 FBComponent:
@@ -50,15 +49,14 @@ FBComponent:
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
         summary:
-            1. Upon summary-out change:
+            1. Upon summary-in change:
                 if:
-                    c.recentField == F.summaryOut
+                    c.recentField == F.summaryIn
                 then:
-                    c.summary =
-                        fbSummary(
-                            c.summaryOut.lineDay,
-                            c.summaryOut.lineWorkday
-                        )
+                    c.summary = fbSummary(
+                        fbLineDayMonth(c.summaryIn),
+                        fbLineWorkday(c.summaryIn)
+                    )
         summaryIn:
             1. When any summary input changes:
                 if:
@@ -78,16 +76,6 @@ FBComponent:
                     i.weeklyBudget = fbNumber(c.weekBudget)
                     i.spentBefore = fbSpentBefore(fbNumber(c.inputSumBefore), i.weeklyBudget / 2)
                     c.summaryIn = i
-        summaryOut:
-            1. Upon summary-in change:
-                if:
-                    c.recentField == F.summaryIn
-                then:
-                    let i = c.summaryIn
-                    var o = SummaryOut()
-                    o.lineDay = fbLineDayMonth(i)
-                    o.lineWorkday = fbLineWorkday("t-1", "t-2", fbString(i.spent), i.reportedWeekday)
-                    c.summaryOut = o
         weekBudget:
             1. Upon editing the week budget:
                 if:
@@ -393,10 +381,3 @@ SummaryIn:
         spent: Float
         spentBefore: Float
         weeklyBudget: Float
-
-SummaryOut:
-    type: struct
-    fields:
-        lineDay: String
-        lineWeekend: String
-        lineWorkday: String
