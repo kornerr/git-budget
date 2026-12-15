@@ -844,7 +844,7 @@ func fbShouldResetSummaryOut(_ c: FBContext) -> FBContext {
     {
         let i = c.summaryIn
         var o = SummaryOut()
-        o.lineDay = fbLineDayMonth(i.reportedDayMonth)
+        o.lineDay = fbLineDayMonth(i)
         o.lineWorkday = fbLineWorkday("t-1", "t-2", fbString(i.spent), i.reportedWeekday)
         c.summaryOut = o
         c.recentField = F.summaryOut

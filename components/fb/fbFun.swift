@@ -27,8 +27,8 @@ func fbLeftPercent(
     return left / halfBudget * 100
 }
 
-func fbLineDayMonth(_ reportedDayMonth: String) -> String {
-    return reportedDayMonth + "\n"
+func fbLineDayMonth(_ i: SummaryIn) -> String {
+    return i.reportedDayMonth + "\n"
 }
 
 func fbLineWorkday(
