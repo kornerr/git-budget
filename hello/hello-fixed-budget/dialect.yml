@@ -13,16 +13,8 @@ FBContext:
         inputSpent: String
         inputSumBefore: String
         inputWeekBudget: String
-        left: Float
-        leftPercent: Float
-        lineDayMonth: String
-        lineWorkday: String
         loadedWeekBudget: String
-        reported: Int
         reportedDayMonth: String
-        reportedWeekday: Int
-        spent: String
-        sumBefore: String
         summary: String
         summaryIn: SummaryIn
         summaryOut: SummaryOut
@@ -32,10 +24,10 @@ FBComponent:
     type: component
     oneliners:
         - didLaunch: fbLoadWeekBudget()
+        - inputSpent: FBVM.shared!.spent = c.inputSpent
+        - inputSumBefore: FBVM.shared!.sumBefore = c.inputSumBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: FBVM.shared!.reportedDayMonth = c.reportedDayMonth
-        - spent: FBVM.shared!.spent = c.spent
-        - sumBefore: FBVM.shared!.sumBefore = c.sumBefore
         - summary: FBVM.shared!.summary = c.summary
         - weekBudget: FBVM.shared!.weekBudget = c.weekBudget
     shoulds:
@@ -46,75 +38,17 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        left:
-            1. Upon changes to the reported weekday, spending, prior sum, or weekly budget:
-                if:
-                    c.recentField == F.reportedWeekday ||
-                    c.recentField == F.spent ||
-                    c.recentField == F.sumBefore ||
-                    c.recentField == F.weekBudget
-                then:
-                    c.left = fbLeft(c.reportedWeekday, fbNumber(c.spent), c.sumBefore, fbNumber(c.weekBudget))
-        leftPercent:
-            1. Upon recalculating the balance:
-                if:
-                    c.recentField == F.left
-                then:
-                    c.leftPercent = fbLeftPercent(c.left, fbNumber(c.weekBudget))
-        lineDayMonth:
-            1. Upon reported date change:
-                if:
-                    c.recentField == F.reported
-                then:
-                    c.lineDayMonth = fbLineDayMonth(fbDayMonth(c.reported))
-        lineWorkday:
-            1. Upon recalculating the remaining percentage:
-                if:
-                    c.recentField == F.leftPercent
-                then:
-                    c.lineWorkday = fbLineWorkday(fbString(c.left), fbString(c.leftPercent, 0), c.spent, c.reportedWeekday)
-        reported:
-            1. Upon entering a valid day and month:
-                if:
-                    c.recentField == F.inputReportedDayMonth &&
-                    fbIsValidDayMonth(c.inputReportedDayMonth)
-                then:
-                    c.reported = fbDayMonthToTimestamp(c.inputReportedDayMonth)
-            2. Upon launching:
+        reportedDayMonth:
+            1. Upon launching:
                 if:
                     c.recentField == F.didLaunch
                 then:
-                    c.reported = fbYesterday()
-        reportedDayMonth:
-            1. Upon editing the day and month:
+                    c.reportedDayMonth = fbDayMonth(fbYesterday())
+            2. Upon editing the day and month:
                 if:
                     c.recentField == F.inputReportedDayMonth
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
-            2. Upon receiving the initial reported date:
-                if:
-                    c.recentField == F.reported &&
-                    c.inputReportedDayMonth.isEmpty
-                then:
-                    c.reportedDayMonth = fbDayMonth(c.reported)
-        reportedWeekday:
-            1. Upon reported date change:
-                if:
-                    c.recentField == F.reported
-                then:
-                    c.reportedWeekday = fbWeekday(c.reported)
-        spent:
-            1. Upon editing the amount spent on the reported date:
-                if:
-                    c.recentField == F.inputSpent
-                then:
-                    c.spent = c.inputSpent
-        sumBefore:
-            1. Upon editing the sum before the reported date:
-                if:
-                    c.recentField == F.inputSumBefore
-                then:
-                    c.sumBefore = c.inputSumBefore
         summary:
             1. Upon summary-out change:
                 if:
@@ -133,16 +67,16 @@ FBComponent:
                         fbIsValidDayMonth(c.reportedDayMonth)
                     ) ||
                     c.recentField == F.weekBudget ||
-                    c.recentField == F.spent ||
-                    c.recentField == F.sumBefore
+                    c.recentField == F.inputSpent ||
+                    c.recentField == F.inputSumBefore
                 then:
                     var i = SummaryIn()
                     i.reportedDayMonth = c.reportedDayMonth
                     i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
-                    i.spent = fbNumber(c.spent)
+                    i.spent = fbNumber(c.inputSpent)
                     i.weeklyBudget = fbNumber(c.weekBudget)
-                    i.spentBefore = fbSpentBefore(fbNumber(c.sumBefore), i.weeklyBudget / 2)
+                    i.spentBefore = fbSpentBefore(fbNumber(c.inputSumBefore), i.weeklyBudget / 2)
                     c.summaryIn = i
         summaryOut:
             1. Upon summary-in change:
