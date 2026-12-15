@@ -11,7 +11,7 @@ FBContext:
         didSetup: Bool
         inputReportedDayMonth: String
         inputSpent: String
-        inputSumBefore: String
+        inputSpentBefore: String
         inputWeekBudget: String
         loadedWeekBudget: String
         reportedDayMonth: String
@@ -24,7 +24,7 @@ FBComponent:
     oneliners:
         - didLaunch: fbLoadWeekBudget()
         - inputSpent: FBVM.shared!.spent = c.inputSpent
-        - inputSumBefore: FBVM.shared!.sumBefore = c.inputSumBefore
+        - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: FBVM.shared!.reportedDayMonth = c.reportedDayMonth
         - summary: FBVM.shared!.summary = c.summary
@@ -66,7 +66,7 @@ FBComponent:
                     ) ||
                     c.recentField == F.weekBudget ||
                     c.recentField == F.inputSpent ||
-                    c.recentField == F.inputSumBefore
+                    c.recentField == F.inputSpentBefore
                 then:
                     var i = SummaryIn()
                     i.reportedDayMonth = c.reportedDayMonth
@@ -74,7 +74,7 @@ FBComponent:
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     i.spent = fbNumber(c.inputSpent)
                     i.weeklyBudget = fbNumber(c.weekBudget)
-                    i.spentBefore = fbSpentBefore(fbNumber(c.inputSumBefore), i.weeklyBudget / 2)
+                    i.spentBefore = fbNumber(c.inputSpentBefore)
                     c.summaryIn = i
         weekBudget:
             1. Upon editing the week budget:

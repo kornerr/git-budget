@@ -44,13 +44,13 @@ struct FBView: View {
                     .cuiAccessibilityLabel("Spent on the reported day")
             }
             Divider()
-            HFBSettingsRow("Sum before the reported day") {
+            HFBSettingsRow("Spent before on this week") {
                 TextField("0", text: Binding(
-                    get: { vm.sumBefore },
-                    set: { fbSet(F.inputSumBefore, $0) }
+                    get: { vm.spentBefore },
+                    set: { fbSet(F.inputSpentBefore, $0) }
                 ))
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Sum before the reported day")
+                    .cuiAccessibilityLabel("Spent before on this week")
             }
         }
     }
