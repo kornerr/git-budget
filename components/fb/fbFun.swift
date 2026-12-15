@@ -61,6 +61,13 @@ func fbNumber(_ text: String) -> Float {
     return Float(normalized) ?? 0
 }
 
+func fbSpentBefore(
+    _ sumBefore: Float,
+    _ halfBudget: Float
+) -> Float {
+    return halfBudget - sumBefore
+}
+
 func fbString(
     _ value: Float,
     _ decimalCount: Int = 2
