@@ -415,3 +415,20 @@ HFBComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.willLoadRepoDetails = true
+
+SummaryIn:
+    type: struct
+    fields:
+        reportedDayMonth: String
+        reportedTimestamp: Int
+        reportedWeekday: Int
+        spent: Float
+        spentBefore: Float
+        weeklyBudget: Float
+
+SummaryOut:
+    type: struct
+    fields:
+        lineDate: String
+        lineWeekend: String
+        lineWorkday: String

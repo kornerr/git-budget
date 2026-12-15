@@ -146,7 +146,9 @@ public struct F {
     public static let isDstDirEmpty = "isDstDirEmpty"
     public static let left = "left"
     public static let leftPercent = "leftPercent"
+    public static let lineDate = "lineDate"
     public static let lineDayMonth = "lineDayMonth"
+    public static let lineWeekend = "lineWeekend"
     public static let lineWorkday = "lineWorkday"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
@@ -156,6 +158,7 @@ public struct F {
     public static let password = "password"
     public static let reported = "reported"
     public static let reportedDayMonth = "reportedDayMonth"
+    public static let reportedTimestamp = "reportedTimestamp"
     public static let reportedWeekday = "reportedWeekday"
     public static let repository = "repository"
     public static let resultClone = "resultClone"
@@ -166,10 +169,12 @@ public struct F {
     public static let sidebarItems = "sidebarItems"
     public static let skipCertValidation = "skipCertValidation"
     public static let spent = "spent"
+    public static let spentBefore = "spentBefore"
     public static let sumBefore = "sumBefore"
     public static let summary = "summary"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
+    public static let weeklyBudget = "weeklyBudget"
     public static let willAppendLogLine = "willAppendLogLine"
     public static let willCheckDstDir = "willCheckDstDir"
     public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
@@ -185,6 +190,25 @@ public struct F {
     public static let willSync = "willSync"
 
 }
+public struct SummaryIn {
+    public var reportedDayMonth = String()
+    public var reportedTimestamp = Int()
+    public var reportedWeekday = Int()
+    public var spent = Float()
+    public var spentBefore = Float()
+    public var weeklyBudget = Float()
+
+}
+
+
+public struct SummaryOut {
+    public var lineDate = String()
+    public var lineWeekend = String()
+    public var lineWorkday = String()
+
+}
+
+
 public struct FBContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
