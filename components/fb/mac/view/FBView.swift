@@ -35,15 +35,6 @@ struct FBView: View {
                     .cuiAccessibilityLabel("Day")
             }
             Divider()
-            HFBSettingsRow("Sum before the reported day") {
-                TextField("0", text: Binding(
-                    get: { vm.sumBefore },
-                    set: { fbSet(F.inputSumBefore, $0) }
-                ))
-                    .font(.body.bold())
-                    .cuiAccessibilityLabel("Sum before the reported day")
-            }
-            Divider()
             HFBSettingsRow("Spent on the reported day") {
                 TextField("0", text: Binding(
                     get: { vm.spent },
@@ -51,6 +42,15 @@ struct FBView: View {
                 ))
                     .font(.body.bold())
                     .cuiAccessibilityLabel("Spent on the reported day")
+            }
+            Divider()
+            HFBSettingsRow("Sum before the reported day") {
+                TextField("0", text: Binding(
+                    get: { vm.sumBefore },
+                    set: { fbSet(F.inputSumBefore, $0) }
+                ))
+                    .font(.body.bold())
+                    .cuiAccessibilityLabel("Sum before the reported day")
             }
         }
     }
