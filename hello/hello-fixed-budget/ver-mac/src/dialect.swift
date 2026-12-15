@@ -172,6 +172,7 @@ public struct F {
     public static let spentBefore = "spentBefore"
     public static let sumBefore = "sumBefore"
     public static let summary = "summary"
+    public static let summaryIn = "summaryIn"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
@@ -227,6 +228,7 @@ public struct FBContext: DialectContext {
     public var spent = String()
     public var sumBefore = String()
     public var summary = String()
+    public var summaryIn = SummaryIn()
     public var weekBudget = String()
 
     public var recentField = ""
@@ -282,6 +284,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "summary") {
             return summary as! T
+        }
+        else if (name == "summaryIn") {
+            return summaryIn as! T
         }
         else if (name == "weekBudget") {
             return weekBudget as! T
@@ -344,6 +349,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "summary") {
             summary = value as! String
+        }
+        else if (name == "summaryIn") {
+            summaryIn = value as! SummaryIn
         }
         else if (name == "weekBudget") {
             weekBudget = value as! String
@@ -997,6 +1005,35 @@ func fbShouldResetSummary(_ c: FBContext) -> FBContext {
     return c
 }
 
+func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon any of the summary input change */
+    if
+        (
+            c.recentField == F.reportedDayMonth &&
+            fbIsValidDayMonth(c.reportedDayMonth)
+        ) ||
+        c.recentField == F.weekBudget ||
+        c.recentField == F.spent
+        /* c.recentField == spentBefore / sumBefore / balance */
+    {
+        var s = SummaryIn()
+        s.reportedDayMonth = c.reportedDayMonth
+        s.reportedTimestamp = fbDayMonthToTimestamp(s.reportedDayMonth)
+        s.reportedWeekday = fbWeekday(s.reportedTimestamp)
+        s.spent = fbNumber(c.spent)
+        s.weeklyBudget = fbNumber(c.weekBudget)
+        c.summaryIn = s
+        c.recentField = F.summaryIn
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbShouldResetWeekBudget(_ c: FBContext) -> FBContext {
     var c = c
 
@@ -1447,6 +1484,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetSpent,
         fbShouldResetSumBefore,
         fbShouldResetSummary,
+        fbShouldResetSummaryIn,
         fbShouldResetWeekBudget,
 
     ].forEach { f in

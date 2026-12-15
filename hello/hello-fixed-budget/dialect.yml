@@ -24,6 +24,7 @@ FBContext:
         spent: String
         sumBefore: String
         summary: String
+        summaryIn: SummaryIn
         weekBudget: String
 
 FBComponent:
@@ -120,6 +121,24 @@ FBComponent:
                     c.recentField == F.lineWorkday
                 then:
                     c.summary = fbSummary(c.lineDayMonth, c.lineWorkday)
+        summaryIn:
+            1. Upon any of the summary input change:
+                if:
+                    (
+                        c.recentField == F.reportedDayMonth &&
+                        fbIsValidDayMonth(c.reportedDayMonth)
+                    ) ||
+                    c.recentField == F.weekBudget ||
+                    c.recentField == F.spent
+                    /* c.recentField == spentBefore / sumBefore / balance */
+                then:
+                    var s = SummaryIn()
+                    s.reportedDayMonth = c.reportedDayMonth
+                    s.reportedTimestamp = fbDayMonthToTimestamp(s.reportedDayMonth)
+                    s.reportedWeekday = fbWeekday(s.reportedTimestamp)
+                    s.spent = fbNumber(c.spent)
+                    s.weeklyBudget = fbNumber(c.weekBudget)
+                    c.summaryIn = s
         weekBudget:
             1. Upon editing the week budget:
                 if:
