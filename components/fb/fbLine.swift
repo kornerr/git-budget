@@ -12,11 +12,7 @@ func fbLineWorkday(_ i: SummaryIn) -> String {
     let strSpent = fbString(i.spent)
 
     // Left
-    let halfBudget = i.weeklyBudget / 2.0
-    var left = halfBudget - i.spentBefore - i.spent
-    if i.reportedWeekday >= 6 {
-        left = i.weeklyBudget - i.spentBefore - i.spent
-    }
+    let left = fbLeft(i.reportedWeekday, i.spent, i.spentBefore, i.weeklyBudget)
     let strLeft = fbString(left)
 
     return template
