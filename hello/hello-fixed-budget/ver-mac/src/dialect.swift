@@ -1005,7 +1005,7 @@ func fbShouldResetSummary(_ c: FBContext) -> FBContext {
         c.summary =
             fbSummary(
                 c.summaryOut.lineDay,
-                "todo-workday" 
+                c.summaryOut.lineWorkday
             )
         c.recentField = F.summary
         return c
@@ -1029,14 +1029,14 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
         c.recentField == F.spent ||
         c.recentField == F.sumBefore
     {
-        var s = SummaryIn()
-        s.reportedDayMonth = c.reportedDayMonth
-        s.reportedTimestamp = fbDayMonthToTimestamp(s.reportedDayMonth)
-        s.reportedWeekday = fbWeekday(s.reportedTimestamp)
-        s.spent = fbNumber(c.spent)
-        s.weeklyBudget = fbNumber(c.weekBudget)
-        s.spentBefore = fbSpentBefore(fbNumber(c.sumBefore), s.weeklyBudget / 2)
-        c.summaryIn = s
+        var i = SummaryIn()
+        i.reportedDayMonth = c.reportedDayMonth
+        i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+        i.reportedWeekday = fbWeekday(i.reportedTimestamp)
+        i.spent = fbNumber(c.spent)
+        i.weeklyBudget = fbNumber(c.weekBudget)
+        i.spentBefore = fbSpentBefore(fbNumber(c.sumBefore), i.weeklyBudget / 2)
+        c.summaryIn = i
         c.recentField = F.summaryIn
         return c
     }
@@ -1053,15 +1053,11 @@ func fbShouldResetSummaryOut(_ c: FBContext) -> FBContext {
     if
         c.recentField == F.summaryIn
     {
-        var s = SummaryOut()
-        s.lineDay = fbLineDayMonth(c.summaryIn.reportedDayMonth)
-        /*
-        let input = c.summaryIn
-        let left = fbLeft(input.reportedWeekday, input.spent, c.sumBefore, input.weeklyBudget)
-        let percent = fbLeftPercent(left, input.weeklyBudget)
-        s.lineWorkday = fbLineWorkday(fbString(left), fbString(percent, 0), c.spent, input.reportedWeekday)
-        */
-        c.summaryOut = s
+        let i = c.summaryIn
+        var o = SummaryOut()
+        o.lineDay = fbLineDayMonth(i.reportedDayMonth)
+        o.lineWorkday = fbLineWorkday("t-1", "t-2", fbString(i.spent), i.reportedWeekday)
+        c.summaryOut = o
         c.recentField = F.summaryOut
         return c
     }
