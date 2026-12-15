@@ -146,7 +146,7 @@ public struct F {
     public static let isDstDirEmpty = "isDstDirEmpty"
     public static let left = "left"
     public static let leftPercent = "leftPercent"
-    public static let lineDate = "lineDate"
+    public static let lineDay = "lineDay"
     public static let lineDayMonth = "lineDayMonth"
     public static let lineWeekend = "lineWeekend"
     public static let lineWorkday = "lineWorkday"
@@ -173,6 +173,7 @@ public struct F {
     public static let sumBefore = "sumBefore"
     public static let summary = "summary"
     public static let summaryIn = "summaryIn"
+    public static let summaryOut = "summaryOut"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
@@ -203,7 +204,7 @@ public struct SummaryIn {
 
 
 public struct SummaryOut {
-    public var lineDate = String()
+    public var lineDay = String()
     public var lineWeekend = String()
     public var lineWorkday = String()
 
@@ -229,6 +230,7 @@ public struct FBContext: DialectContext {
     public var sumBefore = String()
     public var summary = String()
     public var summaryIn = SummaryIn()
+    public var summaryOut = SummaryOut()
     public var weekBudget = String()
 
     public var recentField = ""
@@ -287,6 +289,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "summaryIn") {
             return summaryIn as! T
+        }
+        else if (name == "summaryOut") {
+            return summaryOut as! T
         }
         else if (name == "weekBudget") {
             return weekBudget as! T
@@ -352,6 +357,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "summaryIn") {
             summaryIn = value as! SummaryIn
+        }
+        else if (name == "summaryOut") {
+            summaryOut = value as! SummaryOut
         }
         else if (name == "weekBudget") {
             weekBudget = value as! String
@@ -990,12 +998,15 @@ func fbShouldResetSumBefore(_ c: FBContext) -> FBContext {
 func fbShouldResetSummary(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. When either summary line changes */
+    /* 1. Upon summary-out change */
     if
-        c.recentField == F.lineDayMonth ||
-        c.recentField == F.lineWorkday
+        c.recentField == F.summaryOut
     {
-        c.summary = fbSummary(c.lineDayMonth, c.lineWorkday)
+        c.summary =
+            fbSummary(
+                c.summaryOut.lineDay,
+                "todo-workday" 
+            )
         c.recentField = F.summary
         return c
     }
@@ -1027,6 +1038,31 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
         s.spentBefore = fbSpentBefore(fbNumber(c.sumBefore), s.weeklyBudget / 2)
         c.summaryIn = s
         c.recentField = F.summaryIn
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetSummaryOut(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon summary-in change */
+    if
+        c.recentField == F.summaryIn
+    {
+        var s = SummaryOut()
+        s.lineDay = fbLineDayMonth(c.summaryIn.reportedDayMonth)
+        /*
+        let input = c.summaryIn
+        let left = fbLeft(input.reportedWeekday, input.spent, c.sumBefore, input.weeklyBudget)
+        let percent = fbLeftPercent(left, input.weeklyBudget)
+        s.lineWorkday = fbLineWorkday(fbString(left), fbString(percent, 0), c.spent, input.reportedWeekday)
+        */
+        c.summaryOut = s
+        c.recentField = F.summaryOut
         return c
     }
 
@@ -1486,6 +1522,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetSumBefore,
         fbShouldResetSummary,
         fbShouldResetSummaryIn,
+        fbShouldResetSummaryOut,
         fbShouldResetWeekBudget,
 
     ].forEach { f in

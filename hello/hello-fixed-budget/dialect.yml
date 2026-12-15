@@ -116,12 +116,15 @@ FBComponent:
                 then:
                     c.sumBefore = c.inputSumBefore
         summary:
-            1. When either summary line changes:
+            1. Upon summary-out change:
                 if:
-                    c.recentField == F.lineDayMonth ||
-                    c.recentField == F.lineWorkday
+                    c.recentField == F.summaryOut
                 then:
-                    c.summary = fbSummary(c.lineDayMonth, c.lineWorkday)
+                    c.summary =
+                        fbSummary(
+                            c.summaryOut.lineDay,
+                            "todo-workday" 
+                        )
         summaryIn:
             1. When any summary input changes:
                 if:
@@ -141,14 +144,19 @@ FBComponent:
                     s.weeklyBudget = fbNumber(c.weekBudget)
                     s.spentBefore = fbSpentBefore(fbNumber(c.sumBefore), s.weeklyBudget / 2)
                     c.summaryIn = s
-        summaryIn:
+        summaryOut:
             1. Upon summary-in change:
                 if:
                     c.recentField == F.summaryIn
                 then:
                     var s = SummaryOut()
-                    s.lineDay = 
-                    s.lineWorkday = 
+                    s.lineDay = fbLineDayMonth(c.summaryIn.reportedDayMonth)
+                    /*
+                    let input = c.summaryIn
+                    let left = fbLeft(input.reportedWeekday, input.spent, c.sumBefore, input.weeklyBudget)
+                    let percent = fbLeftPercent(left, input.weeklyBudget)
+                    s.lineWorkday = fbLineWorkday(fbString(left), fbString(percent, 0), c.spent, input.reportedWeekday)
+                    */
                     c.summaryOut = s
         weekBudget:
             1. Upon editing the week budget:
