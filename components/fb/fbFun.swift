@@ -41,15 +41,16 @@ func fbNumber(_ text: String) -> Float {
 
 func fbParseItems(_ contents: String) -> [FBItem] {
     var items = [FBItem]()
-    var item: FBItem?
+    var item = FBItem()
     for line in contents.components(separatedBy: .newlines) {
         if line.hasPrefix(FB_PREFIX_DATE) {
             item = FBItem()
-            item!.dt = String(line.dropFirst(FB_PREFIX_DATE.count))
+            let strval = line.dropFirst(FB_PREFIX_DATE.count)
+            item.dt = String(strval)
         } else if line.hasPrefix(FB_PREFIX_SPENT) {
-            item!.spent = Float(line.dropFirst(FB_PREFIX_SPENT.count)) ?? 0
-            items.append(item!)
-            item = nil
+            let strval = line.dropFirst(FB_PREFIX_SPENT.count)
+            item.spent = Float(strval) ?? 0
+            items.append(item)
         }
     }
     return items
