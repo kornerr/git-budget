@@ -54,5 +54,5 @@ func fbSummary(
 ) -> String {
     let lines = [lineDayMonth, lineWorkday, lineWeekend]
         .filter { !$0.isEmpty }
-    return lines.joined(separator: "\n") + " todo "
+    return lines.joined(separator: "\n")
 }
