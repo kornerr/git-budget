@@ -9,6 +9,7 @@ FBContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        fileName: String
         inputReportedDayMonth: String
         inputSpent: String
         inputSpentBefore: String
@@ -41,6 +42,12 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        items:
+            1. Upon loaded items:
+                if:
+                    c.recentField == F.loadedItems
+                else:
+                    c.items = fbItemArrayToMap(c.loadedItems)
         reportedDayMonth:
             1. Upon launching:
                 if:
