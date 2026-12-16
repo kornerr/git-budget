@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 175 rules and decisions from the sibling `mj` project and
+This guide records 176 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -49,7 +49,7 @@ change or verification.
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
 - [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R171)
-- [Fixed budget](#fixed-budget) (R172–R175)
+- [Fixed budget](#fixed-budget) (R172–R176)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -5713,20 +5713,22 @@ vertical padding between Reported and the single Week budget row.
 
 **Scoped · Runtime**
 
-Keep `spent`, `sumBefore`, and `weekBudget` as nonoptional strings through
-Dialect and the VM. Getters read the derived text. Setters send the
-corresponding `input*` event. Convert with `fbNumber` at the calculation
-site. Preserve the user's spelling, including an empty field or a trailing
+Keep editable amount fields as nonoptional strings through Dialect and
+the VM. Getters read the displayed input, and setters send the corresponding
+`input*` event. Convert with `fbNumber` when constructing calculation
+input. Preserve the user's text, including an empty field or a trailing
 decimal separator, through every recalculation.
 
 **Review check**
 
-Load `FB_STORAGE_WEEK_BUDGET` once on launch through `loadedWeekBudget`.
-The `weekBudget` should handles loaded and typed values in separate
-branches. Save the original text only on `inputWeekBudget`. Check that
-restoring a preference causes no write and clearing it survives relaunch.
-One derived string suffices for display. Flag extra edit flags, duplicate
-display fields, and writes back into the input event. See R158 and R168.
+The current Fixed Budget page stores and restores only the weekly budget
+through `FB_STORAGE_WEEK_BUDGET` and `loadedWeekBudget`. The
+`weekBudget` should handles loaded and typed values in separate branches.
+Save the original text only on `inputWeekBudget`. Check that restoring a
+preference causes no write and clearing it survives relaunch. Keep
+`inputSpentBefore` as the editable prior-spending amount. Do not derive it
+through an extra `fbSpentBefore` calculation. One VM value per displayed
+input is sufficient. See R158 and R168.
 
 Try `15566,75` and `15566.75` under a Russian locale. Both must yield the
 same number. Check `1 234,56 ₽`, a negative amount, and an empty field.
@@ -5740,18 +5742,20 @@ Unparseable text contributes zero while the entered text remains visible.
 
 **Scoped · Runtime**
 
-Keep editable `dd.MM` text in `reportedDayMonth` and the accepted local
-day in `reported` as integer Unix seconds. Keep Foundation calendar types
-inside `fbAux.swift`. The generated schema needs no Foundation re-export.
-On launch, derive yesterday by calendar day and use its local start of
-day. Derive the weekday and summary date from the accepted timestamp.
+Keep editable `dd.MM` text in `reportedDayMonth`. Keep Foundation calendar
+types inside `fbAux.swift`. The generated schema needs no Foundation
+re-export. On launch, put yesterday's date in `reportedDayMonth`. Build
+`SummaryIn` only when that text is valid, then derive its timestamp and
+weekday from the accepted date. While an edit is partial or invalid, retain
+the last `SummaryIn` so numeric edits can still refresh the summary for
+the last valid date.
 
 **Review check**
 
-Trace `inputReportedDayMonth` along both paths. Every edit reaches the
-text field. Only a valid date updates `reported`. Check validity in the
-owning should and keep the parser's `-1` failure result out of the accepted
-state. A field that only relays the parser result adds no new state.
+Trace `inputReportedDayMonth` to `reportedDayMonth`. Every edit reaches the
+text field. Check validity in the `summaryIn` should before parsing and
+keep the parser's `-1` failure result out of `SummaryIn`. Avoid a separate
+accepted timestamp context field when `SummaryIn` owns the valid timestamp.
 
 | Case | Expected result |
 | --- | --- |
@@ -5768,34 +5772,51 @@ state. A field that only relays the parser result adds no new state.
 
 **Scoped · Runtime**
 
-Trace changes to `reportedWeekday`, `spent`, `sumBefore`, and `weekBudget`
-through `left → leftPercent → lineWorkday → summary`. The accepted date
-also drives `lineDayMonth → summary`. Publish the assembled summary
-through a single VM oneliner. Check the final text after every input, including
-events that produce the same numeric result. See R060, R064, and R168.
+Build `SummaryIn` from the valid reported date and the current editable
+amounts when any of those inputs changes. The single `summary` should
+formats its date and workday lines from that struct and publishes the
+result through one VM oneliner. Check that later amount edits use the
+preserved valid date. See R060, R064, and R168.
 
 **Review check**
 
-With a weekly budget of 1,000, a prior sum of 300, and spending of 75,
+With a weekly budget of 1,000, spent-before of 300, and spending of 75,
 check all seven weekdays against the current workday line.
 
 | Reported day | Balance calculation | Expected workday line |
 | --- | --- | --- |
-| Monday | Half the weekly budget | `Будни: 75 / 500.00 100%` |
-| Tuesday through Friday | Prior sum minus spending | `Будни: 75 / 225.00 45%` |
-| Saturday | Half the weekly budget | `Будни: 500.00 100%` |
-| Sunday | Prior sum minus spending | `Будни: 225.00 45%` |
+| Monday through Friday | Half budget minus spent-before and spending | `Будни: 75.00 / 125.00 25%` |
+| Saturday and Sunday | Full budget minus spent-before and spending | `Будни: 625.00 63%` |
 
-Compute the percentage against half the weekly budget. A zero denominator
-yields zero. Preserve negative balances and percentages. Keep both values
-numeric through calculation. Use `fbString` at the line boundary with two
-decimal places for the balance and zero for the percentage. Check that the
-template supplies exactly one percent sign. Change spending on Monday to
-verify that the displayed spending updates even when the balance stays fixed.
+Use half the weekly budget as the target Monday through Friday. Use the
+full weekly budget Saturday and Sunday. Divide the balance by that same
+target budget for the percentage. Preserve the current direct arithmetic
+and formatting behavior. Change spending on Monday to verify its displayed
+value updates even when the balance is independent of spending.
 
 **Evidence** Git Budget `f702143` ·
 [Calculations](../components/fb/fbFun.swift) ·
 [Weekdays and templates](../components/fb/fbConst.swift)
+
+### R176 Keep composed line helpers in fbLine
+
+**Scoped · Review**
+
+In Fixed Budget, keep summary-line formatting in `fbLine.swift`. Keep
+calculation helpers in `fbFun.swift` independently callable. A line
+formatter may compose those helpers. Preserve each helper's existing
+arguments, and pass the needed values from the input struct as individual
+arguments, such as `i.spentBefore`.
+
+**Review check**
+
+Keep formatting and its calls to calculations in `fbLine.swift`. Check
+that a refactor does not change calculation helper signatures to accept
+the whole `SummaryIn` struct when the caller can pass the required fields.
+See R050 and R175.
+
+**Evidence** Git Budget `d2da5fa` `b960776` `2e19384` ·
+[Line formatting](../components/fb/fbLine.swift)
 
 ## Git Budget macOS clone verification record
 
