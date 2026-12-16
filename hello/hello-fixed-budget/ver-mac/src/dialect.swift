@@ -953,7 +953,7 @@ func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
     if
         c.recentField == F.resultClone
     {
-        c.didSync = true
+        c.didSync = c.resultClone == 0
         c.recentField = F.didSync
         return c
     }
@@ -962,7 +962,7 @@ func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
     if
         c.recentField == F.resultPull
     {
-        c.didSync = true
+        c.didSync = c.resultPull == 0
         c.recentField = F.didSync
         return c
     }

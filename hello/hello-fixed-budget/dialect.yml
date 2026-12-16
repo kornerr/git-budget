@@ -201,12 +201,12 @@ GitComponent:
                 if:
                     c.recentField == F.resultClone
                 then:
-                    c.didSync = true
+                    c.didSync = c.resultClone == 0
             2. After pull completes:
                 if:
                     c.recentField == F.resultPull
                 then:
-                    c.didSync = true
+                    c.didSync = c.resultPull == 0
         willCheckDstDir:
             1. Upon sync:
                 if:
