@@ -9,10 +9,14 @@ FBContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        didSync: Bool
+        fileName: String
         inputReportedDayMonth: String
         inputSpent: String
         inputSpentBefore: String
         inputWeekBudget: String
+        items: [String: FBItem]
+        loadedItems: [FBItem]
         loadedWeekBudget: String
         reportedDayMonth: String
         summary: String
@@ -22,7 +26,9 @@ FBContext:
 FBComponent:
     type: component
     oneliners:
+        - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
+        - didSync: fbLoadItems(c.fileName)
         - inputSpent: FBVM.shared!.spent = c.inputSpent
         - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
@@ -37,6 +43,12 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        items:
+            1. Upon loaded items:
+                if:
+                    c.recentField == F.loadedItems
+                then:
+                    c.items = fbItemArrayToMap(c.loadedItems)
         reportedDayMonth:
             1. Upon launching:
                 if:
@@ -55,6 +67,7 @@ FBComponent:
                 then:
                     c.summary = fbSummary(
                         fbLineDayMonth(c.summaryIn),
+                        fbLineWeekend(c.summaryIn),
                         fbLineWorkday(c.summaryIn)
                     )
         summaryIn:
@@ -88,6 +101,12 @@ FBComponent:
                 then:
                     c.weekBudget = c.loadedWeekBudget
 
+FBItem:
+    type: struct
+    fields:
+        dt: String
+        spent: Float
+
 GitContext:
     type: context
     fields:
@@ -96,6 +115,7 @@ GitContext:
         didLaunch: Bool
         didOpenLocalRepoDir: Bool
         didSetup: Bool
+        didSync: Bool
         dstDir: String
         error: String
         fileName: String
@@ -125,6 +145,7 @@ GitContext:
 GitComponent:
     type: component
     oneliners:
+        - didSync: fbSet(F.didSync, c.didSync)
         - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
         - error: gitReportError(c.error)
         - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))
@@ -175,7 +196,7 @@ GitComponent:
                     c.recentField == F.didAppendLogLine &&
                     !c.didAppendLogLine
                 then:
-                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+                    c.error = "Could not append to \(c.fileName) in the local checkout"
             5. Upon opening the local repository directory failing:
                 if:
                     c.recentField == F.didOpenLocalRepoDir &&
@@ -194,6 +215,17 @@ GitComponent:
                     c.resultPush != 0
                 then:
                     c.error = "Could not push repository (libgit2 error \(c.resultPush))"
+        didSync:
+            1. After clone completes:
+                if:
+                    c.recentField == F.resultClone
+                then:
+                    c.didSync = c.resultClone == 0
+            2. After pull completes:
+                if:
+                    c.recentField == F.resultPull
+                then:
+                    c.didSync = c.resultPull == 0
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -279,7 +311,6 @@ HFBComponent:
     type: component
     oneliners:
         - didClickAddLine: gitSet(F.willAppendLogLine, true)
-        - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
         - didClickCommit: gitSet(F.willCommit, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
