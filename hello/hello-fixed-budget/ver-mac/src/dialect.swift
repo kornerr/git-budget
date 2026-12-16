@@ -130,6 +130,7 @@ public struct F {
     public static let didLaunch = "didLaunch"
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
     public static let didSetup = "didSetup"
+    public static let didSync = "didSync"
     public static let dstDir = "dstDir"
     public static let error = "error"
     public static let fileName = "fileName"
@@ -294,6 +295,7 @@ public struct GitContext: DialectContext {
     public var didLaunch = Bool()
     public var didOpenLocalRepoDir = Bool()
     public var didSetup = Bool()
+    public var didSync = Bool()
     public var dstDir = String()
     public var error = String()
     public var fileName = String()
@@ -337,6 +339,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "didSync") {
+            return didSync as! T
         }
         else if (name == "dstDir") {
             return dstDir as! T
@@ -435,6 +440,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "didSync") {
+            didSync = value as! Bool
         }
         else if (name == "dstDir") {
             dstDir = value as! String
@@ -898,7 +906,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         c.recentField == F.didAppendLogLine &&
         !c.didAppendLogLine
     {
-        c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+        c.error = "Could not append to \(c.fileName) in the local checkout"
         c.recentField = F.error
         return c
     }
@@ -930,6 +938,32 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
     {
         c.error = "Could not push repository (libgit2 error \(c.resultPush))"
         c.recentField = F.error
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. After clone completes */
+    if
+        c.recentField == F.resultClone
+    {
+        c.didSync = true
+        c.recentField = F.didSync
+        return c
+    }
+
+    /* 2. After pull completes */
+    if
+        c.recentField == F.resultPull
+    {
+        c.didSync = true
+        c.recentField = F.didSync
         return c
     }
 
@@ -1270,6 +1304,7 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
         gitShouldResetError,
+        gitShouldResetDidSync,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,
@@ -1339,12 +1374,12 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hfbRegisterEffects(_ ctrl: DialectController) {
     let _: HFBContext? = registerOneliners(ctrl, [
         F.didClickAddLine, { (c: HFBContext) in gitSet(F.willAppendLogLine, true) },
-        F.didClickCommit, { (c: HFBContext) in gitSet(F.fileName, GIT_LOG_FILE) },
         F.didClickCommit, { (c: HFBContext) in gitSet(F.willCommit, true) },
         F.didClickOpenLocalRepoDir, { (c: HFBContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HFBContext) in gitSet(F.willPush, true) },
         F.didClickSave, { (c: HFBContext) in hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HFBContext) in gitSet(F.willSync, true) },
+        F.didLaunch, { (c: HFBContext) in gitSet(F.fileName, HFB_LOG_FILE) },
         F.password, { (c: HFBContext) in HFBVM.shared!.password = c.password },
         F.password, { (c: HFBContext) in gitSet(F.password, c.password) },
         F.repository, { (c: HFBContext) in HFBVM.shared!.repository = c.repository },

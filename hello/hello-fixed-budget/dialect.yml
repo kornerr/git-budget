@@ -97,6 +97,7 @@ GitContext:
         didLaunch: Bool
         didOpenLocalRepoDir: Bool
         didSetup: Bool
+        didSync: Bool
         dstDir: String
         error: String
         fileName: String
@@ -176,7 +177,7 @@ GitComponent:
                     c.recentField == F.didAppendLogLine &&
                     !c.didAppendLogLine
                 then:
-                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
+                    c.error = "Could not append to \(c.fileName) in the local checkout"
             5. Upon opening the local repository directory failing:
                 if:
                     c.recentField == F.didOpenLocalRepoDir &&
@@ -195,6 +196,17 @@ GitComponent:
                     c.resultPush != 0
                 then:
                     c.error = "Could not push repository (libgit2 error \(c.resultPush))"
+        didSync:
+            1. After clone completes:
+                if:
+                    c.recentField == F.resultClone
+                then:
+                    c.didSync = true
+            2. After pull completes:
+                if:
+                    c.recentField == F.resultPull
+                then:
+                    c.didSync = true
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -280,12 +292,12 @@ HFBComponent:
     type: component
     oneliners:
         - didClickAddLine: gitSet(F.willAppendLogLine, true)
-        - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
         - didClickCommit: gitSet(F.willCommit, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
         - didClickSave: hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
+        - didLaunch: gitSet(F.fileName, HFB_LOG_FILE)
         - password: HFBVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HFBVM.shared!.repository = c.repository
