@@ -316,7 +316,6 @@ HFBComponent:
         - didClickPush: gitSet(F.willPush, true)
         - didClickSave: hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
-        - didLaunch: gitSet(F.fileName, HFB_LOG_FILE)
         - password: HFBVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HFBVM.shared!.repository = c.repository

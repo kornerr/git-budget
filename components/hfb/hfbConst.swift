@@ -1,4 +1,3 @@
-let HFB_LOG_FILE = "fb.log"
 let HFB_SIDEBAR_ITEMS = ["Fixed budget", "Push", "Repository"]
 
 // Keep these keys stable so saved preferences survive field renames.
