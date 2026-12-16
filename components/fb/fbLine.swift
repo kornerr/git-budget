@@ -25,3 +25,17 @@ func fbLineWorkday(_ i: SummaryIn) -> String {
         .replacingOccurrences(of: "%SPENT%", with: strSpent)
         + "\n"
 }
+
+func fbLineWeekend(_ i: SummaryIn) -> String {
+    let strSpent = fbString(i.spent)
+    let left = fbLeft(i.reportedWeekday, i.spent, i.spentBefore, i.weeklyBudget)
+    let strLeft = fbString(left)
+    let percent = fbLeftPercent(left, i.reportedWeekday, i.weeklyBudget)
+    let strPercent = fbString(percent, 0)
+
+    return FB_LINE_WEEKEND_T
+        .replacingOccurrences(of: "%LEFT%", with: strLeft)
+        .replacingOccurrences(of: "%PERCENT%", with: strPercent)
+        .replacingOccurrences(of: "%SPENT%", with: strSpent)
+        + "\n"
+}
