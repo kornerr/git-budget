@@ -1,3 +1,11 @@
+func fbItemArrayToMap(_ items: [FBItem]) -> [String: FBItem] {
+    var itemMap = [String: FBItem]()
+    for item in items {
+        itemMap[item.dt] = item
+    }
+    return itemMap
+}
+
 func fbLeft(
     _ reportedWeekday: Int,
     _ spent: Float,
@@ -54,14 +62,6 @@ func fbParseItems(_ contents: String) -> [FBItem] {
         }
     }
     return items
-}
-
-func fbItemArrayToMap(_ items: [FBItem]) -> [String: FBItem] {
-    var itemMap = [String: FBItem]()
-    for item in items {
-        itemMap[item.dt] = item
-    }
-    return itemMap
 }
 
 func fbString(
