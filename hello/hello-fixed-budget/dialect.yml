@@ -55,8 +55,8 @@ FBComponent:
                 then:
                     c.summary = fbSummary(
                         fbLineDayMonth(c.summaryIn),
-                        fbLineWorkday(c.summaryIn),
-                        fbLineWeekend(c.summaryIn)
+                        fbLineWeekend(c.summaryIn),
+                        fbLineWorkday(c.summaryIn)
                     )
         summaryIn:
             1. When any summary input changes:
