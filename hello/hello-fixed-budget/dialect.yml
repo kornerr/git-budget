@@ -14,6 +14,7 @@ FBContext:
         inputSpentBefore: String
         inputWeekBudget: String
         items: [String: FBItem]
+        loadedItems: [FBItem]
         loadedWeekBudget: String
         reportedDayMonth: String
         summary: String
@@ -23,7 +24,9 @@ FBContext:
 FBComponent:
     type: component
     oneliners:
+        - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
+        - didSync: fbLoadItems()
         - inputSpent: FBVM.shared!.spent = c.inputSpent
         - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
@@ -134,6 +137,7 @@ GitContext:
 GitComponent:
     type: component
     oneliners:
+        - didSync: hfbSet(F.didSync, c.didSync)
         - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
         - error: gitReportError(c.error)
         - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))

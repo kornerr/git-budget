@@ -7,7 +7,10 @@ let FB_DAY_FRI = 5
 let FB_DAY_SAT = 6
 let FB_DAY_SUN = 7
 
+let FB_FILE = "fb.log"
+
 let FB_LINE_WEEKEND_T = "Выходные: %SPENT% / %LEFT% %PERCENT%%"
 let FB_LINE_WORKDAY_T = "Будни: %SPENT% / %LEFT% %PERCENT%%"
 let FB_LINE_WORKDAY_OVER_T = "Будни: %LEFT% %PERCENT%%"
+
 let FB_STORAGE_WEEK_BUDGET = "WeekBudget"
