@@ -26,31 +26,31 @@ struct FBView: View {
 
     private var reportedSection: some View {
         HFBSettingsSection("Reported") {
-            HFBSettingsRow("Date") {
+            HFBSettingsRow("Day") {
                 TextField("dd.MM", text: Binding(
                     get: { vm.reportedDayMonth },
                     set: { fbSet(F.inputReportedDayMonth, $0) }
                 ))
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Date")
+                    .cuiAccessibilityLabel("Day")
             }
             Divider()
-            HFBSettingsRow("Sum before the reported date") {
-                TextField("0", text: Binding(
-                    get: { vm.sumBefore },
-                    set: { fbSet(F.inputSumBefore, $0) }
-                ))
-                    .font(.body.bold())
-                    .cuiAccessibilityLabel("Sum before the reported date")
-            }
-            Divider()
-            HFBSettingsRow("Spent on the reported date") {
+            HFBSettingsRow("Spent on the reported day") {
                 TextField("0", text: Binding(
                     get: { vm.spent },
                     set: { fbSet(F.inputSpent, $0) }
                 ))
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Spent on the reported date")
+                    .cuiAccessibilityLabel("Spent on the reported day")
+            }
+            Divider()
+            HFBSettingsRow("Spent before on this week") {
+                TextField("0", text: Binding(
+                    get: { vm.spentBefore },
+                    set: { fbSet(F.inputSpentBefore, $0) }
+                ))
+                    .font(.body.bold())
+                    .cuiAccessibilityLabel("Spent before on this week")
             }
         }
     }

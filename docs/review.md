@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 170 rules and decisions from the sibling `mj` project and
+This guide records 176 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -48,7 +48,8 @@ change or verification.
 - [App-specific gameplay and user experience](#app-specific-gameplay-and-user-experience) (R108–R116)
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
-- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R170)
+- [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R171)
+- [Fixed budget](#fixed-budget) (R172–R176)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -282,6 +283,10 @@ Sort constant declarations alphabetically by identifier, including HCM constants
 **Review check and exceptions**
 
 Where declarations have dependencies, flag ordering for review before autofix. Preserve macro/include dependencies.
+
+In Git Budget, keep the documented `FB_DAY_*` group in calendar order
+from Monday (1) through Sunday (7). Sort the remaining constants by
+identifier. See R174 and Git Budget `f702143`.
 
 **Example** (Git snapshots · selected matching lines `19fb68d` · `components/hcm/hcmConst.swift`)
 
@@ -1728,6 +1733,13 @@ General Fun helpers are pure free calculations on built-ins and arrays, without 
 **Review check and exceptions**
 
 Preserve the HST historical placement rather than forcing an automatic relocation. The narrower HCM rule overrides a blanket user-type ban for that component.
+
+In Git Budget, keep calendar access in `fbAux.swift`, calculations and
+summary formatting in `fbFun.swift`, and preference I/O in `fbEffect.swift`.
+The Git sample has one specific exception. `gitLogEntry()` in `gitFun.swift`
+owns the entire timestamp and UUID format, including reading the clock and
+generating the UUID. File I/O and result dispatch stay in `gitEffect.swift`.
+See R171–R175 and Git Budget `1c7b72b` and `3a232d3`.
 
 **Example** (Representative file roles · HCM exception)
 
@@ -5249,18 +5261,19 @@ a builder that called the `textRow` function.
 
 **Scoped · Review**
 
-In `hello-git-clone`, the Repository view sends user edits through the
-Dialect `input*` fields. Bind reads to the derived `repository`,
+In `hello-git-clone`, `hello-git-push`, and `hello-fixed-budget`, the
+Repository view sends user edits through Dialect `input*` fields.
+Bind reads to the derived `repository`,
 `username`, `password`, and `skipCertValidation` values published by
-`HGCVM`. Keep `input*` values in Dialect. The repository input accepts
+the app's VM. Keep `input*` values in Dialect. The repository input accepts
 both Git URLs and local paths. Save and Sync send `didClickSave` and
 `didClickSync`.
 
 **Review check and exceptions**
 
 Save all four settings as separate entries in `UserDefaults`, including
-the password for this sample. Use the `HGC_STORAGE_*` constants in
-`hgcConst.swift` with stable PascalCase values, independent of `F` and
+the password for these samples. Use the app's `*_STORAGE_*` constants
+with stable PascalCase values, independent of `F` and
 field renames. Publish saved settings on launch through `loaded*`
 events. Each derived field has one writer that handles its `loaded*`
 and `input*` triggers. Check that saving and reopening round-trips the
@@ -5268,18 +5281,24 @@ settings, that an unset certificate option defaults to `false`, and
 that edits reach Git before Sync. See R054, R062, R163, and R168.
 
 **Evidence** Git Budget `7ab4395` `34287f1` `ff7c2ad` `c4d0c0b`
-`e8fd475` `53da09e` · Chat · Local paths, derived bindings, and storage keys.
+`e8fd475` `53da09e` `ad3bebb` `577a994` · Chat · Local paths, derived
+bindings, and storage keys.
 
 ### R159 Repository layout, CUI controls, and Sync assets
 
 **Scoped · Review**
 
-Keep Connection and Authentication in separate `HGCSettingsSection`
-views with rounded backgrounds and row dividers. Use `HGCSettingsRow`
+Keep Connection and Authentication in separate `*SettingsSection` views
+with rounded backgrounds and row dividers. Use the app's `*SettingsRow`
 for the labeled text fields, `CUIToggle` for the certificate option,
 and `.cuiTFBorderlessRightAligned()` for the text field appearance.
 Keep Save prominent in the form and the icon-only Sync action in the
 primary toolbar position through CUI.
+
+HGC hosts Sync in Repository. HGP and HFB each host it once on the
+shared detail container so every sidebar selection uses the same
+`didClickSync` dispatch. Check that changing selection leaves exactly
+one Sync action visible. See R168.
 
 **Review check and exceptions**
 
@@ -5298,26 +5317,29 @@ packaging the assets.
 
 **Scoped · Review**
 
-Forward `dstDir`, `repository`, `username`, `password`, and
-`skipCertValidation` when each corresponding Swift field changes. Use
+Forward `dstDir`, `repository`, `username`, `password`, and `skipCertValidation`
+as each Swift field changes. Include `fileName` for apps with Commit. Use
 one schema oneliner per field, calling `gitbriSet` with the qualified
 `umbri.F` identifier and the appropriate `dialectValue*` constructor.
-Forward `willClone` as the operation trigger. C Dialect runs the native
-clone from that event and publishes `resultClone` through the callback
-registered with `umbriSetupGitbriFieldCallback`.
+Forward operation requests (`willClone`, `willPull`, `willCommit`,
+`willPush`) with `dialectValueBool(true)`. Forward actual Boolean settings
+such as `skipCertValidation` with their current value. C Dialect runs each
+requested operation and publishes the matching integer `result*` through
+the callback registered with `umbriSetupGitbriFieldCallback`.
 
 **Review check and exceptions**
 
 Use a should when an event derives distinct state or a concrete action,
 as `didLaunch` derives `willInitGit`. For an event that already names the
-operation, register the effect directly. Each write to C `willClone`
-triggers one clone attempt. Swift publishes `true` when it requests a
-clone. Check that changing settings sends fields independently and that
-each request yields one result.
-See R057, R060, R152, R153, and R165.
+operation, register the effect directly. Check that each supported
+operation has its callback before setup events run. Trace repeated
+requests through the generated code. Each must produce one result.
+For `didClickCommit`, preserve the two oneliners in order. Send
+`fileName = GIT_LOG_FILE` first, then `willCommit = true`. See R057,
+R060, R064, R152, R153, and R165.
 
-**Evidence** Git Budget `2d329c6` `a66ba27` `9639268` · Chat · Direct
-field forwarding and removal of the duplicate clone event.
+**Evidence** Git Budget `2d329c6` `a66ba27` `9639268` `2349b49` `75378b6`
+· Chat · Separate data fields and operation triggers.
 
 ### R161 C Dialect string ownership and declarations
 
@@ -5345,8 +5367,11 @@ strings, shared helpers, and redundant declarations.
 **Scoped · Runtime**
 
 Resolve the checkout path once on Git launch using Application Support,
-`GIT_APP_DIR`, and `GIT_REPO`. Publish `dstDir` through Dialect and pass
-that path to the existence, creation, and emptiness effects and to C.
+`GIT_APP_DIR`, and `GIT_REPO`. The three macOS samples have distinct
+bundle IDs and share `org.gitjs.budget/repo` under Application Support.
+Keep this path independent of the bundle ID. Publish `dstDir` through
+Dialect and pass that path to the existence, creation, and emptiness
+effects and to C.
 Keep the effects in `gitEffect.swift` and the filesystem lookup helpers
 in `gitAux.swift`.
 
@@ -5354,17 +5379,28 @@ in `gitAux.swift`.
 
 On Sync, check the destination and preserve an existing file or checkout.
 After successful creation, check the directory again. Clone only into an
-empty destination. Count hidden entries such as `.git`. Test that a
-failed clone can be retried and that a repeat Sync skips cloning an
-existing checkout. Check that errors reaching `F.error` display through
-the native AppKit error dialog on macOS. A directory-listing failure
-should reach the error path so the user can distinguish it from a
-populated checkout. See R131 and R160.
+empty destination. Count hidden entries such as `.git`. Retry after a
+failed clone and repeat Sync after a successful clone.
+
+| Result of the emptiness check | hello-git-clone | hello-git-push and hello-fixed-budget |
+| --- | --- | --- |
+| `true` | Clone | Clone |
+| `false` | Stop | Pull from the current branch's configured upstream |
+
+For Pull, check that a branch behind its upstream fast-forwards, an
+up-to-date or ahead branch stays in place, and divergence returns
+`GIT_ENONFASTFORWARD`. A populated non-repository must survive a failed
+Pull. Verify that `F.error` reaches the native macOS error dialog.
+
+`gitIsDstDirEmpty` also returns `false` on a listing failure. Check this
+case separately and flag silent failures. The user should receive an
+error when the directory cannot be listed. Preserve the Boolean contract
+when wiring a new consumer. See R131, R160, and R168.
 
 **Evidence** Git Budget `0882bdb` `e499381` `06893db` `aac4bbb`
-`655fc7d` `9639268` · Chat · One resolved path, native errors, and clone retries.
+`655fc7d` `9639268` `ad3bebb` `577a994` · Chat · Shared checkout and Sync routing.
 
-### R163 App clone authentication, trust, and logs
+### R163 Git authentication, trust, and logs
 
 **Scoped · Review**
 
@@ -5376,7 +5412,8 @@ Libgit2 handles authentication retries and reports failures.
 
 **Review check and exceptions**
 
-Keep passwords and tokens out of HGC, Git, and Gitbri logs, including
+Check callback setup for Clone, Pull, and Push. Keep passwords and
+tokens out of app, Git, and Gitbri logs, including
 credentials embedded in a repository URL. Preserve the event with a
 redacted value when it contains a secret. Check that the default uses
 libgit2's verdict and the explicit opt-in accepts both untrusted HTTPS
@@ -5526,12 +5563,12 @@ username:
             c.username = c.loadedUsername
 ```
 
-Both Git samples use the same pattern for `password`, `repository`, and
+All three Repository views use the same pattern for `password`, `repository`, and
 `skipCertValidation`.
 
 **Evidence** Chat · HGP has a single `F.didClickSync` dispatch in its
 shared toolbar. `gitCheckIfDstDirEmpty()` alone publishes
-`F.isDstDirEmpty` for both Git samples. The result of cloning leaves the
+`F.isDstDirEmpty` for each Git consumer. The result of cloning leaves the
 last observation in place, and the next Sync checks the directory again.
 
 ### R169 Git bridge component, VM, effects, and helpers
@@ -5606,9 +5643,10 @@ path. Keep values used by one stage local to it. See R167 and R169.
 
 **Example** After opening the checkout and checking its state,
 `gitbriWillCommit` calls `gitbriCommitParent`, `gitbriCommitStageLog`,
-`gitbriCommitPrepare`, `gitbriCommitWrite`, and `gitbriCommitWriteIndex`
-directly, in that order. An unchanged tree skips both write stages and
-reaches the same cleanup. The index is written after the branch advances.
+`gitbriCommitPrepare`, `gitbriCommitSignature`, `gitbriCommitWrite`, and
+`gitbriCommitWriteIndex` directly, in that order. An unchanged tree
+goes straight from preparation to cleanup. The index is written after
+the branch advances.
 If the index write fails, restore the previous tip only if the branch
 still points to the commit created by this operation.
 [Commit coordinator](../components/gitbri/gitbriEffect.h#L27)
@@ -5617,13 +5655,176 @@ still points to the commit created by this operation.
 split at its former cleanup jumps. The parent lookup later moved from
 the staging helper into the effect's sequence of calls.
 
+### R171 Separate Add line, Commit, and Push actions
+
+**Scoped · Runtime**
+
+In `hello-git-push` and `hello-fixed-budget`, each button requests one
+operation. Check the working tree, index, local branch, and remote branch
+after each click in a disposable checkout.
+
+| Action | Expected change | Regression check |
+| --- | --- | --- |
+| Add line | Append one local timestamp and `uuid-<uuid>` to `log.txt` | Try a missing file and existing text with and without a final newline. The index and branch tips stay unchanged. |
+| Commit | Commit only the requested file on the current branch | Stage an unrelated file first. It stays staged and outside the commit. A second click without edits creates no commit. |
+| Push | Send the current branch to its configured upstream | Use different local and upstream names. Check the remote tip and verify that a rejected reference update reports failure. |
+
+**Review check**
+
+`otherReadFile` returns `OTHER_ERROR` on failure. `otherWriteFile` replaces
+the whole file and returns a Boolean. Keep the read, newline handling,
+and write in `gitAppendLogLine`. A failed read must leave the file intact.
+
+Inspect both author and committer on the resulting commit. With a
+configured username, both use that name and an empty email even in an
+environment without a Git identity. Only an empty username selects
+`git_signature_default`. Verify commit identity independently of push
+authentication. See R050, R160, R169, and R170.
+
+**Evidence** Git Budget `1c7b72b` `2349b49` `75378b6` `577a994` ·
+[Git effects](../components/git/gitEffect.swift) ·
+[Commit signature and upstream helpers](../components/gitbri/gitbriAux.h)
+
+## Fixed budget
+
+### R172 Fixed budget component and view ownership
+
+**Scoped · Review**
+
+In `hello-fixed-budget`, HFB owns navigation and repository settings.
+FB owns the budget page's inputs, calculations, preferences, and summary.
+Keep budget helpers under `components/fb` with the `fb` prefix. Compose
+`FBView` with `FBVM` at the app entry point and pass the view as the first
+argument to `HFBView`. Check that the app retains the VM before FB setup
+publishes its initial values. See R041, R049, R050, and R062.
+
+**Review check**
+
+Reuse the settings sections and rows. Apply bold type to editable budget
+values in `FBView`. Check that labels and Repository values retain their
+regular weight. Show the read-only `vm.summary` in its own section with
+vertical padding between Reported and the single Week budget row.
+
+**Evidence** Git Budget `c1177c9` `3a232d3` ·
+[App composition](../hello/hello-fixed-budget/ver-mac/src/HFBApp.swift) ·
+[Budget view](../components/fb/mac/view/FBView.swift)
+
+### R173 Editable amounts and preference restoration
+
+**Scoped · Runtime**
+
+Keep editable amount fields as nonoptional strings through Dialect and
+the VM. Getters read the displayed input, and setters send the corresponding
+`input*` event. Convert with `fbNumber` when constructing calculation
+input. Preserve the user's text, including an empty field or a trailing
+decimal separator, through every recalculation.
+
+**Review check**
+
+The current Fixed Budget page stores and restores only the weekly budget
+through `FB_STORAGE_WEEK_BUDGET` and `loadedWeekBudget`. The
+`weekBudget` should handles loaded and typed values in separate branches.
+Save the original text only on `inputWeekBudget`. Check that restoring a
+preference causes no write and clearing it survives relaunch. Keep
+`inputSpentBefore` as the editable prior-spending amount. Do not derive it
+through an extra `fbSpentBefore` calculation. One VM value per displayed
+input is sufficient. See R158 and R168.
+
+Try `15566,75` and `15566.75` under a Russian locale. Both must yield the
+same number. Check `1 234,56 ₽`, a negative amount, and an empty field.
+Unparseable text contributes zero while the entered text remains visible.
+
+**Evidence** Git Budget `3a232d3` `f702143` ·
+[Budget preferences](../components/fb/fbEffect.swift) ·
+[Budget schema](../hello/hello-fixed-budget/dialect.yml)
+
+### R174 Editable date and accepted timestamp
+
+**Scoped · Runtime**
+
+Keep editable `dd.MM` text in `reportedDayMonth`. Keep Foundation calendar
+types inside `fbAux.swift`. The generated schema needs no Foundation
+re-export. On launch, put yesterday's date in `reportedDayMonth`. Build
+`SummaryIn` only when that text is valid, then derive its timestamp and
+weekday from the accepted date. While an edit is partial or invalid, retain
+the last `SummaryIn` so numeric edits can still refresh the summary for
+the last valid date.
+
+**Review check**
+
+Trace `inputReportedDayMonth` to `reportedDayMonth`. Every edit reaches the
+text field. Check validity in the `summaryIn` should before parsing and
+keep the parser's `-1` failure result out of `SummaryIn`. Avoid a separate
+accepted timestamp context field when `SummaryIn` owns the valid timestamp.
+
+| Case | Expected result |
+| --- | --- |
+| Clear the field, type `1`, then enter `31.04` | Each edit stays visible. The last accepted date and weekday still drive the summary. |
+| Enter a valid `dd.MM` | Use the current year unless the month and day are later than today, then use the previous year. Validate in that year. |
+| Launch on 1 January | The field and summary show `31.12` of the preceding year. |
+| Cross a week boundary | Monday is 1, Friday 5, Saturday 6, and Sunday 7. |
+
+**Evidence** Git Budget `3a232d3` `f702143` ·
+[Calendar helpers](../components/fb/fbAux.swift) ·
+[Reported date transitions](../hello/hello-fixed-budget/dialect.yml)
+
+### R175 Balance, percentage, and summary updates
+
+**Scoped · Runtime**
+
+Build `SummaryIn` from the valid reported date and the current editable
+amounts when any of those inputs changes. The single `summary` should
+formats its date and workday lines from that struct and publishes the
+result through one VM oneliner. Check that later amount edits use the
+preserved valid date. See R060, R064, and R168.
+
+**Review check**
+
+With a weekly budget of 1,000, spent-before of 300, and spending of 75,
+check all seven weekdays against the current workday line.
+
+| Reported day | Balance calculation | Expected workday line |
+| --- | --- | --- |
+| Monday through Friday | Half budget minus spent-before and spending | `Будни: 75.00 / 125.00 25%` |
+| Saturday and Sunday | Full budget minus spent-before and spending | `Будни: 625.00 63%` |
+
+Use half the weekly budget as the target Monday through Friday. Use the
+full weekly budget Saturday and Sunday. Divide the balance by that same
+target budget for the percentage. Preserve the current direct arithmetic
+and formatting behavior. Change spending on Monday to verify its displayed
+value updates even when the balance is independent of spending.
+
+**Evidence** Git Budget `f702143` ·
+[Calculations](../components/fb/fbFun.swift) ·
+[Weekdays and templates](../components/fb/fbConst.swift)
+
+### R176 Keep composed line helpers in fbLine
+
+**Scoped · Review**
+
+In Fixed Budget, keep summary-line formatting in `fbLine.swift`. Keep
+calculation helpers in `fbFun.swift` independently callable. A line
+formatter may compose those helpers. Preserve each helper's existing
+arguments, and pass the needed values from the input struct as individual
+arguments, such as `i.spentBefore`.
+
+**Review check**
+
+Keep formatting and its calls to calculations in `fbLine.swift`. Check
+that a refactor does not change calculation helper signatures to accept
+the whole `SummaryIn` struct when the caller can pass the required fields.
+See R050 and R175.
+
+**Evidence** Git Budget `d2da5fa` `b960776` `2e19384` ·
+[Line formatting](../components/fb/fbLine.swift)
+
 ## Git Budget macOS clone verification record
 
 The December 4–6, 2026 review covered `hello-git-clone` from the last
 December 3 baseline (`c72dd60`) through `9639268` and the working-tree
-removal of the redundant C clone event. The current scope is first
-clone into one app-owned checkout. Fetch and pull for an existing
-checkout are future work.
+removal of the redundant C clone event. That review covered first clone
+into one app-owned checkout. See R162 for subsequent Sync behavior in
+the other samples.
 
 The macOS release build passed with SDK 27.2 and deployment target 13.0.
 The packaged Sync PDF matched its canonical asset. An isolated
