@@ -195,6 +195,7 @@ public struct FBItem {
 
 
 public struct SummaryIn {
+    public var items = [String: FBItem]()
     public var reportedDayMonth = String()
     public var reportedTimestamp = Int()
     public var reportedWeekday = Int()

@@ -406,6 +406,7 @@ HFBComponent:
 SummaryIn:
     type: struct
     fields:
+        items: [String: FBItem]
         reportedDayMonth: String
         reportedTimestamp: Int
         reportedWeekday: Int
