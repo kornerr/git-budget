@@ -52,7 +52,12 @@ func fbSummary(
     _ lineWeekend: String,
     _ lineWorkday: String
 ) -> String {
-    let lines = [lineDayMonth, lineWeekend, lineWorkday]
-        .filter { !$0.isEmpty }
-    return lines.joined(separator: "\n")
+    var o = lineDayMonth
+    o += "\n"
+    o += lineWorkday
+    if !lineWeekend.isEmpty {
+        o += lineWeekend
+    }
+
+    return o
 }

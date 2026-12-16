@@ -774,8 +774,8 @@ func fbShouldResetSummary(_ c: FBContext) -> FBContext {
     {
         c.summary = fbSummary(
             fbLineDayMonth(c.summaryIn),
-            fbLineWorkday(c.summaryIn),
-            fbLineWeekend(c.summaryIn)
+            fbLineWeekend(c.summaryIn),
+            fbLineWorkday(c.summaryIn)
         )
         c.recentField = F.summary
         return c
