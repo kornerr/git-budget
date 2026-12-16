@@ -49,10 +49,10 @@ func fbString(
 
 func fbSummary(
     _ lineDayMonth: String,
-    _ lineWorkday: String
+    _ lineWorkday: String,
+    _ lineWeekend: String
 ) -> String {
-    return lineDayMonth +
-        "\n" +
-        lineWorkday +
-        " todo "
+    let lines = [lineDayMonth, lineWorkday, lineWeekend]
+        .filter { !$0.isEmpty }
+    return lines.joined(separator: "\n") + " todo "
 }

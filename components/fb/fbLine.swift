@@ -27,6 +27,10 @@ func fbLineWorkday(_ i: SummaryIn) -> String {
 }
 
 func fbLineWeekend(_ i: SummaryIn) -> String {
+    if i.reportedWeekday < FB_DAY_SAT {
+        return ""
+    }
+
     let strSpent = fbString(i.spent)
     let left = fbLeft(i.reportedWeekday, i.spent, i.spentBefore, i.weeklyBudget)
     let strLeft = fbString(left)
