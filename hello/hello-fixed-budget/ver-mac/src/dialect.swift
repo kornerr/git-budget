@@ -132,6 +132,7 @@ public struct F {
     public static let didSetup = "didSetup"
     public static let didSync = "didSync"
     public static let dstDir = "dstDir"
+    public static let dt = "dt"
     public static let error = "error"
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
@@ -145,6 +146,7 @@ public struct F {
     public static let inputUsername = "inputUsername"
     public static let inputWeekBudget = "inputWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
+    public static let items = "items"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
@@ -184,6 +186,13 @@ public struct F {
     public static let willSync = "willSync"
 
 }
+public struct FBItem {
+    public var dt = String()
+    public var spent = Float()
+
+}
+
+
 public struct SummaryIn {
     public var reportedDayMonth = String()
     public var reportedTimestamp = Int()
@@ -202,6 +211,7 @@ public struct FBContext: DialectContext {
     public var inputSpent = String()
     public var inputSpentBefore = String()
     public var inputWeekBudget = String()
+    public var items = [String: FBItem]()
     public var loadedWeekBudget = String()
     public var reportedDayMonth = String()
     public var summary = String()
@@ -228,6 +238,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "inputWeekBudget") {
             return inputWeekBudget as! T
+        }
+        else if (name == "items") {
+            return items as! T
         }
         else if (name == "loadedWeekBudget") {
             return loadedWeekBudget as! T
@@ -269,6 +282,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "inputWeekBudget") {
             inputWeekBudget = value as! String
+        }
+        else if (name == "items") {
+            items = value as! [String: FBItem]
         }
         else if (name == "loadedWeekBudget") {
             loadedWeekBudget = value as! String

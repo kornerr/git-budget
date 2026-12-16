@@ -13,6 +13,7 @@ FBContext:
         inputSpent: String
         inputSpentBefore: String
         inputWeekBudget: String
+        items: [String: FBItem]
         loadedWeekBudget: String
         reportedDayMonth: String
         summary: String
@@ -88,6 +89,12 @@ FBComponent:
                     c.recentField == F.loadedWeekBudget
                 then:
                     c.weekBudget = c.loadedWeekBudget
+
+FBItem:
+    type: struct
+    fields:
+        dt: String
+        spent: Float
 
 GitContext:
     type: context
