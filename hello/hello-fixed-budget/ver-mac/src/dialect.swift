@@ -1438,7 +1438,6 @@ func hfbRegisterEffects(_ ctrl: DialectController) {
         F.didClickPush, { (c: HFBContext) in gitSet(F.willPush, true) },
         F.didClickSave, { (c: HFBContext) in hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HFBContext) in gitSet(F.willSync, true) },
-        F.didLaunch, { (c: HFBContext) in gitSet(F.fileName, HFB_LOG_FILE) },
         F.password, { (c: HFBContext) in HFBVM.shared!.password = c.password },
         F.password, { (c: HFBContext) in gitSet(F.password, c.password) },
         F.repository, { (c: HFBContext) in HFBVM.shared!.repository = c.repository },
