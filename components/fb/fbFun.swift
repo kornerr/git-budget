@@ -39,6 +39,30 @@ func fbNumber(_ text: String) -> Float {
     return Float(normalized) ?? 0
 }
 
+func fbParseItems(_ contents: String) -> [FBItem] {
+    var items = [FBItem]()
+    var item: FBItem?
+    for line in contents.components(separatedBy: .newlines) {
+        if line.hasPrefix(FB_PREFIX_DATE) {
+            item = FBItem()
+            item!.dt = String(line.dropFirst(FB_PREFIX_DATE.count))
+        } else if line.hasPrefix(FB_PREFIX_SPENT) {
+            item!.spent = Float(line.dropFirst(FB_PREFIX_SPENT.count)) ?? 0
+            items.append(item!)
+            item = nil
+        }
+    }
+    return items
+}
+
+func fbItemArrayToMap(_ items: [FBItem]) -> [String: FBItem] {
+    var itemMap = [String: FBItem]()
+    for item in items {
+        itemMap[item.dt] = item
+    }
+    return itemMap
+}
+
 func fbString(
     _ value: Float,
     _ decimalCount: Int = 2

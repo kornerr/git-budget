@@ -9,6 +9,7 @@ FBContext:
     fields:
         didLaunch: Bool
         didSetup: Bool
+        didSync: Bool
         fileName: String
         inputReportedDayMonth: String
         inputSpent: String
@@ -27,7 +28,7 @@ FBComponent:
     oneliners:
         - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
-        - didSync: fbLoadItems()
+        - didSync: fbLoadItems(c.fileName)
         - inputSpent: FBVM.shared!.spent = c.inputSpent
         - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
@@ -46,7 +47,7 @@ FBComponent:
             1. Upon loaded items:
                 if:
                     c.recentField == F.loadedItems
-                else:
+                then:
                     c.items = fbItemArrayToMap(c.loadedItems)
         reportedDayMonth:
             1. Upon launching:
@@ -144,7 +145,7 @@ GitContext:
 GitComponent:
     type: component
     oneliners:
-        - didSync: hfbSet(F.didSync, c.didSync)
+        - didSync: fbSet(F.didSync, c.didSync)
         - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
         - error: gitReportError(c.error)
         - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))
