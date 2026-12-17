@@ -215,10 +215,10 @@ public struct FBContext: DialectContext {
     public var inputSpent = String()
     public var inputSpentBefore = String()
     public var inputWeekBudget = String()
-    public var spents = [String: FBSpent]()
     public var loadedSpents = [FBSpent]()
     public var loadedWeekBudget = String()
     public var reportedDayMonth = String()
+    public var spents = [String: FBSpent]()
     public var summary = String()
     public var summaryIn = SummaryIn()
     public var weekBudget = String()
@@ -250,9 +250,6 @@ public struct FBContext: DialectContext {
         else if (name == "inputWeekBudget") {
             return inputWeekBudget as! T
         }
-        else if (name == "spents") {
-            return spents as! T
-        }
         else if (name == "loadedSpents") {
             return loadedSpents as! T
         }
@@ -261,6 +258,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "reportedDayMonth") {
             return reportedDayMonth as! T
+        }
+        else if (name == "spents") {
+            return spents as! T
         }
         else if (name == "summary") {
             return summary as! T
@@ -303,9 +303,6 @@ public struct FBContext: DialectContext {
         else if (name == "inputWeekBudget") {
             inputWeekBudget = value as! String
         }
-        else if (name == "spents") {
-            spents = value as! [String: FBSpent]
-        }
         else if (name == "loadedSpents") {
             loadedSpents = value as! [FBSpent]
         }
@@ -314,6 +311,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "reportedDayMonth") {
             reportedDayMonth = value as! String
+        }
+        else if (name == "spents") {
+            spents = value as! [String: FBSpent]
         }
         else if (name == "summary") {
             summary = value as! String
@@ -786,23 +786,6 @@ func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
     return c
 }
 
-func fbShouldResetSpents(_ c: FBContext) -> FBContext {
-    var c = c
-
-    /* 1. Upon loaded spents */
-    if
-        c.recentField == F.loadedSpents
-    {
-        c.spents = fbSpentsMap(c.loadedSpents)
-        c.recentField = F.spents
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
 func fbShouldResetReportedDayMonth(_ c: FBContext) -> FBContext {
     var c = c
 
@@ -821,6 +804,23 @@ func fbShouldResetReportedDayMonth(_ c: FBContext) -> FBContext {
     {
         c.reportedDayMonth = c.inputReportedDayMonth
         c.recentField = F.reportedDayMonth
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetSpents(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon loaded spents */
+    if
+        c.recentField == F.loadedSpents
+    {
+        c.spents = fbSpentsMap(c.loadedSpents)
+        c.recentField = F.spents
         return c
     }
 
@@ -1346,8 +1346,8 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
-        fbShouldResetSpents,
         fbShouldResetReportedDayMonth,
+        fbShouldResetSpents,
         fbShouldResetSummary,
         fbShouldResetSummaryIn,
         fbShouldResetWeekBudget,
