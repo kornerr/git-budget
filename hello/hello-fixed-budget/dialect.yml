@@ -15,8 +15,8 @@ FBContext:
         inputSpent: String
         inputSpentBefore: String
         inputWeekBudget: String
-        items: [String: FBItem]
-        loadedItems: [FBItem]
+        spents: [String: FBSpent]
+        loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
         summary: String
@@ -28,7 +28,7 @@ FBComponent:
     oneliners:
         - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
-        - didSync: fbLoadItems(c.fileName)
+        - didSync: fbLoadSpents(c.fileName)
         - inputSpent: FBVM.shared!.spent = c.inputSpent
         - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
@@ -43,12 +43,12 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        items:
-            1. Upon loaded items:
+        spents:
+            1. Upon loaded spents:
                 if:
-                    c.recentField == F.loadedItems
+                    c.recentField == F.loadedSpents
                 then:
-                    c.items = fbItemArrayToMap(c.loadedItems)
+                    c.spents = fbSpentsMap(c.loadedSpents)
         reportedDayMonth:
             1. Upon launching:
                 if:
@@ -101,7 +101,7 @@ FBComponent:
                 then:
                     c.weekBudget = c.loadedWeekBudget
 
-FBItem:
+FBSpent:
     type: struct
     fields:
         dt: String
@@ -406,10 +406,10 @@ HFBComponent:
 SummaryIn:
     type: struct
     fields:
-        items: [String: FBItem]
         reportedDayMonth: String
         reportedTimestamp: Int
         reportedWeekday: Int
         spent: Float
         spentBefore: Float
+        spents: [String: FBSpent]
         weeklyBudget: Float

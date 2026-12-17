@@ -10,7 +10,7 @@ func fbSaveWeekBudget(_ weekBudget: String) {
     ud.set(weekBudget, forKey: FB_STORAGE_WEEK_BUDGET)
 }
 
-func fbLoadItems(_ fileName: String) {
+func fbLoadSpents(_ fileName: String) {
     let urls = FileManager.default.urls(
         for: .applicationSupportDirectory,
         in: .userDomainMask
@@ -20,5 +20,5 @@ func fbLoadItems(_ fileName: String) {
         .appendingPathComponent(GIT_REPO, isDirectory: true)
         .appendingPathComponent(fileName)
     let contents = otherReadFile(url?.path ?? "")
-    fbSet(F.loadedItems, fbParseItems(contents))
+    fbSet(F.loadedSpents, fbParseSpents(contents))
 }
