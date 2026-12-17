@@ -15,10 +15,10 @@ FBContext:
         inputSpent: String
         inputSpentBefore: String
         inputWeekBudget: String
-        spents: [String: FBSpent]
         loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
+        spents: [String: FBSpent]
         summary: String
         summaryIn: SummaryIn
         weekBudget: String
@@ -43,12 +43,6 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        spents:
-            1. Upon loaded spents:
-                if:
-                    c.recentField == F.loadedSpents
-                then:
-                    c.spents = fbSpentsMap(c.loadedSpents)
         reportedDayMonth:
             1. Upon launching:
                 if:
@@ -60,6 +54,12 @@ FBComponent:
                     c.recentField == F.inputReportedDayMonth
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
+        spents:
+            1. Upon loaded spents:
+                if:
+                    c.recentField == F.loadedSpents
+                then:
+                    c.spents = fbSpentsMap(c.loadedSpents)
         summary:
             1. Upon summary-in change:
                 if:
