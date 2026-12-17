@@ -54,10 +54,11 @@ func fbWeekSpents(
     let date = Date(timeIntervalSince1970: TimeInterval(reportedTimestamp))
     var weekSpents = [String: FBSpent]()
     for dayOffset in 0..<reportedWeekday {
-        let timestamp = Int(cal.date(byAdding: .day, value: -dayOffset, to: date)!.timeIntervalSince1970)
-        let dayMonth = fbDayMonth(timestamp)
-        if let spent = spents[dayMonth] {
-            weekSpents[dayMonth] = spent
+        let currentDate = cal.date(byAdding: .day, value: -dayOffset, to: date)!
+        let parts = cal.dateComponents([.year, .month, .day], from: currentDate)
+        let dateKey = String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+        if let spent = spents[dateKey] {
+            weekSpents[dateKey] = spent
         }
     }
     return weekSpents
