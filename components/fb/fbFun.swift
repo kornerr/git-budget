@@ -40,20 +40,20 @@ func fbNumber(_ text: String) -> Float {
 }
 
 func fbParseSpents(_ contents: String) -> [FBSpent] {
-    var spents = [FBSpent]()
-    var spent = FBSpent()
+    var items = [FBSpent]()
+    var item = FBSpent()
     for line in contents.components(separatedBy: .newlines) {
         if line.hasPrefix(FB_PREFIX_DATE) {
-            spent = FBSpent()
+            item = FBSpent()
             let strval = line.dropFirst(FB_PREFIX_DATE.count)
-            spent.dt = String(strval)
+            item.dt = String(strval)
         } else if line.hasPrefix(FB_PREFIX_SPENT) {
             let strval = line.dropFirst(FB_PREFIX_SPENT.count)
-            spent.spent = Float(strval) ?? 0
-            spents.append(spent)
+            item.spent = Float(strval) ?? 0
+            items.append(item)
         }
     }
-    return spents
+    return items
 }
 
 func fbSpentsMap(_ loadedSpents: [FBSpent]) -> [String: FBSpent] {
