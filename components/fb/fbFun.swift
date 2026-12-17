@@ -56,10 +56,10 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
     return items
 }
 
-func fbSpentsMap(_ loadedSpents: [FBSpent]) -> [String: FBSpent] {
+func fbSpentsMap(_ items: [FBSpent]) -> [String: FBSpent] {
     var spents = [String: FBSpent]()
-    for spent in loadedSpents {
-        spents[spent.dt] = spent
+    for item in items {
+        spents[item.dt] = item
     }
     return spents
 }
