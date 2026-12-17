@@ -1,11 +1,3 @@
-func fbSpentsMap(_ loadedSpents: [FBSpent]) -> [String: FBSpent] {
-    var spents = [String: FBSpent]()
-    for spent in loadedSpents {
-        spents[spent.dt] = spent
-    }
-    return spents
-}
-
 func fbLeft(
     _ reportedWeekday: Int,
     _ spent: Float,
@@ -60,6 +52,14 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
             spent.spent = Float(strval) ?? 0
             spents.append(spent)
         }
+    }
+    return spents
+}
+
+func fbSpentsMap(_ loadedSpents: [FBSpent]) -> [String: FBSpent] {
+    var spents = [String: FBSpent]()
+    for spent in loadedSpents {
+        spents[spent.dt] = spent
     }
     return spents
 }
