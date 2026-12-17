@@ -56,6 +56,14 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
     return items
 }
 
+func fbSpentBefore(_ items: [String: FBSpent]) -> Float {
+    var total: Float = 0
+    for item in items {
+        total += item.spent
+    }
+    return total
+}
+
 func fbSpentsMap(_ items: [FBSpent]) -> [String: FBSpent] {
     var spents = [String: FBSpent]()
     for item in items {

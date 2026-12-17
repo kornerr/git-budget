@@ -13,7 +13,6 @@ FBContext:
         fileName: String
         inputReportedDayMonth: String
         inputSpent: String
-        inputSpentBefore: String
         inputWeekBudget: String
         loadedSpents: [FBSpent]
         loadedWeekBudget: String
@@ -30,7 +29,6 @@ FBComponent:
         - didLaunch: fbLoadWeekBudget()
         - didSync: fbLoadSpents(c.fileName)
         - inputSpent: FBVM.shared!.spent = c.inputSpent
-        - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: FBVM.shared!.reportedDayMonth = c.reportedDayMonth
         - summary: FBVM.shared!.summary = c.summary
@@ -79,7 +77,6 @@ FBComponent:
                     ) ||
                     c.recentField == F.weekBudget ||
                     c.recentField == F.inputSpent ||
-                    c.recentField == F.inputSpentBefore ||
                     c.recentField == F.spents
                 then:
                     var i = SummaryIn()
@@ -87,7 +84,6 @@ FBComponent:
                     i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     i.spent = fbNumber(c.inputSpent)
-                    i.spentBefore = fbNumber(c.inputSpentBefore)
                     i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
                     i.weeklyBudget = fbNumber(c.weekBudget)
                     c.summaryIn = i
@@ -412,6 +408,5 @@ SummaryIn:
         reportedTimestamp: Int
         reportedWeekday: Int
         spent: Float
-        spentBefore: Float
         spents: [String: FBSpent]
         weeklyBudget: Float

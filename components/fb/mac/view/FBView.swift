@@ -43,15 +43,6 @@ struct FBView: View {
                     .font(.body.bold())
                     .cuiAccessibilityLabel("Spent on the reported day")
             }
-            Divider()
-            HFBSettingsRow("Spent before on this week") {
-                TextField("0", text: Binding(
-                    get: { vm.spentBefore },
-                    set: { fbSet(F.inputSpentBefore, $0) }
-                ))
-                    .font(.body.bold())
-                    .cuiAccessibilityLabel("Spent before on this week")
-            }
         }
     }
 
