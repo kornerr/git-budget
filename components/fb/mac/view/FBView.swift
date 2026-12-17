@@ -49,6 +49,7 @@ struct FBView: View {
     private var summarySection: some View {
         HFBSettingsSection("Summary") {
             Text(vm.summary)
+                .cuiTextSelection(true)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .padding(.vertical, 12)
         }
