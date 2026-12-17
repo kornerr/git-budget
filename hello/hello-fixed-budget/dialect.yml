@@ -13,12 +13,11 @@ FBContext:
         fileName: String
         inputReportedDayMonth: String
         inputSpent: String
-        inputSpentBefore: String
         inputWeekBudget: String
-        items: [String: FBItem]
-        loadedItems: [FBItem]
+        loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
+        spents: [String: FBSpent]
         summary: String
         summaryIn: SummaryIn
         weekBudget: String
@@ -28,9 +27,8 @@ FBComponent:
     oneliners:
         - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
-        - didSync: fbLoadItems(c.fileName)
+        - didSync: fbLoadSpents(c.fileName)
         - inputSpent: FBVM.shared!.spent = c.inputSpent
-        - inputSpentBefore: FBVM.shared!.spentBefore = c.inputSpentBefore
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: FBVM.shared!.reportedDayMonth = c.reportedDayMonth
         - summary: FBVM.shared!.summary = c.summary
@@ -43,12 +41,6 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
-        items:
-            1. Upon loaded items:
-                if:
-                    c.recentField == F.loadedItems
-                then:
-                    c.items = fbItemArrayToMap(c.loadedItems)
         reportedDayMonth:
             1. Upon launching:
                 if:
@@ -60,6 +52,12 @@ FBComponent:
                     c.recentField == F.inputReportedDayMonth
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
+        spents:
+            1. Upon loaded spents:
+                if:
+                    c.recentField == F.loadedSpents
+                then:
+                    c.spents = fbSpentsMap(c.loadedSpents)
         summary:
             1. Upon summary-in change:
                 if:
@@ -79,15 +77,15 @@ FBComponent:
                     ) ||
                     c.recentField == F.weekBudget ||
                     c.recentField == F.inputSpent ||
-                    c.recentField == F.inputSpentBefore
+                    c.recentField == F.spents
                 then:
                     var i = SummaryIn()
                     i.reportedDayMonth = c.reportedDayMonth
                     i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     i.spent = fbNumber(c.inputSpent)
+                    i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
                     i.weeklyBudget = fbNumber(c.weekBudget)
-                    i.spentBefore = fbNumber(c.inputSpentBefore)
                     c.summaryIn = i
         weekBudget:
             1. Upon editing the week budget:
@@ -101,7 +99,7 @@ FBComponent:
                 then:
                     c.weekBudget = c.loadedWeekBudget
 
-FBItem:
+FBSpent:
     type: struct
     fields:
         dt: String
@@ -410,5 +408,5 @@ SummaryIn:
         reportedTimestamp: Int
         reportedWeekday: Int
         spent: Float
-        spentBefore: Float
+        spents: [String: FBSpent]
         weeklyBudget: Float

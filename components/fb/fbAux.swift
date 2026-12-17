@@ -45,6 +45,25 @@ func fbWeekday(_ timestamp: Int) -> Int {
     return (weekday + 5) % 7 + 1
 }
 
+func fbWeekSpents(
+    _ spents: [String: FBSpent],
+    _ reportedTimestamp: Int,
+    _ reportedWeekday: Int
+) -> [String: FBSpent] {
+    let cal = Calendar.current
+    let date = Date(timeIntervalSince1970: TimeInterval(reportedTimestamp))
+    var weekSpents = [String: FBSpent]()
+    for dayOffset in 0..<reportedWeekday {
+        let currentDate = cal.date(byAdding: .day, value: -dayOffset, to: date)!
+        let parts = cal.dateComponents([.year, .month, .day], from: currentDate)
+        let dateKey = String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+        if let spent = spents[dateKey] {
+            weekSpents[dateKey] = spent
+        }
+    }
+    return weekSpents
+}
+
 func fbYesterday() -> Int {
     let cal = Calendar.current
     let yesterday = cal.date(byAdding: .day, value: -1, to: Date())!

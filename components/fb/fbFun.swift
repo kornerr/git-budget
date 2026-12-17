@@ -1,11 +1,3 @@
-func fbItemArrayToMap(_ items: [FBItem]) -> [String: FBItem] {
-    var itemMap = [String: FBItem]()
-    for item in items {
-        itemMap[item.dt] = item
-    }
-    return itemMap
-}
-
 func fbLeft(
     _ reportedWeekday: Int,
     _ spent: Float,
@@ -47,12 +39,12 @@ func fbNumber(_ text: String) -> Float {
     return Float(normalized) ?? 0
 }
 
-func fbParseItems(_ contents: String) -> [FBItem] {
-    var items = [FBItem]()
-    var item = FBItem()
+func fbParseSpents(_ contents: String) -> [FBSpent] {
+    var items = [FBSpent]()
+    var item = FBSpent()
     for line in contents.components(separatedBy: .newlines) {
         if line.hasPrefix(FB_PREFIX_DATE) {
-            item = FBItem()
+            item = FBSpent()
             let strval = line.dropFirst(FB_PREFIX_DATE.count)
             item.dt = String(strval)
         } else if line.hasPrefix(FB_PREFIX_SPENT) {
@@ -62,6 +54,22 @@ func fbParseItems(_ contents: String) -> [FBItem] {
         }
     }
     return items
+}
+
+func fbSpentBefore(_ items: [String: FBSpent]) -> Float {
+    var total: Float = 0
+    for item in items.values {
+        total += item.spent
+    }
+    return total
+}
+
+func fbSpentsMap(_ items: [FBSpent]) -> [String: FBSpent] {
+    var spents = [String: FBSpent]()
+    for item in items {
+        spents[item.dt] = item
+    }
+    return spents
 }
 
 func fbString(
