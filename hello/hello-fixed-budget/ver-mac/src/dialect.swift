@@ -861,15 +861,21 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
         ) ||
         c.recentField == F.weekBudget ||
         c.recentField == F.inputSpent ||
-        c.recentField == F.inputSpentBefore
+        c.recentField == F.inputSpentBefore ||
+        c.recentField == F.spents
     {
         var i = SummaryIn()
         i.reportedDayMonth = c.reportedDayMonth
         i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
         i.reportedWeekday = fbWeekday(i.reportedTimestamp)
         i.spent = fbNumber(c.inputSpent)
-        i.weeklyBudget = fbNumber(c.weekBudget)
         i.spentBefore = fbNumber(c.inputSpentBefore)
+        i.spents = fbWeekSpents(
+            c.spents,
+            i.reportedTimestamp,
+            i.reportedWeekday
+        )
+        i.weeklyBudget = fbNumber(c.weekBudget)
         c.summaryIn = i
         c.recentField = F.summaryIn
         return c
