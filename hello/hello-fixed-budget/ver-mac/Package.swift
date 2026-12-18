@@ -7,11 +7,8 @@ let package = Package(
         .macOS(.v13)
     ],
     dependencies: [
-        // Pin v1.9.8 by revision because the package uses unsafe compiler flags
-        .package(
-            url: "https://github.com/Formkunft/swift-libgit2.git",
-            revision: "c39a504be41252536ace7cc8aecf65753921f1e0"
-        )
+        // SwiftPM rejects the package's unsafe flags with an exact version requirement
+        .package(url: "https://github.com/Formkunft/swift-libgit2.git", revision: "v1.9.8")
     ],
     targets: [
         .target(

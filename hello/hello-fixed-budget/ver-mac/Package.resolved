@@ -5,6 +5,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Formkunft/swift-libgit2.git",
       "state" : {
+        "branch" : "v1.9.8",
         "revision" : "c39a504be41252536ace7cc8aecf65753921f1e0"
       }
     }

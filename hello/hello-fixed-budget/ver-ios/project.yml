@@ -4,8 +4,7 @@ options:
 packages:
     swift-libgit2:
         url: https://github.com/Formkunft/swift-libgit2.git
-        # Pin v1.9.8 by revision because the package uses unsafe compiler flags
-        revision: c39a504be41252536ace7cc8aecf65753921f1e0
+        exactVersion: 1.9.8
 targets:
     umbri:
         type: library.static
