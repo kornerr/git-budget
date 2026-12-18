@@ -8,6 +8,6 @@ build
 .kotlin
 ignore.*
 local.properties
-/hello/hello-fixed-budget/ver-mac/Package.resolved
+Package.resolved
 .swiftpm
 *.xcodeproj
