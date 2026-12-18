@@ -4,7 +4,8 @@ options:
 packages:
     swift-libgit2:
         url: https://github.com/Formkunft/swift-libgit2.git
-        exactVersion: 1.9.8
+        # SwiftPM rejects the package's unsafe flags with an exact version requirement
+        revision: v1.9.8
 targets:
     umbri:
         type: library.static

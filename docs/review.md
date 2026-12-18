@@ -5928,13 +5928,18 @@ Keep the Swift app dependent on `umbri`. See R152.
 
 **Review check**
 
-Compare the release tags in both manifests when changing the dependency.
-Keep Fixed Budget's generated `Package.resolved` files local. For v1.9.8,
-XcodeGen uses `exactVersion: 1.9.8`. The macOS manifest uses
-`revision: "v1.9.8"` because SwiftPM rejected the version requirement
-with this package's unsafe flags. Retain the reason next to the pin.
-Verify dependency changes with a macOS release build and iOS builds
-for both simulator and device. Record runtime checks separately (R131).
+Specify the same Git tag as a revision in both manifests. For v1.9.8,
+use `revision: v1.9.8` in XcodeGen and `revision: "v1.9.8"` in SwiftPM.
+An exact version requirement can cause Xcode or SwiftPM to reject
+`Clibgit2` because its C target uses unsafe flags. Keep the reason next
+to each pin and keep generated `Package.resolved` files local.
+
+Regenerate the Xcode project and verify a fresh package resolution.
+When changing the requirement for the same commit, clean the build folder
+before rebuilding. Xcode 27.2 reused the previous unsafe flags decision
+even after resolving the new requirement. Check the tag and commit, then
+build macOS, iOS Simulator, and iOS device in Release. Record runtime
+checks separately (R131).
 
 **Evidence** Git Budget `b37dc22` `b46b652` ·
 [macOS manifest](../hello/hello-fixed-budget/ver-mac/Package.swift) ·
