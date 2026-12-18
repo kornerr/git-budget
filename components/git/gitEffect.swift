@@ -1,11 +1,5 @@
 import Foundation
 
-#if os(iOS)
-    import UIKit
-#elseif os(macOS)
-    import AppKit
-#endif
-
 func gitAppendLogLine(
     _ dstDir: String,
     _ keyResult: String
@@ -36,40 +30,6 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
-func gitOpenLocalRepoDir(
-    _ dstDir: String,
-    _ keyResult: String
-) {
-    #if os(macOS)
-        let ok = NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dstDir)
-        gitSet(keyResult, ok)
-    #endif
-}
-
-func gitReportError(_ error: String) {
-    #if os(iOS)
-        Task { @MainActor in
-            let scene = UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .first { $0.activationState == .foregroundActive }
-            let alert = UIAlertController(title: "Git error", message: error, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default))
-            scene?.keyWindow?.rootViewController?.present(alert, animated: true)
-        }
-    #elseif os(macOS)
-        Task { @MainActor in
-            let report = NSError(
-                domain: GIT_APP_DIR,
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: error]
-            )
-            _ = NSApplication.shared.presentError(report)
-        }
-    #else
-        otherPrintStderr("ИГР Git error: \(error)")
-    #endif
-}
-
 func gitResolveDstDir() {
     let urls =
         FileManager.default.urls(
@@ -80,10 +40,4 @@ func gitResolveDstDir() {
         .appendingPathComponent(GIT_APP_DIR, isDirectory: true)
         .appendingPathComponent(GIT_REPO, isDirectory: true)
     gitSet(F.dstDir, url?.path ?? "")
-}
-
-func gitSetup() {
-    #if os(macOS) || os(iOS)
-        gitbriSet(umbri.F.didSetup, dialectValueBool(true))
-    #endif
 }
