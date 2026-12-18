@@ -194,7 +194,7 @@ GitComponent:
                     c.recentField == F.didAppendLogLine &&
                     !c.didAppendLogLine
                 then:
-                    c.error = "Could not append to \(c.fileName) in the local checkout"
+                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
             5. Upon opening the local repository directory failing:
                 if:
                     c.recentField == F.didOpenLocalRepoDir &&
@@ -309,6 +309,7 @@ HFBComponent:
     type: component
     oneliners:
         - didClickAddLine: gitSet(F.willAppendLogLine, true)
+        - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
         - didClickCommit: gitSet(F.willCommit, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)

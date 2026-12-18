@@ -1,6 +1,8 @@
 import Foundation
 
-#if os(macOS)
+#if os(iOS)
+    import UIKit
+#elseif os(macOS)
     import AppKit
 #endif
 
@@ -45,7 +47,16 @@ func gitOpenLocalRepoDir(
 }
 
 func gitReportError(_ error: String) {
-    #if os(macOS)
+    #if os(iOS)
+        Task { @MainActor in
+            let scene = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .first { $0.activationState == .foregroundActive }
+            let alert = UIAlertController(title: "Git error", message: error, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            scene?.keyWindow?.rootViewController?.present(alert, animated: true)
+        }
+    #elseif os(macOS)
         Task { @MainActor in
             let report = NSError(
                 domain: GIT_APP_DIR,

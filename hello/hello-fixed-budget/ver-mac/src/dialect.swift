@@ -952,7 +952,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         c.recentField == F.didAppendLogLine &&
         !c.didAppendLogLine
     {
-        c.error = "Could not append to \(c.fileName) in the local checkout"
+        c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
         c.recentField = F.error
         return c
     }
@@ -1423,6 +1423,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hfbRegisterEffects(_ ctrl: DialectController) {
     let _: HFBContext? = registerOneliners(ctrl, [
         F.didClickAddLine, { (c: HFBContext) in gitSet(F.willAppendLogLine, true) },
+        F.didClickCommit, { (c: HFBContext) in gitSet(F.fileName, GIT_LOG_FILE) },
         F.didClickCommit, { (c: HFBContext) in gitSet(F.willCommit, true) },
         F.didClickOpenLocalRepoDir, { (c: HFBContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HFBContext) in gitSet(F.willPush, true) },
