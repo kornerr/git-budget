@@ -22,10 +22,7 @@ struct HFBView: View {
                 vm.sidebarItems.indices,
                 id: \.self,
                 selection: Binding<Int?>(
-                    get: {
-                        let id = vm.selectedSidebarItemId
-                        return id == HFB_SIDEBAR_NONE ? nil : id
-                    },
+                    get: { vm.selectedSidebarItemId },
                     set: { hfbSet(F.inputSidebarItemId, $0 ?? HFB_SIDEBAR_NONE) }
                 )
             ) { id in
