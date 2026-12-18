@@ -22,8 +22,8 @@ struct HFBView: View {
                 vm.sidebarItems.indices,
                 id: \.self,
                 selection: Binding<Int?>(
-                    get: { vm.selectedSidebarItemId },
-                    set: { hfbSet(F.inputSidebarItemId, $0 ?? HFB_SIDEBAR_NONE) }
+                    get: { hfbIdToNone(vm.selectedSidebarItemId) },
+                    set: { hfbSet(F.inputSidebarItemId, hfbNoneToId($0)) }
                 )
             ) { id in
                 Text(vm.sidebarItems[id])
