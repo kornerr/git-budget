@@ -6,5 +6,4 @@ TARGET=hello-fixed-budget
 
 STEP=0
 source "$T/generateDialect" "$TARGET"
-bash "$T/buildLibgit2IOS" "$TARGET"
 source "$T/prepareIOS" "$TARGET"
