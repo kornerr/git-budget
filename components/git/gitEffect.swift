@@ -2,7 +2,6 @@ import Foundation
 
 #if os(macOS)
     import AppKit
-    @_exported import umbri
 #endif
 
 func gitAppendLogLine(
@@ -73,7 +72,7 @@ func gitResolveDstDir() {
 }
 
 func gitSetup() {
-    #if os(macOS)
+    #if os(macOS) || os(iOS)
         gitbriSet(umbri.F.didSetup, dialectValueBool(true))
     #endif
 }

@@ -1,7 +1,33 @@
 name: hello-fixed-budget
 options:
     bundleIdPrefix: org.gitjs
+packages:
+    swift-libgit2:
+        url: https://github.com/Formkunft/swift-libgit2.git
+        # SwiftPM rejects the package's unsafe flags with an exact version requirement
+        revision: v1.9.8
 targets:
+    umbri:
+        type: library.static
+        platform: iOS
+        deploymentTarget: "16.0"
+        sources:
+            - path: c/umbri/umbri.c
+        dependencies:
+            - package: swift-libgit2
+              product: Clibgit2
+              link: true
+        settings:
+            base:
+                DEFINES_MODULE: YES
+                MODULEMAP_FILE: $(SRCROOT)/c/umbri/module.modulemap
+                HEADER_SEARCH_PATHS:
+                    - $(inherited)
+                    - $(SRCROOT)/c/umbri
+                    - $(SRCROOT)/c/diabri
+                    - $(SRCROOT)/c/gitbri
+                    - $(SRCROOT)/c/other
+                GCC_C_LANGUAGE_STANDARD: c99
     hello-fixed-budget:
         type: application
         platform: iOS
@@ -9,7 +35,17 @@ targets:
         sources:
             - path: Assets.xcassets
             - path: src
+        dependencies:
+            - target: umbri
+            - sdk: CoreFoundation.framework
+            - sdk: Security.framework
         settings:
             base:
                 INFOPLIST_FILE: Info.plist
                 PRODUCT_BUNDLE_IDENTIFIER: org.gitjs.hello-fixed-budget
+                SWIFT_INCLUDE_PATHS: $(SRCROOT)/c/umbri
+                HEADER_SEARCH_PATHS:
+                    - $(SRCROOT)/c/umbri
+                    - $(SRCROOT)/c/diabri
+                    - $(SRCROOT)/c/gitbri
+                    - $(SRCROOT)/c/other

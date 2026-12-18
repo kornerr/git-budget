@@ -22,8 +22,8 @@ struct HFBView: View {
                 vm.sidebarItems.indices,
                 id: \.self,
                 selection: Binding<Int?>(
-                    get: { vm.selectedSidebarItemId },
-                    set: { hfbSet(F.inputSidebarItemId, $0 ?? 0) }
+                    get: { hfbIdToNone(vm.selectedSidebarItemId) },
+                    set: { hfbSet(F.inputSidebarItemId, hfbNoneToId($0)) }
                 )
             ) { id in
                 Text(vm.sidebarItems[id])
@@ -36,7 +36,7 @@ struct HFBView: View {
                 else if vm.selectedSidebarItemId == 1 {
                     HFBPushView(vm)
                 }
-                else {
+                else if vm.selectedSidebarItemId == 2 {
                     HFBRepositoryView(vm)
                 }
             }

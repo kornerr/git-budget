@@ -8,5 +8,6 @@ build
 .kotlin
 ignore.*
 local.properties
+Package.resolved
 .swiftpm
 *.xcodeproj
