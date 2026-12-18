@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 176 rules and decisions from the sibling `mj` project and
+This guide records 180 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -49,7 +49,8 @@ change or verification.
 - [Build, dependency and packaging conventions](#build-dependency-and-packaging-conventions) (R117–R129)
 - [Review requirements and pre-import decisions](#review-requirements-and-pre-import-decisions) (R130–R147)
 - [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R171)
-- [Fixed budget](#fixed-budget) (R172–R176)
+- [Fixed budget](#fixed-budget) (R172–R178)
+- [Apple build configuration](#apple-build-configuration) (R179–R180)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -244,7 +245,10 @@ Sort free functions in each component's Fun file alphabetically by function name
 
 **Review check and exceptions**
 
-Separate from Aux sorting and class member sorting.
+Check Fun files independently of Aux files and class members. After a
+rename, compare the new name with both neighbors. For example, in
+`fbFun.swift` the order is `fbParseSpents`, `fbSpentBefore`, `fbSpentsMap`,
+`fbString`, `fbSummary`. See R055–R057 for the corresponding schema checks.
 
 **Example** (Git snapshots · selected matching lines `30ab07e` · `components/hcm/hcmFun.swift`)
 
@@ -1734,12 +1738,14 @@ General Fun helpers are pure free calculations on built-ins and arrays, without 
 
 Preserve the HST historical placement rather than forcing an automatic relocation. The narrower HCM rule overrides a blanket user-type ban for that component.
 
-In Git Budget, keep calendar access in `fbAux.swift`, calculations and
-summary formatting in `fbFun.swift`, and preference I/O in `fbEffect.swift`.
+In Git Budget, keep calendar access in `fbAux.swift`, pure parsing,
+calculations and summary assembly in `fbFun.swift`, and line formatting
+in `fbLine.swift`. Keep file and preference I/O in `fbEffect.swift`.
+Pure FB helpers can use generated value types such as `FBSpent`.
 The Git sample has one specific exception. `gitLogEntry()` in `gitFun.swift`
 owns the entire timestamp and UUID format, including reading the clock and
 generating the UUID. File I/O and result dispatch stay in `gitEffect.swift`.
-See R171–R175 and Git Budget `1c7b72b` and `3a232d3`.
+See R171–R178 and Git Budget `1c7b72b` and `3a232d3`.
 
 **Example** (Representative file roles · HCM exception)
 
@@ -2724,6 +2730,12 @@ When one toolkit lacks an equivalent modifier, add CUI with the same call syntax
 **Review check and exceptions**
 
 No-op suitability requires review. Examples include accessibilityHidden and controlSize on Linux.
+
+Preserve both states of a switchable modifier. For example,
+[`cuiTextSelection(_ isEnabled: Bool)`](../components/cui/cuiTextSelection.swift)
+maps `true` and `false` to enabled and disabled selection on Apple platforms.
+The current SwiftCrossUI adapter returns `self`. Keep the OS conditionals
+inside CUI and the same call in each shared view. See R172.
 
 **Example** (Git diff `c4146bb` · `components/hcm/mac/view/HCMView.swift`)
 
@@ -5104,27 +5116,29 @@ and [context copy](../../dialect/hello/hello-cdk/ver-mac/src/dialect.h#L203).
 
 **Scoped · Config**
 
-Expose the C bridge to the macOS Swift target as one module named
-`umbri`. Keep the reusable headers in `components/diabri` and
-`components/gitbri`. In `ver-mac/src`, use separate sibling directories
-with relative file symlinks to their owners. Use `umbri.h` as the
-umbrella header and `umbri.c` as the single C compilation entry.
+Expose the C bridge to Swift as one module named `umbri`. Keep the reusable
+headers in `components/diabri` and `components/gitbri`. Link files from
+their owners into sibling directories under `ver-mac/src` and, for Fixed
+Budget on iOS, `ver-ios/c`. Use `umbri.h` as the umbrella header and
+`umbri.c` as the single C compilation entry.
 
 **Review check and exceptions**
 
-Check the manifest's source list, `publicHeadersPath`, and both sets of
-header search paths. C `headerSearchPath` serves the C target. The Swift
-consumer supplies Clang importer search paths for bare quoted includes
-such as `"DialectContext.h"`. Confirm that `import umbri` resolves both
-sets of declarations. Keep libgit2 linkage in the C target and use
-`LIBGIT2_PREFIX` for a custom installation. See R045, R046, and R131.
+Check both the C compiler and Swift importer search paths for bare quoted
+includes such as `"DialectContext.h"`. On macOS, check `publicHeadersPath`
+and the C source list. On iOS, check the static target's `DEFINES_MODULE`
+and `MODULEMAP_FILE`, the [module map](../hello/hello-fixed-budget/ver-ios/c/umbri/module.modulemap)
+exposing `umbri.h`, and the app's `SWIFT_INCLUDE_PATHS`.
 
-The macOS executable currently uses `@_exported import umbri` in
-`gitEffect.swift` to make the C declarations visible to generated Swift.
-Regenerate after editing the oneliners and build the actual Swift importer.
+Keep the Apple-only `@_exported import umbri` at the Git component root in
+[`git.swift`](../components/git/git.swift). Build the generated Swift
+oneliners that use `umbri.F` to verify visibility. Keep libgit2 calls in C.
+The macOS Clone and Push samples support `LIBGIT2_PREFIX` for a custom
+installation. Fixed Budget uses the package in R180. See R045, R046,
+and R131.
 
 **Evidence** Git Budget `6bf6815` `b0f0ae0` `f4b50ce` `de5ffaa` `9639268`
-· Chat · Umbrella ownership, quoted includes, and direct bridge oneliners.
+`2cf64df` `b37dc22` · Umbrella ownership, quoted includes, and direct bridge oneliners.
 
 ### R153 Git component startup and teardown
 
@@ -5704,8 +5718,16 @@ Reuse the settings sections and rows. Apply bold type to editable budget
 values in `FBView`. Check that labels and Repository values retain their
 regular weight. Show the read-only `vm.summary` in its own section with
 vertical padding between Reported and the single Week budget row.
+Apply `.cuiTextSelection(true)` to the summary. Check that the user can
+select and copy the formatted lines without editing them. See R078.
 
-**Evidence** Git Budget `c1177c9` `3a232d3` ·
+On macOS and iOS, verify that `HFBAppImpl` sets up FB, HFB, then Git.
+HFB creates the bridge and registers result callbacks before publishing
+`didSetup`, so restored settings can reach C. Check that the delegate's
+termination hook calls `impl.teardown()` and reaches `umbriTeardown()`
+through HFB. See R152 and R153.
+
+**Evidence** Git Budget `c1177c9` `3a232d3` `6759356` `2cf64df` ·
 [App composition](../hello/hello-fixed-budget/ver-mac/src/HFBApp.swift) ·
 [Budget view](../components/fb/mac/view/FBView.swift)
 
@@ -5723,18 +5745,18 @@ decimal separator, through every recalculation.
 
 The current Fixed Budget page stores and restores only the weekly budget
 through `FB_STORAGE_WEEK_BUDGET` and `loadedWeekBudget`. The
-`weekBudget` should handles loaded and typed values in separate branches.
+should for `weekBudget` handles loaded and typed values in separate branches.
 Save the original text only on `inputWeekBudget`. Check that restoring a
-preference causes no write and clearing it survives relaunch. Keep
-`inputSpentBefore` as the editable prior-spending amount. Do not derive it
-through an extra `fbSpentBefore` calculation. One VM value per displayed
-input is sufficient. See R158 and R168.
+preference causes no write and clearing it survives relaunch. The Reported
+section accepts the day and that day's spending. Derive accumulated spending
+from history through `fbSpentBefore`. Keep it out of the editable fields
+and VM. See R158, R168, and R178.
 
 Try `15566,75` and `15566.75` under a Russian locale. Both must yield the
 same number. Check `1 234,56 ₽`, a negative amount, and an empty field.
 Unparseable text contributes zero while the entered text remains visible.
 
-**Evidence** Git Budget `3a232d3` `f702143` ·
+**Evidence** Git Budget `3a232d3` `f702143` `6759356` ·
 [Budget preferences](../components/fb/fbEffect.swift) ·
 [Budget schema](../hello/hello-fixed-budget/dialect.yml)
 
@@ -5748,7 +5770,9 @@ re-export. On launch, put yesterday's date in `reportedDayMonth`. Build
 `SummaryIn` only when that text is valid, then derive its timestamp and
 weekday from the accepted date. While an edit is partial or invalid, retain
 the last `SummaryIn` so numeric edits can still refresh the summary for
-the last valid date.
+the last valid date. Test a history refresh during an invalid edit too.
+The `weekBudget`, `inputSpent`, and `spents` triggers can each rebuild
+`SummaryIn` independently of a date edit.
 
 **Review check**
 
@@ -5772,29 +5796,31 @@ accepted timestamp context field when `SummaryIn` owns the valid timestamp.
 
 **Scoped · Runtime**
 
-Build `SummaryIn` from the valid reported date and the current editable
-amounts when any of those inputs changes. The single `summary` should
-formats its date and workday lines from that struct and publishes the
-result through one VM oneliner. Check that later amount edits use the
-preserved valid date. See R060, R064, and R168.
+Build `SummaryIn` from the reported date, spending, weekly budget, and
+the reported week's history. Refresh it on a valid date change, amount
+edit, budget restoration, or history update. The should for `summary`
+formats the lines and one VM oneliner publishes the result. See R060, R064,
+R168, R174, and R178.
 
 **Review check**
 
-With a weekly budget of 1,000, spent-before of 300, and spending of 75,
-check all seven weekdays against the current workday line.
+Use half the weekly budget Monday through Friday and the full budget on
+Saturday and Sunday. Subtract the history total and the entered spending
+once each. Divide the balance by the same budget used for that day.
+On weekends this carries forward both unused weekday money and overdraft.
 
-| Reported day | Balance calculation | Expected workday line |
-| --- | --- | --- |
-| Monday through Friday | Half budget minus spent-before and spending | `Будни: 75.00 / 125.00 25%` |
-| Saturday and Sunday | Full budget minus spent-before and spending | `Будни: 625.00 63%` |
+With a weekly budget of 1,000 and entered spending of 75, check the
+following lines after the date. Display amounts with two decimals and
+percentages with no decimals. The current formatter rounds 62.5 to 62
+and 32.5 to 32.
 
-Use half the weekly budget as the target Monday through Friday. Use the
-full weekly budget Saturday and Sunday. Divide the balance by that same
-target budget for the percentage. Preserve the current direct arithmetic
-and formatting behavior. Change spending on Monday to verify its displayed
-value updates even when the balance is independent of spending.
+| Reported day | History total | Workday line | Weekend line |
+| --- | ---: | --- | --- |
+| Friday | 300 | `Будни: 75.00 / 125.00 25%` | Omitted |
+| Saturday | 300 | `Будни: 625.00 62%` | `Выходные: 75.00 / 625.00 62%` |
+| Sunday | 600 | `Будни: 325.00 32%` | `Выходные: 75.00 / 325.00 32%` |
 
-**Evidence** Git Budget `f702143` ·
+**Evidence** Git Budget `f702143` `5fe732d` `6759356` ·
 [Calculations](../components/fb/fbFun.swift) ·
 [Weekdays and templates](../components/fb/fbConst.swift)
 
@@ -5802,21 +5828,116 @@ value updates even when the balance is independent of spending.
 
 **Scoped · Review**
 
-In Fixed Budget, keep summary-line formatting in `fbLine.swift`. Keep
-calculation helpers in `fbFun.swift` independently callable. A line
-formatter may compose those helpers. Preserve each helper's existing
-arguments, and pass the needed values from the input struct as individual
-arguments, such as `i.spentBefore`.
+Keep `fbLine*` formatters in `fbLine.swift`. Each takes `SummaryIn` and
+composes independently callable calculations from `fbFun.swift`. Pass
+individual inputs such as `i.spents` to those calculations. Preserve the
+leaf functions' argument lists. See R050 and R175.
 
 **Review check**
 
-Keep formatting and its calls to calculations in `fbLine.swift`. Check
-that a refactor does not change calculation helper signatures to accept
-the whole `SummaryIn` struct when the caller can pass the required fields.
-See R050 and R175.
+Keep the `fbSummary` parameters and the positional arguments in
+`dialect.yml` alphabetical (`lineDayMonth`, `lineWeekend`, `lineWorkday`).
+Check rendered order separately. Show the date, a blank line, the workday
+line, then the weekend line. `fbLineWeekend` returns `""` Monday through
+Friday. Skip empty lines from optional formatters without adding a
+separator or placeholder.
 
-**Evidence** Git Budget `d2da5fa` `b960776` `2e19384` ·
-[Line formatting](../components/fb/fbLine.swift)
+**Evidence** Git Budget `e09ef66` `5fe732d` `6759356` ·
+[Line formatting](../components/fb/fbLine.swift) ·
+[Summary assembly](../components/fb/fbFun.swift)
+
+### R177 Sync completion and spending history
+
+**Scoped · Runtime**
+
+In Fixed Budget, derive Git's `didSync` in one should with separate
+`resultClone` and `resultPull` branches. Each branch compares its own
+result with zero. Forward the resulting Boolean to FB through one
+oneliner. Keep Git responsible for the operation result and FB responsible
+for reading its own history. See R162 and R168.
+
+**Review check**
+
+Exercise success and failure for both operations. Verify that FB receives
+`true` for success and `false` for failure. Check the history read
+separately. The current `didSync` oneliner calls `fbLoadSpents(c.fileName)`
+on either result, so a failed Sync can reload the local file.
+
+FB sets `fileName` from `FB_FILE` on launch. Read `fb.log` from the shared
+checkout in `fbEffect.swift` using `otherReadFile`. Trace `loadedSpents`
+through `spents`, `summaryIn`, and `summary`. Verify that a second Sync
+refreshes the displayed amounts without another edit.
+
+**Evidence** Git Budget `5fe732d` `6759356` ·
+[Sync and FB transitions](../hello/hello-fixed-budget/dialect.yml) ·
+[History loading](../components/fb/fbEffect.swift)
+
+### R178 Spending records and the reported week
+
+**Scoped · Review**
+
+Parse `DA ` dates and `SP ` amounts into an ordered `[FBSpent]` in
+`fbParseSpents`. Build the date dictionary in `fbSpentsMap`. The last
+record for a repeated date wins. Use `item` and `items` for local records
+and collections in these helpers. Keep the Dialect names `loadedSpents`
+and `spents` distinct. See R006 and R055–R057.
+
+**Review check**
+
+Keep the `fbWeekSpents` call on one line in `dialect.yml`. Use the reported
+timestamp and weekday to select calendar dates from the reported day
+back through Monday, inclusive. Look up zero-padded `yyyy-MM-dd` keys.
+Skip missing dates and sum only the selected values in `fbSpentBefore`.
+
+For a report on Friday 1 January 2027, include 28 December 2026 through
+1 January 2027. Exclude the preceding Sunday and following Saturday.
+On Monday only that Monday is eligible. Check a record on the reported
+day explicitly, since the current calculation also deducts the entered
+amount. See R174 and R175.
+
+**Evidence** Git Budget `5fe732d` `6759356` ·
+[Parsing and totals](../components/fb/fbFun.swift) ·
+[Week selection](../components/fb/fbAux.swift)
+
+## Apple build configuration
+
+### R179 SDK framework order
+
+**Active · Auto**
+
+Sort SDK dependencies alphabetically by framework name within each
+target's SDK group. Keep target and package dependencies in their own
+groups. Apply the same order to SwiftPM `.linkedFramework` entries.
+
+**Review check**
+
+Compare the source manifests. In Fixed Budget, `CoreFoundation.framework`
+precedes `Security.framework` in XcodeGen, matching the macOS linker
+settings. Preserve any documented linker ordering dependency.
+
+**Evidence** [iOS project](../hello/hello-fixed-budget/ver-ios/project.yml) ·
+[macOS package](../hello/hello-fixed-budget/ver-mac/Package.swift)
+
+### R180 Fixed Budget libgit2 dependency on Apple platforms
+
+**Scoped · Config**
+
+Use the same tagged release of `Formkunft/swift-libgit2` for Fixed Budget
+on macOS and iOS. Attach its `Clibgit2` product to the `umbri` C target.
+Keep the Swift app dependent on `umbri`. See R152.
+
+**Review check**
+
+Compare the resolved commits when changing the dependency. For v1.9.8,
+XcodeGen uses `exactVersion: 1.9.8`. The macOS manifest uses
+`revision: "v1.9.8"` because SwiftPM rejected the version requirement
+with this package's unsafe flags. Retain the reason next to the pin.
+Verify dependency changes with a macOS release build and iOS builds
+for both simulator and device. Record runtime checks separately (R131).
+
+**Evidence** Git Budget `b37dc22` `b46b652` ·
+[macOS resolution](../hello/hello-fixed-budget/ver-mac/Package.resolved) ·
+[iOS configuration](../hello/hello-fixed-budget/ver-ios/project.yml)
 
 ## Git Budget macOS clone verification record
 
@@ -5841,9 +5962,8 @@ destination that could be traversed but could not be listed produced
 neither a clone result nor an error (R162). A deliberately delayed
 HTTPS clone held the main-thread Sync call for 1.42 seconds (R131).
 
-Native verification focuses on macOS. The shared generated Swift calls
-`umbri` directly. iOS and Windows still need an `umbri` implementation or
-platform-specific wiring before native verification can resume.
+At the time of this Clone review, only macOS had the required `umbri`
+wiring. For the later Fixed Budget iOS target, see R152 and R180.
 
 ## Git Budget Windows verification record
 

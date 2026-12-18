@@ -36,8 +36,8 @@ targets:
             - path: src
         dependencies:
             - target: umbri
-            - sdk: Security.framework
             - sdk: CoreFoundation.framework
+            - sdk: Security.framework
         settings:
             base:
                 INFOPLIST_FILE: Info.plist
