@@ -47,6 +47,7 @@ struct HFBRepositoryView: View {
                         set: { hfbSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiTextInputAutocapitalization(false)
             }
             Divider()
             HFBSettingsRow("Password") {

@@ -47,6 +47,7 @@ struct HGPRepositoryView: View {
                         set: { hgpSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiTextInputAutocapitalization(false)
             }
             Divider()
             HGPSettingsRow("Password") {
