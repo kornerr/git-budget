@@ -4,10 +4,6 @@ import Foundation
     import AppKit
 #endif
 
-#if os(macOS) || os(iOS)
-    @_exported import umbri
-#endif
-
 func gitAppendLogLine(
     _ dstDir: String,
     _ keyResult: String
