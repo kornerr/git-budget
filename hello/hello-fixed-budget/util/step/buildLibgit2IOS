@@ -1,0 +1,42 @@
+#!/bin/bash -e
+
+set -e
+
+TARGET_DIR=$(cd "$(dirname "$0")/../.." && pwd -P)
+BUILD_DIR="$TARGET_DIR/ver-ios/.build/libgit2"
+SOURCE_DIR="$BUILD_DIR/source"
+VERSION=49e408b3208bc3093757a1c2db938d3590f3f412
+FRAMEWORK="$BUILD_DIR/libgit2.xcframework"
+
+if [ -f "$FRAMEWORK/Info.plist" ] && [ -f "$BUILD_DIR/version" ] && [ "$(cat "$BUILD_DIR/version")" = "$VERSION" ]; then
+    exit 0
+fi
+
+mkdir -p "$BUILD_DIR"
+if [ ! -d "$SOURCE_DIR/.git" ]; then
+    git clone --depth 1 --branch v1.9.7 https://github.com/libgit2/libgit2.git "$SOURCE_DIR"
+fi
+git -C "$SOURCE_DIR" checkout --detach "$VERSION"
+
+for SDK in iphoneos iphonesimulator; do
+    ARCHS=arm64
+    if [ "$SDK" = iphonesimulator ]; then
+        ARCHS='arm64;x86_64'
+    fi
+    cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/$SDK-build" -G Xcode \
+        -DCMAKE_SYSTEM_NAME=iOS \
+        -DCMAKE_OSX_SYSROOT="$SDK" \
+        -DCMAKE_OSX_ARCHITECTURES="$ARCHS" \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+        -DCMAKE_INSTALL_PREFIX="$BUILD_DIR/$SDK" \
+        -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF -DBUILD_CLI=OFF \
+        -DUSE_HTTPS=SecureTransport -DUSE_SSH=OFF -DUSE_ICONV=OFF -DUSE_NTLMCLIENT=OFF
+    cmake --build "$BUILD_DIR/$SDK-build" --config Release --target install
+done
+
+rm -rf "$FRAMEWORK"
+xcodebuild -create-xcframework \
+    -library "$BUILD_DIR/iphoneos/lib/libgit2.a" -headers "$BUILD_DIR/iphoneos/include" \
+    -library "$BUILD_DIR/iphonesimulator/lib/libgit2.a" -headers "$BUILD_DIR/iphonesimulator/include" \
+    -output "$FRAMEWORK"
+echo "$VERSION" > "$BUILD_DIR/version"

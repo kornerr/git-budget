@@ -1,4 +1,4 @@
-#if os(macOS)
+#if os(macOS) || os(iOS)
     import umbri
 #endif
 
@@ -13,7 +13,7 @@ class HFBComponent {
     }
 
     func setup() {
-        #if os(macOS)
+        #if os(macOS) || os(iOS)
             umbriSetup()
             umbriSetupGitbriFieldCallback(umbri.F.resultClone) { c in
                 let result = gitbriContextField(c, umbri.F.resultClone)
@@ -36,7 +36,7 @@ class HFBComponent {
     }
 
     func teardown() {
-        #if os(macOS)
+        #if os(macOS) || os(iOS)
             umbriTeardown()
         #endif
     }

@@ -2,6 +2,9 @@ import Foundation
 
 #if os(macOS)
     import AppKit
+#endif
+
+#if os(macOS) || os(iOS)
     @_exported import umbri
 #endif
 
@@ -73,7 +76,7 @@ func gitResolveDstDir() {
 }
 
 func gitSetup() {
-    #if os(macOS)
+    #if os(macOS) || os(iOS)
         gitbriSet(umbri.F.didSetup, dialectValueBool(true))
     #endif
 }

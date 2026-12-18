@@ -13,4 +13,8 @@ final class HFBAppDelegate:
         impl.setup()
         return true
     }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        impl.teardown()
+    }
 }
