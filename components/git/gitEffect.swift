@@ -41,3 +41,7 @@ func gitResolveDstDir() {
         .appendingPathComponent(GIT_REPO, isDirectory: true)
     gitSet(F.dstDir, url?.path ?? "")
 }
+
+func gitSetup() {
+    gitbriSet(umbri.F.didSetup, dialectValueBool(true))
+}

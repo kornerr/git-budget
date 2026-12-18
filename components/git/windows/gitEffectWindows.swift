@@ -7,6 +7,3 @@ func gitOpenLocalRepoDir(
 func gitReportError(_ error: String) {
     otherPrintStderr("ИГР Git error: \(error)")
 }
-
-func gitSetup() {
-}
