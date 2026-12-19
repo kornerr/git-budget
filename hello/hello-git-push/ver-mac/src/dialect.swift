@@ -124,7 +124,6 @@ public struct F {
     public static let didClickCommit = "didClickCommit"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
-    public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
@@ -165,6 +164,7 @@ public struct F {
     public static let willPull = "willPull"
     public static let willPush = "willPush"
     public static let willResolveDstDir = "willResolveDstDir"
+    public static let willSaveRepositorySettings = "willSaveRepositorySettings"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
 
@@ -401,7 +401,6 @@ public struct HGPContext: DialectContext {
     public var didClickCommit = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
-    public var didClickSave = Bool()
     public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -421,6 +420,7 @@ public struct HGPContext: DialectContext {
     public var skipCertValidation = Bool()
     public var username = String()
     public var willLoadRepoDetails = Bool()
+    public var willSaveRepositorySettings = Bool()
 
     public var recentField = ""
 
@@ -436,9 +436,6 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "didClickPush") {
             return didClickPush as! T
-        }
-        else if (name == "didClickSave") {
-            return didClickSave as! T
         }
         else if (name == "didClickSync") {
             return didClickSync as! T
@@ -497,6 +494,9 @@ public struct HGPContext: DialectContext {
         else if (name == "willLoadRepoDetails") {
             return willLoadRepoDetails as! T
         }
+        else if (name == "willSaveRepositorySettings") {
+            return willSaveRepositorySettings as! T
+        }
 
         return "unknown-field-name" as! T
     }
@@ -516,9 +516,6 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "didClickPush") {
             didClickPush = value as! Bool
-        }
-        else if (name == "didClickSave") {
-            didClickSave = value as! Bool
         }
         else if (name == "didClickSync") {
             didClickSync = value as! Bool
@@ -576,6 +573,9 @@ public struct HGPContext: DialectContext {
         }
         else if (name == "willLoadRepoDetails") {
             willLoadRepoDetails = value as! Bool
+        }
+        else if (name == "willSaveRepositorySettings") {
+            willSaveRepositorySettings = value as! Bool
         }
 
     }
@@ -1006,6 +1006,26 @@ func hgpShouldResetWillLoadRepoDetails(_ c: HGPContext) -> HGPContext {
     return c
 }
 
+func hgpShouldResetWillSaveRepositorySettings(_ c: HGPContext) -> HGPContext {
+    var c = c
+
+    /* 1. Upon editing any repository setting */
+    if
+        c.recentField == F.inputPassword ||
+        c.recentField == F.inputRepository ||
+        c.recentField == F.inputSkipCertValidation ||
+        c.recentField == F.inputUsername
+    {
+        c.willSaveRepositorySettings = true
+        c.recentField = F.willSaveRepositorySettings
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -1033,6 +1053,7 @@ func hgpRegisterShoulds(_ ctrl: DialectController) {
         hgpShouldResetSkipCertValidation,
         hgpShouldResetUsername,
         hgpShouldResetWillLoadRepoDetails,
+        hgpShouldResetWillSaveRepositorySettings,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGPContext) }
@@ -1070,7 +1091,6 @@ func hgpRegisterEffects(_ ctrl: DialectController) {
         F.didClickCommit, { (c: HGPContext) in gitSet(F.willCommit, true) },
         F.didClickOpenLocalRepoDir, { (c: HGPContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HGPContext) in gitSet(F.willPush, true) },
-        F.didClickSave, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGPContext) in gitSet(F.willSync, true) },
         F.password, { (c: HGPContext) in HGPVM.shared!.password = c.password },
         F.password, { (c: HGPContext) in gitSet(F.password, c.password) },
@@ -1083,6 +1103,7 @@ func hgpRegisterEffects(_ ctrl: DialectController) {
         F.username, { (c: HGPContext) in HGPVM.shared!.username = c.username },
         F.username, { (c: HGPContext) in gitSet(F.username, c.username) },
         F.willLoadRepoDetails, { (c: HGPContext) in hgpLoadRepoDetails() },
+        F.willSaveRepositorySettings, { (c: HGPContext) in hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
 
     ])
 }

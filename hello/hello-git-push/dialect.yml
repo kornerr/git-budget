@@ -170,7 +170,6 @@ HGPContext:
         didClickCommit: Bool
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
-        didClickSave: Bool
         didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
@@ -190,6 +189,7 @@ HGPContext:
         skipCertValidation: Bool
         username: String
         willLoadRepoDetails: Bool
+        willSaveRepositorySettings: Bool
 
 HGPComponent:
     type: component
@@ -199,7 +199,6 @@ HGPComponent:
         - didClickCommit: gitSet(F.willCommit, true)
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
-        - didClickSave: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
         - password: HGPVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
@@ -212,6 +211,7 @@ HGPComponent:
         - username: HGPVM.shared!.username = c.username
         - username: gitSet(F.username, c.username)
         - willLoadRepoDetails: hgpLoadRepoDetails()
+        - willSaveRepositorySettings: hgpSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -287,3 +287,12 @@ HGPComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.willLoadRepoDetails = true
+        willSaveRepositorySettings:
+            1. Upon editing any repository setting:
+                if:
+                    c.recentField == F.inputPassword ||
+                    c.recentField == F.inputRepository ||
+                    c.recentField == F.inputSkipCertValidation ||
+                    c.recentField == F.inputUsername
+                then:
+                    c.willSaveRepositorySettings = true

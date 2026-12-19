@@ -15,11 +15,6 @@ struct HGCRepositoryView: View {
         VStack(alignment: .leading, spacing: 24) {
             connectionSection
             authenticationSection
-            Button("Save") {
-                hgcSet(F.didClickSave, true)
-            }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         }
             .toolbar(primaryAction: {
                 CUIIconButton("Sync", icon: "SyncIcon") {

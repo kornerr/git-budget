@@ -15,26 +15,15 @@ struct HFBRepositoryView: View {
         VStack(alignment: .leading, spacing: 24) {
             connectionSection
             authenticationSection
-            actions
-        }
-            .frame(maxWidth: 640)
-            .padding(40)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private var actions: some View {
-        HStack {
             #if os(macOS)
                 Button("Open local dir") {
                     hfbSet(F.didClickOpenLocalRepoDir, true)
                 }
             #endif
-            Spacer()
-            Button("Save") {
-                hfbSet(F.didClickSave, true)
-            }
-                .buttonStyle(.borderedProminent)
         }
+            .frame(maxWidth: 640)
+            .padding(40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     private var authenticationSection: some View {

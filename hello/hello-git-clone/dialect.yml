@@ -115,7 +115,6 @@ HGCContext:
         count: Int
         countText: String
         didClickIncrement: Bool
-        didClickSave: Bool
         didClickSync: Bool
         didLaunch: Bool
         didSetup: Bool
@@ -135,12 +134,12 @@ HGCContext:
         skipCertValidation: Bool
         username: String
         willLoadRepoDetails: Bool
+        willSaveRepositorySettings: Bool
 
 HGCComponent:
     type: component
     oneliners:
         - countText: HGCVM.shared!.countText = c.countText
-        - didClickSave: hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
         - didClickSync: gitSet(F.willSync, true)
         - password: HGCVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
@@ -153,6 +152,7 @@ HGCComponent:
         - username: HGCVM.shared!.username = c.username
         - username: gitSet(F.username, c.username)
         - willLoadRepoDetails: hgcLoadRepoDetails()
+        - willSaveRepositorySettings: hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
     shoulds:
         count:
             1. Upon hitting 7:
@@ -251,3 +251,12 @@ HGCComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.willLoadRepoDetails = true
+        willSaveRepositorySettings:
+            1. Upon editing any repository setting:
+                if:
+                    c.recentField == F.inputPassword ||
+                    c.recentField == F.inputRepository ||
+                    c.recentField == F.inputSkipCertValidation ||
+                    c.recentField == F.inputUsername
+                then:
+                    c.willSaveRepositorySettings = true

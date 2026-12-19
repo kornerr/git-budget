@@ -124,7 +124,6 @@ public struct F {
     public static let didClickCommit = "didClickCommit"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
-    public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
@@ -181,6 +180,7 @@ public struct F {
     public static let willPull = "willPull"
     public static let willPush = "willPush"
     public static let willResolveDstDir = "willResolveDstDir"
+    public static let willSaveRepositorySettings = "willSaveRepositorySettings"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
 
@@ -557,7 +557,6 @@ public struct HFBContext: DialectContext {
     public var didClickCommit = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
-    public var didClickSave = Bool()
     public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -577,6 +576,7 @@ public struct HFBContext: DialectContext {
     public var skipCertValidation = Bool()
     public var username = String()
     public var willLoadRepoDetails = Bool()
+    public var willSaveRepositorySettings = Bool()
 
     public var recentField = ""
 
@@ -592,9 +592,6 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "didClickPush") {
             return didClickPush as! T
-        }
-        else if (name == "didClickSave") {
-            return didClickSave as! T
         }
         else if (name == "didClickSync") {
             return didClickSync as! T
@@ -653,6 +650,9 @@ public struct HFBContext: DialectContext {
         else if (name == "willLoadRepoDetails") {
             return willLoadRepoDetails as! T
         }
+        else if (name == "willSaveRepositorySettings") {
+            return willSaveRepositorySettings as! T
+        }
 
         return "unknown-field-name" as! T
     }
@@ -672,9 +672,6 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "didClickPush") {
             didClickPush = value as! Bool
-        }
-        else if (name == "didClickSave") {
-            didClickSave = value as! Bool
         }
         else if (name == "didClickSync") {
             didClickSync = value as! Bool
@@ -732,6 +729,9 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "willLoadRepoDetails") {
             willLoadRepoDetails = value as! Bool
+        }
+        else if (name == "willSaveRepositorySettings") {
+            willSaveRepositorySettings = value as! Bool
         }
 
     }
@@ -1333,6 +1333,26 @@ func hfbShouldResetWillLoadRepoDetails(_ c: HFBContext) -> HFBContext {
     return c
 }
 
+func hfbShouldResetWillSaveRepositorySettings(_ c: HFBContext) -> HFBContext {
+    var c = c
+
+    /* 1. Upon editing any repository setting */
+    if
+        c.recentField == F.inputPassword ||
+        c.recentField == F.inputRepository ||
+        c.recentField == F.inputSkipCertValidation ||
+        c.recentField == F.inputUsername
+    {
+        c.willSaveRepositorySettings = true
+        c.recentField = F.willSaveRepositorySettings
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
@@ -1375,6 +1395,7 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
         hfbShouldResetSkipCertValidation,
         hfbShouldResetUsername,
         hfbShouldResetWillLoadRepoDetails,
+        hfbShouldResetWillSaveRepositorySettings,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HFBContext) }
@@ -1427,7 +1448,6 @@ func hfbRegisterEffects(_ ctrl: DialectController) {
         F.didClickCommit, { (c: HFBContext) in gitSet(F.willCommit, true) },
         F.didClickOpenLocalRepoDir, { (c: HFBContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HFBContext) in gitSet(F.willPush, true) },
-        F.didClickSave, { (c: HFBContext) in hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HFBContext) in gitSet(F.willSync, true) },
         F.password, { (c: HFBContext) in HFBVM.shared!.password = c.password },
         F.password, { (c: HFBContext) in gitSet(F.password, c.password) },
@@ -1440,6 +1460,7 @@ func hfbRegisterEffects(_ ctrl: DialectController) {
         F.username, { (c: HFBContext) in HFBVM.shared!.username = c.username },
         F.username, { (c: HFBContext) in gitSet(F.username, c.username) },
         F.willLoadRepoDetails, { (c: HFBContext) in hfbLoadRepoDetails() },
+        F.willSaveRepositorySettings, { (c: HFBContext) in hfbSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
 
     ])
 }

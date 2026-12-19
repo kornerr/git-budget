@@ -122,7 +122,6 @@ public struct F {
     public static let count = "count"
     public static let countText = "countText"
     public static let didClickIncrement = "didClickIncrement"
-    public static let didClickSave = "didClickSave"
     public static let didClickSync = "didClickSync"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
@@ -153,6 +152,7 @@ public struct F {
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willResolveDstDir = "willResolveDstDir"
+    public static let willSaveRepositorySettings = "willSaveRepositorySettings"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
 
@@ -311,7 +311,6 @@ public struct HGCContext: DialectContext {
     public var count = Int()
     public var countText = String()
     public var didClickIncrement = Bool()
-    public var didClickSave = Bool()
     public var didClickSync = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -331,6 +330,7 @@ public struct HGCContext: DialectContext {
     public var skipCertValidation = Bool()
     public var username = String()
     public var willLoadRepoDetails = Bool()
+    public var willSaveRepositorySettings = Bool()
 
     public var recentField = ""
 
@@ -343,9 +343,6 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didClickIncrement") {
             return didClickIncrement as! T
-        }
-        else if (name == "didClickSave") {
-            return didClickSave as! T
         }
         else if (name == "didClickSync") {
             return didClickSync as! T
@@ -404,6 +401,9 @@ public struct HGCContext: DialectContext {
         else if (name == "willLoadRepoDetails") {
             return willLoadRepoDetails as! T
         }
+        else if (name == "willSaveRepositorySettings") {
+            return willSaveRepositorySettings as! T
+        }
 
         return "unknown-field-name" as! T
     }
@@ -420,9 +420,6 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "didClickIncrement") {
             didClickIncrement = value as! Bool
-        }
-        else if (name == "didClickSave") {
-            didClickSave = value as! Bool
         }
         else if (name == "didClickSync") {
             didClickSync = value as! Bool
@@ -480,6 +477,9 @@ public struct HGCContext: DialectContext {
         }
         else if (name == "willLoadRepoDetails") {
             willLoadRepoDetails = value as! Bool
+        }
+        else if (name == "willSaveRepositorySettings") {
+            willSaveRepositorySettings = value as! Bool
         }
 
     }
@@ -895,6 +895,26 @@ func hgcShouldResetWillLoadRepoDetails(_ c: HGCContext) -> HGCContext {
     return c
 }
 
+func hgcShouldResetWillSaveRepositorySettings(_ c: HGCContext) -> HGCContext {
+    var c = c
+
+    /* 1. Upon editing any repository setting */
+    if
+        c.recentField == F.inputPassword ||
+        c.recentField == F.inputRepository ||
+        c.recentField == F.inputSkipCertValidation ||
+        c.recentField == F.inputUsername
+    {
+        c.willSaveRepositorySettings = true
+        c.recentField = F.willSaveRepositorySettings
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
@@ -923,6 +943,7 @@ func hgcRegisterShoulds(_ ctrl: DialectController) {
         hgcShouldResetSkipCertValidation,
         hgcShouldResetUsername,
         hgcShouldResetWillLoadRepoDetails,
+        hgcShouldResetWillSaveRepositorySettings,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! HGCContext) }
@@ -950,7 +971,6 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 func hgcRegisterEffects(_ ctrl: DialectController) {
     let _: HGCContext? = registerOneliners(ctrl, [
         F.countText, { (c: HGCContext) in HGCVM.shared!.countText = c.countText },
-        F.didClickSave, { (c: HGCContext) in hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
         F.didClickSync, { (c: HGCContext) in gitSet(F.willSync, true) },
         F.password, { (c: HGCContext) in HGCVM.shared!.password = c.password },
         F.password, { (c: HGCContext) in gitSet(F.password, c.password) },
@@ -963,6 +983,7 @@ func hgcRegisterEffects(_ ctrl: DialectController) {
         F.username, { (c: HGCContext) in HGCVM.shared!.username = c.username },
         F.username, { (c: HGCContext) in gitSet(F.username, c.username) },
         F.willLoadRepoDetails, { (c: HGCContext) in hgcLoadRepoDetails() },
+        F.willSaveRepositorySettings, { (c: HGCContext) in hgcSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
 
     ])
 }
