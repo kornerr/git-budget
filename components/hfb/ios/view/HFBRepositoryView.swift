@@ -11,6 +11,11 @@ struct HFBRepositoryView: View {
         Form {
             connectionSection
             authenticationSection
+            Menu("Local repository") {
+                Button("Delete...", role: .destructive) {
+                    hfbSet(F.didClickDeleteLocalRepoDir, true)
+                }
+            }
         }
             .navigationTitle("Repository")
             .navigationBarTitleDisplayMode(.inline)
