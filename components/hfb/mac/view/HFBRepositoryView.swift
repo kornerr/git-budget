@@ -15,7 +15,7 @@ struct HFBRepositoryView: View {
         VStack(alignment: .leading, spacing: 24) {
             connectionSection
             authenticationSection
-            Button("Open local repository") {
+            HFBLocalRepositoryActions {
                 hfbSet(F.didClickOpenLocalRepoDir, true)
             }
         }
