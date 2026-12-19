@@ -15,9 +15,12 @@ struct HFBRepositoryView: View {
         VStack(alignment: .leading, spacing: 24) {
             connectionSection
             authenticationSection
-            HFBLocalRepositoryActions {
-                hfbSet(F.didClickOpenLocalRepoDir, true)
+            Menu("Local repository") {
+                Button("Show in Finder") {
+                    hfbSet(F.didClickOpenLocalRepoDir, true)
+                }
             }
+                .fixedSize()
         }
             .frame(maxWidth: 640)
             .padding(40)
