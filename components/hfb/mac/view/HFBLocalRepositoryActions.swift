@@ -5,7 +5,7 @@ struct HFBLocalRepositoryActions: View {
 
     var body: some View {
         Menu("Local repository") {
-            Button("Open", action: open)
+            Button("Show in Finder", action: open)
         }
             .fixedSize()
     }
