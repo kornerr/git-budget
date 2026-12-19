@@ -282,6 +282,7 @@ HFBContext:
     fields:
         didClickAddLine: Bool
         didClickCommit: Bool
+        didClickDeleteLocalRepoDir: Bool
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
         didClickSync: Bool
@@ -311,6 +312,7 @@ HFBComponent:
         - didClickAddLine: gitSet(F.willAppendLogLine, true)
         - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
         - didClickCommit: gitSet(F.willCommit, true)
+        - didClickDeleteLocalRepoDir: hfbConfirmDeleteLocalRepoDir()
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
         - didClickSync: gitSet(F.willSync, true)

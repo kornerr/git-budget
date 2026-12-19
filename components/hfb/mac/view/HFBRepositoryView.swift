@@ -19,6 +19,9 @@ struct HFBRepositoryView: View {
                 Button("Show in Finder") {
                     hfbSet(F.didClickOpenLocalRepoDir, true)
                 }
+                Button("Delete...") {
+                    hfbSet(F.didClickDeleteLocalRepoDir, true)
+                }
             }
                 .fixedSize()
         }

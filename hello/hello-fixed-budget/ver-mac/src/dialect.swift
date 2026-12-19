@@ -122,6 +122,7 @@ public struct F {
     public static let didAppendLogLine = "didAppendLogLine"
     public static let didClickAddLine = "didClickAddLine"
     public static let didClickCommit = "didClickCommit"
+    public static let didClickDeleteLocalRepoDir = "didClickDeleteLocalRepoDir"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
     public static let didClickSync = "didClickSync"
@@ -555,6 +556,7 @@ public struct GitContext: DialectContext {
 public struct HFBContext: DialectContext {
     public var didClickAddLine = Bool()
     public var didClickCommit = Bool()
+    public var didClickDeleteLocalRepoDir = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
     public var didClickSync = Bool()
@@ -586,6 +588,9 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "didClickCommit") {
             return didClickCommit as! T
+        }
+        else if (name == "didClickDeleteLocalRepoDir") {
+            return didClickDeleteLocalRepoDir as! T
         }
         else if (name == "didClickOpenLocalRepoDir") {
             return didClickOpenLocalRepoDir as! T
@@ -666,6 +671,9 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "didClickCommit") {
             didClickCommit = value as! Bool
+        }
+        else if (name == "didClickDeleteLocalRepoDir") {
+            didClickDeleteLocalRepoDir = value as! Bool
         }
         else if (name == "didClickOpenLocalRepoDir") {
             didClickOpenLocalRepoDir = value as! Bool
@@ -1446,6 +1454,7 @@ func hfbRegisterEffects(_ ctrl: DialectController) {
         F.didClickAddLine, { (c: HFBContext) in gitSet(F.willAppendLogLine, true) },
         F.didClickCommit, { (c: HFBContext) in gitSet(F.fileName, GIT_LOG_FILE) },
         F.didClickCommit, { (c: HFBContext) in gitSet(F.willCommit, true) },
+        F.didClickDeleteLocalRepoDir, { (c: HFBContext) in hfbConfirmDeleteLocalRepoDir() },
         F.didClickOpenLocalRepoDir, { (c: HFBContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HFBContext) in gitSet(F.willPush, true) },
         F.didClickSync, { (c: HFBContext) in gitSet(F.willSync, true) },
