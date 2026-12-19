@@ -6,10 +6,10 @@
 
 struct HFBSettingsSection<Content: View>: View {
     let content: Content
-    let title: String
+    let title: String?
 
     init(
-        _ title: String,
+        _ title: String? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.content = content()
@@ -18,9 +18,11 @@ struct HFBSettingsSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .padding(.leading, 12)
+            if let title {
+                Text(title)
+                    .font(.headline)
+                    .padding(.leading, 12)
+            }
             VStack(spacing: 0) {
                 content
             }

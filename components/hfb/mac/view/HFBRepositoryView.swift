@@ -41,7 +41,7 @@ struct HFBRepositoryView: View {
             Divider()
             HFBSettingsRow("Password") {
                 SecureField(
-                    "Enter password or token",
+                    "Password or token",
                     text: Binding(
                         get: { vm.password },
                         set: { hfbSet(F.inputPassword, $0) }
@@ -52,10 +52,10 @@ struct HFBRepositoryView: View {
     }
 
     private var connectionSection: some View {
-        HFBSettingsSection("Connection") {
-            HFBSettingsRow("URL or local path") {
+        HFBSettingsSection {
+            HFBSettingsRow("Location") {
                 TextField(
-                    "Enter URL or local path",
+                    "URL or local path",
                     text: Binding(
                         get: { vm.repository },
                         set: { hfbSet(F.inputRepository, $0) }
@@ -64,7 +64,7 @@ struct HFBRepositoryView: View {
             }
             Divider()
             CUIToggle(
-                "Do not validate server certificate",
+                "Skip certificate validation",
                 isOn: Binding(
                     get: { vm.skipCertValidation },
                     set: { hfbSet(F.inputSkipCertValidation, $0) }
