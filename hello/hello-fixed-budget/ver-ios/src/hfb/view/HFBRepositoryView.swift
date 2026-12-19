@@ -1,1 +1,1 @@
-../../../../../../components/hfb/mac/view/HFBRepositoryView.swift
+../../../../../../components/hfb/ios/view/HFBRepositoryView.swift
