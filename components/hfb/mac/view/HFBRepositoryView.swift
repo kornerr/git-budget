@@ -15,26 +15,19 @@ struct HFBRepositoryView: View {
         VStack(alignment: .leading, spacing: 24) {
             connectionSection
             authenticationSection
-            actions
+            Menu("Local repository") {
+                Button("Show in Finder") {
+                    hfbSet(F.didClickOpenLocalRepoDir, true)
+                }
+                Button("Delete...") {
+                    hfbSet(F.didClickDeleteLocalRepoDir, true)
+                }
+            }
+                .fixedSize()
         }
             .frame(maxWidth: 640)
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    private var actions: some View {
-        HStack {
-            #if os(macOS)
-                Button("Open local dir") {
-                    hfbSet(F.didClickOpenLocalRepoDir, true)
-                }
-            #endif
-            Spacer()
-            Button("Save") {
-                hfbSet(F.didClickSave, true)
-            }
-                .buttonStyle(.borderedProminent)
-        }
     }
 
     private var authenticationSection: some View {
@@ -47,11 +40,12 @@ struct HFBRepositoryView: View {
                         set: { hfbSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiTextInputAutocapitalization(false)
             }
             Divider()
             HFBSettingsRow("Password") {
                 SecureField(
-                    "Enter password or token",
+                    "Password or token",
                     text: Binding(
                         get: { vm.password },
                         set: { hfbSet(F.inputPassword, $0) }
@@ -62,10 +56,10 @@ struct HFBRepositoryView: View {
     }
 
     private var connectionSection: some View {
-        HFBSettingsSection("Connection") {
-            HFBSettingsRow("URL or local path") {
+        HFBSettingsSection {
+            HFBSettingsRow("Location") {
                 TextField(
-                    "Enter URL or local path",
+                    "URL or local path",
                     text: Binding(
                         get: { vm.repository },
                         set: { hfbSet(F.inputRepository, $0) }
@@ -74,7 +68,7 @@ struct HFBRepositoryView: View {
             }
             Divider()
             CUIToggle(
-                "Do not validate server certificate",
+                "Skip certificate validation",
                 isOn: Binding(
                     get: { vm.skipCertValidation },
                     set: { hfbSet(F.inputSkipCertValidation, $0) }

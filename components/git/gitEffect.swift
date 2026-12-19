@@ -1,9 +1,5 @@
 import Foundation
 
-#if os(macOS)
-    import AppKit
-#endif
-
 func gitAppendLogLine(
     _ dstDir: String,
     _ keyResult: String
@@ -34,31 +30,6 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
-func gitOpenLocalRepoDir(
-    _ dstDir: String,
-    _ keyResult: String
-) {
-    #if os(macOS)
-        let ok = NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dstDir)
-        gitSet(keyResult, ok)
-    #endif
-}
-
-func gitReportError(_ error: String) {
-    #if os(macOS)
-        Task { @MainActor in
-            let report = NSError(
-                domain: GIT_APP_DIR,
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: error]
-            )
-            _ = NSApplication.shared.presentError(report)
-        }
-    #else
-        otherPrintStderr("ИГР Git error: \(error)")
-    #endif
-}
-
 func gitResolveDstDir() {
     let urls =
         FileManager.default.urls(
@@ -72,7 +43,5 @@ func gitResolveDstDir() {
 }
 
 func gitSetup() {
-    #if os(macOS) || os(iOS)
-        gitbriSet(umbri.F.didSetup, dialectValueBool(true))
-    #endif
+    gitbriSet(umbri.F.didSetup, dialectValueBool(true))
 }
