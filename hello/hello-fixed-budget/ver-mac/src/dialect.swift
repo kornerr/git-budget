@@ -126,6 +126,7 @@ public struct F {
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
     public static let didClickSync = "didClickSync"
+    public static let didConfirmDeleteLocalRepoDir = "didConfirmDeleteLocalRepoDir"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didLaunch = "didLaunch"
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
@@ -560,6 +561,7 @@ public struct HFBContext: DialectContext {
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
     public var didClickSync = Bool()
+    public var didConfirmDeleteLocalRepoDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
     public var inputPassword = String()
@@ -600,6 +602,9 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "didClickSync") {
             return didClickSync as! T
+        }
+        else if (name == "didConfirmDeleteLocalRepoDir") {
+            return didConfirmDeleteLocalRepoDir as! T
         }
         else if (name == "didLaunch") {
             return didLaunch as! T
@@ -683,6 +688,9 @@ public struct HFBContext: DialectContext {
         }
         else if (name == "didClickSync") {
             didClickSync = value as! Bool
+        }
+        else if (name == "didConfirmDeleteLocalRepoDir") {
+            didConfirmDeleteLocalRepoDir = value as! Bool
         }
         else if (name == "didLaunch") {
             didLaunch = value as! Bool

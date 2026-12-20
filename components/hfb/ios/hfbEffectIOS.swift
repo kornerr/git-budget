@@ -11,7 +11,9 @@ func hfbConfirmDeleteLocalRepoDir() {
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Delete", style: .destructive))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in
+            hfbSet(F.didConfirmDeleteLocalRepoDir, true)
+        })
         scene?.keyWindow?.rootViewController?.present(alert, animated: true)
     }
 }

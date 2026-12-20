@@ -286,6 +286,7 @@ HFBContext:
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
         didClickSync: Bool
+        didConfirmDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didSetup: Bool
         inputPassword: String
