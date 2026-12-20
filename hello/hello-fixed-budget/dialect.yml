@@ -148,21 +148,21 @@ GitComponent:
         - didSync: fbSet(F.didSync, c.didSync)
         - dstDir: gitQueue(umbri.F.dstDir, c.dstDir)
         - error: gitReportError(c.error)
-        - fileName: gitSubmit { [fileName = c.fileName] in gitbriSet(umbri.F.fileName, dialectValueString(fileName)) }
-        - password: gitSubmit { [password = c.password] in gitbriSet(umbri.F.password, dialectValueString(password)) }
-        - repository: gitSubmit { [repository = c.repository] in gitbriSet(umbri.F.repository, dialectValueString(repository)) }
-        - skipCertValidation: gitSubmit { [skipCertValidation = c.skipCertValidation] in gitbriSet(umbri.F.skipCertValidation, dialectValueBool(skipCertValidation)) }
-        - username: gitSubmit { [username = c.username] in gitbriSet(umbri.F.username, dialectValueString(username)) }
+        - fileName: gitQueue(umbri.F.fileName, c.fileName)
+        - password: gitQueue(umbri.F.password, c.password)
+        - repository: gitQueue(umbri.F.repository, c.repository)
+        - skipCertValidation: gitQueue(umbri.F.skipCertValidation, c.skipCertValidation)
+        - username: gitQueue(umbri.F.username, c.username)
         - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
-        - willClone: gitSubmit { gitbriSet(umbri.F.willClone, dialectValueBool(true)) }
-        - willCommit: gitSubmit { gitbriSet(umbri.F.willCommit, dialectValueBool(true)) }
+        - willClone: gitQueue(umbri.F.willClone, true)
+        - willCommit: gitQueue(umbri.F.willCommit, true)
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
-        - willPull: gitSubmit { gitbriSet(umbri.F.willPull, dialectValueBool(true)) }
-        - willPush: gitSubmit { gitbriSet(umbri.F.willPush, dialectValueBool(true)) }
+        - willPull: gitQueue(umbri.F.willPull, true)
+        - willPush: gitQueue(umbri.F.willPush, true)
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitSubmit { gitSetup() }
     shoulds:

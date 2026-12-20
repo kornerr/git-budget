@@ -32,6 +32,15 @@ func gitCreateDstDir(_ dstDir: String) {
 
 func gitQueue(
     _ field: CInt,
+    _ value: Bool
+) {
+    gitSubmit {
+        gitbriSet(field, dialectValueBool(value))
+    }
+}
+
+func gitQueue(
+    _ field: CInt,
     _ value: String
 ) {
     gitSubmit {
