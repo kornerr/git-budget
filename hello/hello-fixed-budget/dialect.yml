@@ -146,7 +146,7 @@ GitComponent:
     type: component
     oneliners:
         - didSync: fbSet(F.didSync, c.didSync)
-        - dstDir: gitSubmit { [dstDir = c.dstDir] in gitbriSet(umbri.F.dstDir, dialectValueString(dstDir)) }
+        - dstDir: gitQueue(umbri.F.dstDir, c.dstDir)
         - error: gitReportError(c.error)
         - fileName: gitSubmit { [fileName = c.fileName] in gitbriSet(umbri.F.fileName, dialectValueString(fileName)) }
         - password: gitSubmit { [password = c.password] in gitbriSet(umbri.F.password, dialectValueString(password)) }

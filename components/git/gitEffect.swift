@@ -30,6 +30,15 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
+func gitQueue(
+    _ field: CInt,
+    _ value: String
+) {
+    gitSubmit {
+        gitbriSet(field, dialectValueString(value))
+    }
+}
+
 func gitReportResult(
     _ key: String,
     _ result: Int

@@ -1461,7 +1461,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
         F.didSync, { (c: GitContext) in fbSet(F.didSync, c.didSync) },
-        F.dstDir, { (c: GitContext) in gitSubmit { [dstDir = c.dstDir] in gitbriSet(umbri.F.dstDir, dialectValueString(dstDir)) } },
+        F.dstDir, { (c: GitContext) in gitQueue(umbri.F.dstDir, c.dstDir) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.fileName, { (c: GitContext) in gitSubmit { [fileName = c.fileName] in gitbriSet(umbri.F.fileName, dialectValueString(fileName)) } },
         F.password, { (c: GitContext) in gitSubmit { [password = c.password] in gitbriSet(umbri.F.password, dialectValueString(password)) } },
