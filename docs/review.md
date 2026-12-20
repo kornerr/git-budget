@@ -5280,8 +5280,14 @@ Repository view sends user edits through Dialect `input*` fields.
 Bind reads to the derived `repository`,
 `username`, `password`, and `skipCertValidation` values published by
 the app's VM. Keep `input*` values in Dialect. The repository input accepts
-both Git URLs and local paths. Save and Sync send `didClickSave` and
-`didClickSync`.
+both Git URLs and local paths. Only `didClickSync` requests Sync from
+the Repository UI.
+
+- HFB alone uses `willSaveRepositorySettings`. Each `inputPassword`,
+  `inputRepository`, `inputSkipCertValidation`, or `inputUsername` event
+  triggers its single oneliner to save all four derived values.
+- HGC and HGP save all four derived values only on `didClickSave`.
+  Verify that editing a field leaves stored settings unchanged until Save.
 
 **Review check and exceptions**
 
@@ -5290,9 +5296,12 @@ the password for these samples. Use the app's `*_STORAGE_*` constants
 with stable PascalCase values, independent of `F` and
 field renames. Publish saved settings on launch through `loaded*`
 events. Each derived field has one writer that handles its `loaded*`
-and `input*` triggers. Check that saving and reopening round-trips the
-settings, that an unset certificate option defaults to `false`, and
-that edits reach Git before Sync. See R054, R062, R163, and R168.
+and `input*` triggers. Verify that each edit updates its derived value
+before the save runs, including clearing a field and switching the
+certificate option off. Check that reopening restores the settings
+without writing them, that an unset certificate option defaults to
+`false`, and that edits reach Git before Sync. See R054, R062, R163,
+and R168.
 
 **Evidence** Git Budget `7ab4395` `34287f1` `ff7c2ad` `c4d0c0b`
 `e8fd475` `53da09e` `ad3bebb` `577a994` · Chat · Local paths, derived
@@ -5306,7 +5315,8 @@ Keep Connection and Authentication in separate `*SettingsSection` views
 with rounded backgrounds and row dividers. Use the app's `*SettingsRow`
 for the labeled text fields, `CUIToggle` for the certificate option,
 and `.cuiTFBorderlessRightAligned()` for the text field appearance.
-Keep Save prominent in the form and the icon-only Sync action in the
+Keep the prominent Save button in HGC and HGP. Omit it in HFB, where
+edits persist immediately (R158). Keep the icon-only Sync action in the
 primary toolbar position through CUI.
 
 HGC hosts Sync in Repository. HGP and HFB each host it once on the
