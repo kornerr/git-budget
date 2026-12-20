@@ -4,11 +4,7 @@ func gitDeleteDstDir(
     _ dstDir: String,
     _ keyResult: String
 ) {
-    let fm = FileManager.default
-    var isDirectory: ObjCBool = false
-    let ok = fm.fileExists(atPath: dstDir, isDirectory: &isDirectory) &&
-        isDirectory.boolValue &&
-        (try? fm.removeItem(atPath: dstDir)) != nil
+    let ok = gitDeleteDir(dstDir)
     gitSet(keyResult, ok)
 }
 

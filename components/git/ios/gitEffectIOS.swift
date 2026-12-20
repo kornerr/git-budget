@@ -4,6 +4,8 @@ func gitDeleteDstDir(
     _ dstDir: String,
     _ keyResult: String
 ) {
+    let ok = gitDeleteDir(dstDir)
+    gitSet(keyResult, ok)
 }
 
 func gitOpenLocalRepoDir(
