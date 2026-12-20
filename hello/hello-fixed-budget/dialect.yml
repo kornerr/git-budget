@@ -146,25 +146,25 @@ GitComponent:
     type: component
     oneliners:
         - didSync: fbSet(F.didSync, c.didSync)
-        - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
+        - dstDir: gitSubmit { [dstDir = c.dstDir] in gitbriSet(umbri.F.dstDir, dialectValueString(dstDir)) }
         - error: gitReportError(c.error)
-        - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))
-        - password: gitbriSet(umbri.F.password, dialectValueString(c.password))
-        - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
-        - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
-        - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - fileName: gitSubmit { [fileName = c.fileName] in gitbriSet(umbri.F.fileName, dialectValueString(fileName)) }
+        - password: gitSubmit { [password = c.password] in gitbriSet(umbri.F.password, dialectValueString(password)) }
+        - repository: gitSubmit { [repository = c.repository] in gitbriSet(umbri.F.repository, dialectValueString(repository)) }
+        - skipCertValidation: gitSubmit { [skipCertValidation = c.skipCertValidation] in gitbriSet(umbri.F.skipCertValidation, dialectValueBool(skipCertValidation)) }
+        - username: gitSubmit { [username = c.username] in gitbriSet(umbri.F.username, dialectValueString(username)) }
         - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
-        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(true))
-        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(true))
+        - willClone: gitSubmit { gitbriSet(umbri.F.willClone, dialectValueBool(true)) }
+        - willCommit: gitSubmit { gitbriSet(umbri.F.willCommit, dialectValueBool(true)) }
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
-        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(true))
-        - willPush: gitbriSet(umbri.F.willPush, dialectValueBool(true))
+        - willPull: gitSubmit { gitbriSet(umbri.F.willPull, dialectValueBool(true)) }
+        - willPush: gitSubmit { gitbriSet(umbri.F.willPush, dialectValueBool(true)) }
         - willResolveDstDir: gitResolveDstDir()
-        - willSetupGit: gitSetup()
+        - willSetupGit: gitSubmit { gitSetup() }
     shoulds:
         didLaunch:
             1. Only once during the first setup:

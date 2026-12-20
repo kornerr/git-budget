@@ -30,6 +30,15 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
+func gitReportResult(
+    _ key: String,
+    _ result: Int
+) {
+    DispatchQueue.main.async {
+        gitSet(key, result)
+    }
+}
+
 func gitResolveDstDir() {
     let urls =
         FileManager.default.urls(
@@ -44,4 +53,8 @@ func gitResolveDstDir() {
 
 func gitSetup() {
     gitbriSet(umbri.F.didSetup, dialectValueBool(true))
+}
+
+func gitSubmit(_ work: @escaping @Sendable () -> Void) {
+    GitComponent.singleton!.submit(work)
 }
