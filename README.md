@@ -28,6 +28,8 @@ driven by [Dialect](https://github.com/OGStudio/dialect)
 
     `brew install xcodegen`
 
+**Note**: Users in Russian may need to use VPN to make initial clone succeede, this is a [known 16KB limit](isp-throttling) verified with a custom Gitea server
+
 ### macOS
 
 * Install Xcode 26+
@@ -81,5 +83,6 @@ driven by [Dialect](https://github.com/OGStudio/dialect)
     Build config: +assertions
     ```
 
+[isp-throttling]: https://blog.cloudflare.com/russian-internet-users-are-unable-to-access-the-open-internet
 [vs]: https://www.swift.org/install/windows/
 [w11-dev-mode]: docs/img/w11-dev-mode.jpg
