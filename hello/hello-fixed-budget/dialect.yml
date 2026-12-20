@@ -110,6 +110,7 @@ GitContext:
     fields:
         didAppendLogLine: Bool
         didCreateDstDir: Bool
+        didDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didOpenLocalRepoDir: Bool
         didSetup: Bool
@@ -133,6 +134,7 @@ GitContext:
         willClone: Bool
         willCommit: Bool
         willCreateDstDir: Bool
+        willDeleteLocalRepoDir: Bool
         willOpenLocalRepoDir: Bool
         willPull: Bool
         willPush: Bool
@@ -157,6 +159,7 @@ GitComponent:
         - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(true))
         - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(true))
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(true))
         - willPush: gitbriSet(umbri.F.willPush, dialectValueBool(true))
@@ -213,6 +216,12 @@ GitComponent:
                     c.resultPush != 0
                 then:
                     c.error = "Could not push repository (libgit2 error \(c.resultPush))"
+            8. Upon local repository deletion failure:
+                if:
+                    c.recentField == F.didDeleteLocalRepoDir &&
+                    !c.didDeleteLocalRepoDir
+                then:
+                    c.error = "Could not delete the local repository directory"
         didSync:
             1. After clone completes:
                 if:
@@ -317,6 +326,7 @@ HFBComponent:
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
         - didClickSync: gitSet(F.willSync, true)
+        - didConfirmDeleteLocalRepoDir: gitSet(F.willDeleteLocalRepoDir, true)
         - password: HFBVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HFBVM.shared!.repository = c.repository

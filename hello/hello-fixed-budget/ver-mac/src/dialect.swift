@@ -128,6 +128,7 @@ public struct F {
     public static let didClickSync = "didClickSync"
     public static let didConfirmDeleteLocalRepoDir = "didConfirmDeleteLocalRepoDir"
     public static let didCreateDstDir = "didCreateDstDir"
+    public static let didDeleteLocalRepoDir = "didDeleteLocalRepoDir"
     public static let didLaunch = "didLaunch"
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
     public static let didSetup = "didSetup"
@@ -177,6 +178,7 @@ public struct F {
     public static let willClone = "willClone"
     public static let willCommit = "willCommit"
     public static let willCreateDstDir = "willCreateDstDir"
+    public static let willDeleteLocalRepoDir = "willDeleteLocalRepoDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
     public static let willOpenLocalRepoDir = "willOpenLocalRepoDir"
     public static let willPull = "willPull"
@@ -323,6 +325,7 @@ public struct FBContext: DialectContext {
 public struct GitContext: DialectContext {
     public var didAppendLogLine = Bool()
     public var didCreateDstDir = Bool()
+    public var didDeleteLocalRepoDir = Bool()
     public var didLaunch = Bool()
     public var didOpenLocalRepoDir = Bool()
     public var didSetup = Bool()
@@ -346,6 +349,7 @@ public struct GitContext: DialectContext {
     public var willClone = Bool()
     public var willCommit = Bool()
     public var willCreateDstDir = Bool()
+    public var willDeleteLocalRepoDir = Bool()
     public var willOpenLocalRepoDir = Bool()
     public var willPull = Bool()
     public var willPush = Bool()
@@ -361,6 +365,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didCreateDstDir") {
             return didCreateDstDir as! T
+        }
+        else if (name == "didDeleteLocalRepoDir") {
+            return didDeleteLocalRepoDir as! T
         }
         else if (name == "didLaunch") {
             return didLaunch as! T
@@ -431,6 +438,9 @@ public struct GitContext: DialectContext {
         else if (name == "willCreateDstDir") {
             return willCreateDstDir as! T
         }
+        else if (name == "willDeleteLocalRepoDir") {
+            return willDeleteLocalRepoDir as! T
+        }
         else if (name == "willOpenLocalRepoDir") {
             return willOpenLocalRepoDir as! T
         }
@@ -462,6 +472,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "didCreateDstDir") {
             didCreateDstDir = value as! Bool
+        }
+        else if (name == "didDeleteLocalRepoDir") {
+            didDeleteLocalRepoDir = value as! Bool
         }
         else if (name == "didLaunch") {
             didLaunch = value as! Bool
@@ -531,6 +544,9 @@ public struct GitContext: DialectContext {
         }
         else if (name == "willCreateDstDir") {
             willCreateDstDir = value as! Bool
+        }
+        else if (name == "willDeleteLocalRepoDir") {
+            willDeleteLocalRepoDir = value as! Bool
         }
         else if (name == "willOpenLocalRepoDir") {
             willOpenLocalRepoDir = value as! Bool
@@ -1003,6 +1019,16 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
+    /* 8. Upon local repository deletion failure */
+    if
+        c.recentField == F.didDeleteLocalRepoDir &&
+        !c.didDeleteLocalRepoDir
+    {
+        c.error = "Could not delete the local repository directory"
+        c.recentField = F.error
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -1448,6 +1474,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willClone, { (c: GitContext) in gitbriSet(umbri.F.willClone, dialectValueBool(true)) },
         F.willCommit, { (c: GitContext) in gitbriSet(umbri.F.willCommit, dialectValueBool(true)) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
+        F.willDeleteLocalRepoDir, { (c: GitContext) in gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir) },
         F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
         F.willPull, { (c: GitContext) in gitbriSet(umbri.F.willPull, dialectValueBool(true)) },
         F.willPush, { (c: GitContext) in gitbriSet(umbri.F.willPush, dialectValueBool(true)) },
@@ -1466,6 +1493,7 @@ func hfbRegisterEffects(_ ctrl: DialectController) {
         F.didClickOpenLocalRepoDir, { (c: HFBContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HFBContext) in gitSet(F.willPush, true) },
         F.didClickSync, { (c: HFBContext) in gitSet(F.willSync, true) },
+        F.didConfirmDeleteLocalRepoDir, { (c: HFBContext) in gitSet(F.willDeleteLocalRepoDir, true) },
         F.password, { (c: HFBContext) in HFBVM.shared!.password = c.password },
         F.password, { (c: HFBContext) in gitSet(F.password, c.password) },
         F.repository, { (c: HFBContext) in HFBVM.shared!.repository = c.repository },
