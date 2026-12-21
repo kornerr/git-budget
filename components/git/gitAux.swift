@@ -11,3 +11,12 @@ func gitDeleteDir(_ path: String) -> Bool {
 func gitIsDstDirEmpty(_ dstDir: String) -> Bool {
     (try? FileManager.default.contentsOfDirectory(atPath: dstDir).isEmpty) ?? false
 }
+
+func gitReportResult(
+    _ key: String,
+    _ result: Int
+) {
+    DispatchQueue.main.async {
+        gitSet(key, result)
+    }
+}

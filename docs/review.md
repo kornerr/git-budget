@@ -1704,9 +1704,20 @@ ver-ios/src/render/renderAux.swift     → ver-mac/src/render/renderAux.swift
 
 **Active · Config**
 
-Put component effects that schedule or perform state/I/O work into the corresponding Effect file, e.g. hcmAnimateDeselection and renderResetUISize. Keep the effect in shared platform Render when other consumers need the same behavior.
+Reserve a component's Effect file for functions called directly by
+`dialect.yml` oneliners to schedule work, update state or perform I/O.
+Put supporting functions that access system APIs in Aux when no oneliner
+calls them directly. Keep shared Render effects in the platform component
+when other consumers need the same behavior.
 
 **Review check and exceptions**
+
+Check the source `dialect.yml` files of all apps using the component.
+For example, Fixed Budget oneliners call `gitEnqueue` directly, so it
+belongs in `gitEffect.swift`. The bridge callbacks in `hfb.swift` call
+`gitReportResult`, which uses `DispatchQueue.main.async` to deliver the
+result through `gitSet`. It belongs in `gitAux.swift`. Calling `gitSet`
+or scheduling work alone does not qualify a helper as an effect.
 
 Update the affected consumers' YAML and generated fields when changing a shared dependency.
 
@@ -1726,7 +1737,10 @@ components/hcm/hcmEffect.swift
     func hcmAnimateDeselection(…) { … }
 ```
 
-**Evidence** `3201269` `b81ebbc` `378c7db` `469d231`
+**Evidence** `3201269` `b81ebbc` `378c7db` `469d231` ·
+[Git oneliners](../hello/hello-fixed-budget/dialect.yml) ·
+[Bridge callbacks](../components/hfb/hfb.swift) ·
+[Git helpers](../components/git/gitAux.swift)
 
 ### R050 Fun vs Aux purity
 
@@ -1744,8 +1758,9 @@ in `fbLine.swift`. Keep file and preference I/O in `fbEffect.swift`.
 Pure FB helpers can use generated value types such as `FBSpent`.
 The Git sample has one specific exception. `gitLogEntry()` in `gitFun.swift`
 owns the entire timestamp and UUID format, including reading the clock and
-generating the UUID. File I/O and result dispatch stay in `gitEffect.swift`.
-See R171–R178 and Git Budget `1c7b72b` and `3a232d3`.
+generating the UUID. Keep the log file I/O and its result in
+`gitAppendLogLine` in `gitEffect.swift`. Apply R049 to bridge callbacks
+and their system helpers. See R171–R178 and Git Budget `1c7b72b` and `3a232d3`.
 
 **Example** (Representative file roles · HCM exception)
 

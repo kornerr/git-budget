@@ -50,15 +50,6 @@ func gitEnqueue(
     }
 }
 
-func gitReportResult(
-    _ key: String,
-    _ result: Int
-) {
-    DispatchQueue.main.async {
-        gitSet(key, result)
-    }
-}
-
 func gitResolveDstDir() {
     let urls =
         FileManager.default.urls(
