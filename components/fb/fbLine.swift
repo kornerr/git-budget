@@ -11,8 +11,8 @@ func fbLineWorkday(_ i: SummaryIn) -> String {
     // Spent
     let strSpent = fbString(i.spent)
 
-    // Left
-    let spentBefore = fbSpentBefore(i.spents)
+    // Left (restrict to 5 working days only)
+    let spentBefore = fbSpentBefore(i.spents, 5)
     let left = fbLeft(i.reportedWeekday, i.spent, spentBefore, i.weeklyBudget)
     let strLeft = fbString(left)
     

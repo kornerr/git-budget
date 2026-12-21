@@ -201,7 +201,7 @@ public struct SummaryIn {
     public var reportedTimestamp = Int()
     public var reportedWeekday = Int()
     public var spent = Float()
-    public var spents = [String: FBSpent]()
+    public var spents = [FBSpent]()
     public var weeklyBudget = Float()
 
 }

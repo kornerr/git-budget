@@ -56,9 +56,13 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
     return items
 }
 
-func fbSpentBefore(_ items: [String: FBSpent]) -> Float {
+func fbSpentBefore(
+    _ items: [FBSpent],
+    _ maxCount: Int = 0
+) -> Float {
+    let count = maxCount > 0 ? maxCount : items.count
     var total: Float = 0
-    for item in items.values {
+    for item in items.prefix(count) {
         total += item.spent
     }
     return total
