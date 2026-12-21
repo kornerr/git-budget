@@ -1,3 +1,5 @@
+import Dispatch
+
 #if os(macOS) || os(iOS)
     import umbri
 #endif
@@ -12,9 +14,9 @@ class HFBComponent {
         hfbRegisterShoulds(ctrl)
     }
 
-    func setup() {
+    func setup(_ gitQueue: DispatchQueue) {
         #if os(macOS) || os(iOS)
-            gitSubmit {
+            gitQueue.async {
                 umbriSetup()
                 umbriSetupGitbriFieldCallback(umbri.F.resultClone) { c in
                     let result = gitbriContextField(c, umbri.F.resultClone)
@@ -37,9 +39,9 @@ class HFBComponent {
         hfbSet(F.didSetup, true)
     }
 
-    func teardown() {
+    func teardown(_ gitQueue: DispatchQueue) {
         #if os(macOS) || os(iOS)
-            gitSubmit { umbriTeardown() }
+            gitQueue.async { umbriTeardown() }
         #endif
     }
 }

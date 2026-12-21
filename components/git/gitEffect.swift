@@ -30,20 +30,22 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
-func gitQueue(
+func gitEnqueue(
+    _ vm: GitVM,
     _ field: CInt,
     _ value: Bool
 ) {
-    gitSubmit {
+    vm.queue.async {
         gitbriSet(field, dialectValueBool(value))
     }
 }
 
-func gitQueue(
+func gitEnqueue(
+    _ vm: GitVM,
     _ field: CInt,
     _ value: String
 ) {
-    gitSubmit {
+    vm.queue.async {
         gitbriSet(field, dialectValueString(value))
     }
 }
@@ -71,8 +73,4 @@ func gitResolveDstDir() {
 
 func gitSetup() {
     gitbriSet(umbri.F.didSetup, dialectValueBool(true))
-}
-
-func gitSubmit(_ work: @escaping @Sendable () -> Void) {
-    GitComponent.singleton!.submit(work)
 }

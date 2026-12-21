@@ -2,6 +2,7 @@ final class HFBAppImpl {
     let fb = FBComponent()
     let fbVM = FBVM()
     let git = GitComponent()
+    let gitVM = GitVM()
     let hfb = HFBComponent()
     let hfbVM = HFBVM()
 
@@ -13,11 +14,11 @@ final class HFBAppImpl {
 
     func setup() {
         fb.setup()
-        hfb.setup()
+        hfb.setup(gitVM.queue)
         git.setup()
     }
 
     func teardown() {
-        hfb.teardown()
+        hfb.teardown(gitVM.queue)
     }
 }

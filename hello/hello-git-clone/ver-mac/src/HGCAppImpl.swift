@@ -1,5 +1,6 @@
 final class HGCAppImpl {
     let git = GitComponent()
+    let gitVM = GitVM()
     let hgc = HGCComponent()
     let hgcVM = HGCVM()
 
