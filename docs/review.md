@@ -5912,8 +5912,8 @@ and `spents` distinct. See R006 and R055–R057.
 Keep the `fbWeekSpents` call on one line in `dialect.yml`. Use the reported
 timestamp and weekday to return an ordered `[FBSpent]` from Monday through
 the reported day, inclusive. Look up zero-padded `yyyy-MM-dd` keys.
-Keep missing dates at zero in the weekly array only. Check that
-`fbSpentBefore(items, 5)` includes Friday and excludes Saturday even
+Skip missing dates and retain each selected day's weekday. Check that
+`fbSpentBefore(items, FB_DAY_FRI)` includes Friday and excludes Saturday even
 when a weekday is missing. Without a limit, sum the entire array.
 
 For a report on Friday 1 January 2027, include 28 December 2026 through

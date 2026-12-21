@@ -104,6 +104,7 @@ FBSpent:
     fields:
         dt: String
         spent: Float
+        weekday: Int
 
 GitContext:
     type: context

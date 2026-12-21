@@ -58,11 +58,13 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
 
 func fbSpentBefore(
     _ items: [FBSpent],
-    _ maxCount: Int = 0
+    _ throughWeekday: Int = FB_DAY_SUN
 ) -> Float {
-    let count = maxCount > 0 ? maxCount : items.count
     var total: Float = 0
-    for item in items.prefix(count) {
+    for item in items {
+        if item.weekday > throughWeekday {
+            break
+        }
         total += item.spent
     }
     return total
