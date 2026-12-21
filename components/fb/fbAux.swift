@@ -58,8 +58,7 @@ func fbWeekSpents(
         let parts = cal.dateComponents([.year, .month, .day], from: currentDate)
         let dateKey = String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
         if let item = spents[dateKey] {
-            let weekday = reportedWeekday - dayOffset
-            items.append(FBSpent(dt: item.dt, spent: item.spent, weekday: weekday))
+            items.append(item)
         }
     }
     return items

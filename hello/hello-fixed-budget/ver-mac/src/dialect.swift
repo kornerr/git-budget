@@ -171,7 +171,6 @@ public struct F {
     public static let summaryIn = "summaryIn"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
-    public static let weekday = "weekday"
     public static let weeklyBudget = "weeklyBudget"
     public static let willAppendLogLine = "willAppendLogLine"
     public static let willCheckDstDir = "willCheckDstDir"
@@ -193,7 +192,6 @@ public struct F {
 public struct FBSpent {
     public var dt = String()
     public var spent = Float()
-    public var weekday = Int()
 
 }
 
