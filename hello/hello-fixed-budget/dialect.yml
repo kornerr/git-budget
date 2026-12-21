@@ -110,6 +110,7 @@ GitContext:
     fields:
         didAppendLogLine: Bool
         didCreateDstDir: Bool
+        didDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didOpenLocalRepoDir: Bool
         didSetup: Bool
@@ -133,6 +134,7 @@ GitContext:
         willClone: Bool
         willCommit: Bool
         willCreateDstDir: Bool
+        willDeleteLocalRepoDir: Bool
         willOpenLocalRepoDir: Bool
         willPull: Bool
         willPush: Bool
@@ -144,24 +146,25 @@ GitComponent:
     type: component
     oneliners:
         - didSync: fbSet(F.didSync, c.didSync)
-        - dstDir: gitbriSet(umbri.F.dstDir, dialectValueString(c.dstDir))
+        - dstDir: gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir)
         - error: gitReportError(c.error)
-        - fileName: gitbriSet(umbri.F.fileName, dialectValueString(c.fileName))
-        - password: gitbriSet(umbri.F.password, dialectValueString(c.password))
-        - repository: gitbriSet(umbri.F.repository, dialectValueString(c.repository))
-        - skipCertValidation: gitbriSet(umbri.F.skipCertValidation, dialectValueBool(c.skipCertValidation))
-        - username: gitbriSet(umbri.F.username, dialectValueString(c.username))
+        - fileName: gitEnqueue(gitVM(), umbri.F.fileName, c.fileName)
+        - password: gitEnqueue(gitVM(), umbri.F.password, c.password)
+        - repository: gitEnqueue(gitVM(), umbri.F.repository, c.repository)
+        - skipCertValidation: gitEnqueue(gitVM(), umbri.F.skipCertValidation, c.skipCertValidation)
+        - username: gitEnqueue(gitVM(), umbri.F.username, c.username)
         - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
-        - willClone: gitbriSet(umbri.F.willClone, dialectValueBool(true))
-        - willCommit: gitbriSet(umbri.F.willCommit, dialectValueBool(true))
+        - willClone: gitEnqueue(gitVM(), umbri.F.willClone, true)
+        - willCommit: gitEnqueue(gitVM(), umbri.F.willCommit, true)
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
+        - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
-        - willPull: gitbriSet(umbri.F.willPull, dialectValueBool(true))
-        - willPush: gitbriSet(umbri.F.willPush, dialectValueBool(true))
+        - willPull: gitEnqueue(gitVM(), umbri.F.willPull, true)
+        - willPush: gitEnqueue(gitVM(), umbri.F.willPush, true)
         - willResolveDstDir: gitResolveDstDir()
-        - willSetupGit: gitSetup()
+        - willSetupGit: gitEnqueue(gitVM(), umbri.F.didSetup, true)
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -213,6 +216,12 @@ GitComponent:
                     c.resultPush != 0
                 then:
                     c.error = "Could not push repository (libgit2 error \(c.resultPush))"
+            8. Upon local repository deletion failure:
+                if:
+                    c.recentField == F.didDeleteLocalRepoDir &&
+                    !c.didDeleteLocalRepoDir
+                then:
+                    c.error = "Could not delete the local repository directory"
         didSync:
             1. After clone completes:
                 if:
@@ -286,6 +295,7 @@ HFBContext:
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
         didClickSync: Bool
+        didConfirmDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didSetup: Bool
         inputPassword: String
@@ -316,6 +326,7 @@ HFBComponent:
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
         - didClickSync: gitSet(F.willSync, true)
+        - didConfirmDeleteLocalRepoDir: gitSet(F.willDeleteLocalRepoDir, true)
         - password: HFBVM.shared!.password = c.password
         - password: gitSet(F.password, c.password)
         - repository: HFBVM.shared!.repository = c.repository

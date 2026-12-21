@@ -30,6 +30,26 @@ func gitCreateDstDir(_ dstDir: String) {
     gitSet(F.didCreateDstDir, ok)
 }
 
+func gitEnqueue(
+    _ vm: GitVM,
+    _ field: CInt,
+    _ value: Bool
+) {
+    vm.queue.async {
+        gitbriSet(field, dialectValueBool(value))
+    }
+}
+
+func gitEnqueue(
+    _ vm: GitVM,
+    _ field: CInt,
+    _ value: String
+) {
+    vm.queue.async {
+        gitbriSet(field, dialectValueString(value))
+    }
+}
+
 func gitResolveDstDir() {
     let urls =
         FileManager.default.urls(
