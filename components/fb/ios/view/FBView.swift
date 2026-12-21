@@ -15,6 +15,7 @@ struct FBView: View {
         }
             .navigationTitle("Fixed budget")
             .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
     }
 
     private var reportedSection: some View {
