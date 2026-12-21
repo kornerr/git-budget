@@ -20,19 +20,19 @@ class HFBComponent {
                 umbriSetup()
                 umbriSetupGitbriFieldCallback(umbri.F.resultClone) { c in
                     let result = gitbriContextField(c, umbri.F.resultClone)
-                    gitReportResult(F.resultClone, Int(result.as.integer))
+                    gitQueueBack(F.resultClone, Int(result.as.integer))
                 }
                 umbriSetupGitbriFieldCallback(umbri.F.resultCommit) { c in
                     let result = gitbriContextField(c, umbri.F.resultCommit)
-                    gitReportResult(F.resultCommit, Int(result.as.integer))
+                    gitQueueBack(F.resultCommit, Int(result.as.integer))
                 }
                 umbriSetupGitbriFieldCallback(umbri.F.resultPull) { c in
                     let result = gitbriContextField(c, umbri.F.resultPull)
-                    gitReportResult(F.resultPull, Int(result.as.integer))
+                    gitQueueBack(F.resultPull, Int(result.as.integer))
                 }
                 umbriSetupGitbriFieldCallback(umbri.F.resultPush) { c in
                     let result = gitbriContextField(c, umbri.F.resultPush)
-                    gitReportResult(F.resultPush, Int(result.as.integer))
+                    gitQueueBack(F.resultPush, Int(result.as.integer))
                 }
             }
         #endif

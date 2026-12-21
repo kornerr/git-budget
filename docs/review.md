@@ -1715,7 +1715,7 @@ when other consumers need the same behavior.
 Check the source `dialect.yml` files of all apps using the component.
 For example, Fixed Budget oneliners call `gitEnqueue` directly, so it
 belongs in `gitEffect.swift`. The bridge callbacks in `hfb.swift` call
-`gitReportResult`, which uses `DispatchQueue.main.async` to deliver the
+`gitQueueBack`, which uses `DispatchQueue.main.async` to deliver the
 result through `gitSet`. It belongs in `gitAux.swift`. Calling `gitSet`
 or scheduling work alone does not qualify a helper as an effect.
 

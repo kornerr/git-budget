@@ -12,7 +12,7 @@ func gitIsDstDirEmpty(_ dstDir: String) -> Bool {
     (try? FileManager.default.contentsOfDirectory(atPath: dstDir).isEmpty) ?? false
 }
 
-func gitReportResult(
+func gitQueueBack(
     _ key: String,
     _ result: Int
 ) {
