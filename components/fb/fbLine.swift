@@ -11,13 +11,13 @@ func fbLineWorkday(_ i: SummaryIn) -> String {
     // Spent
     let strSpent = fbString(i.spent)
 
-    // Left
-    let spentBefore = fbSpentBefore(i.spents)
-    let left = fbLeft(i.reportedWeekday, i.spent, spentBefore, i.weeklyBudget)
+    // Left (limit to 5 working days only, each day must be present for 5 to succeed)
+    let spentBefore = fbSpentBefore(i.spents, 5)
+    let left = fbLeft(i.spent, spentBefore, i.weeklyBudget)
     let strLeft = fbString(left)
     
     // Percent
-    let percent = fbLeftPercent(left, i.reportedWeekday, i.weeklyBudget)
+    let percent = fbLeftPercent(left, i.weeklyBudget)
     let strPercent = fbString(percent, 0)
 
     return template
@@ -34,9 +34,9 @@ func fbLineWeekend(_ i: SummaryIn) -> String {
 
     let strSpent = fbString(i.spent)
     let spentBefore = fbSpentBefore(i.spents)
-    let left = fbLeft(i.reportedWeekday, i.spent, spentBefore, i.weeklyBudget)
+    let left = fbLeft(i.spent, spentBefore, i.weeklyBudget)
     let strLeft = fbString(left)
-    let percent = fbLeftPercent(left, i.reportedWeekday, i.weeklyBudget)
+    let percent = fbLeftPercent(left, i.weeklyBudget)
     let strPercent = fbString(percent, 0)
 
     return FB_LINE_WEEKEND_T

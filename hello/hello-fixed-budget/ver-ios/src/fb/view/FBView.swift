@@ -1,1 +1,1 @@
-../../../../../../components/fb/mac/view/FBView.swift
+../../../../../../components/fb/ios/view/FBView.swift

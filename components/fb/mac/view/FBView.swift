@@ -35,13 +35,13 @@ struct FBView: View {
                     .cuiAccessibilityLabel("Day")
             }
             Divider()
-            HFBSettingsRow("Spent on the reported day") {
+            HFBSettingsRow("Spent") {
                 TextField("0", text: Binding(
                     get: { vm.spent },
                     set: { fbSet(F.inputSpent, $0) }
                 ))
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Spent on the reported day")
+                    .cuiAccessibilityLabel("Spent")
             }
         }
     }

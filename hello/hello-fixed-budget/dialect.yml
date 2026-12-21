@@ -431,5 +431,5 @@ SummaryIn:
         reportedTimestamp: Int
         reportedWeekday: Int
         spent: Float
-        spents: [String: FBSpent]
+        spents: [FBSpent]
         weeklyBudget: Float

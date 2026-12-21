@@ -23,6 +23,7 @@ struct HFBRepositoryView: View {
         }
             .navigationTitle("Repository")
             .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
     }
 
     private var authenticationSection: some View {
