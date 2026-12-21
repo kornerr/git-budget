@@ -13,9 +13,7 @@ func fbLineWorkday(_ i: SummaryIn) -> String {
 
     // Left (limit to 5 working days only, each day must be present for 5 to succeed)
     let spentBefore = fbSpentBefore(i.spents, 5)
-    /**/print("ИГР >>>> spentB: '\(spentBefore)'")
     let left = fbLeft(i.spent, spentBefore, i.weeklyBudget)
-    /**/print("ИГР >>>> left: '\(left)'")
     let strLeft = fbString(left)
     
     // Percent
