@@ -9,3 +9,7 @@ final class GitVM {
         Self.shared = self
     }
 }
+
+func gitVM() -> GitVM {
+    return GitVM.shared!
+}
