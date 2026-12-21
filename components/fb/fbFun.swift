@@ -1,29 +1,17 @@
 func fbLeft(
-    _ reportedWeekday: Int,
     _ spent: Float,
     _ spentBefore: Float,
     _ weeklyBudget: Float
 ) -> Float {
-    var targetBudget = weeklyBudget / 2.0
-    // Count full budget starting Saturday
-    if reportedWeekday >= 6 {
-        targetBudget = weeklyBudget
-    }
-
+    let targetBudget = weeklyBudget / 2.0
     return targetBudget - spentBefore - spent
 }
 
 func fbLeftPercent(
     _ left: Float,
-    _ reportedWeekday: Int,
     _ weeklyBudget: Float
 ) -> Float {
-    var targetBudget = weeklyBudget / 2.0
-    // Count full budget starting Saturday
-    if reportedWeekday >= 6 {
-        targetBudget = weeklyBudget
-    }
-
+    let targetBudget = weeklyBudget / 2.0
     return left / targetBudget * 100
 }
 
