@@ -34,7 +34,7 @@ struct FBView: View {
                     .cuiTFBorderlessRightAligned()
             }
             HStack(spacing: 12) {
-                Text("Spent on the reported day")
+                Text("Spent")
                     .layoutPriority(1)
                 TextField(
                     "0",
@@ -44,7 +44,7 @@ struct FBView: View {
                     )
                 )
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Spent on the reported day")
+                    .cuiAccessibilityLabel("Spent")
                     .cuiTFBorderlessRightAligned()
             }
         }
