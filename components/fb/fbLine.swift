@@ -3,17 +3,19 @@ func fbLineDayMonth(_ i: SummaryIn) -> String {
 }
 
 func fbLineWorkday(_ i: SummaryIn) -> String {
+    var spent = i.spent
     var template = FB_LINE_WORKDAY_T
-    if i.reportedWeekday >= 6 {
+    if i.reportedWeekday >= FB_DAY_SAT {
+        spent = 0
         template = FB_LINE_WORKDAY_OVER_T
     }
 
     // Spent
-    let strSpent = fbString(i.spent)
+    let strSpent = fbString(spent)
 
     // Left (limit to 5 working days only, each day must be present for 5 to succeed)
     let spentBefore = fbSpentBefore(i.spents, 5)
-    let left = fbLeft(i.spent, spentBefore, i.weeklyBudget)
+    let left = fbLeft(spent, spentBefore, i.weeklyBudget)
     let strLeft = fbString(left)
     
     // Percent
