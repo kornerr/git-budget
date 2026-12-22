@@ -1,10 +1,9 @@
 func fbLeft(
     _ spent: Float,
     _ spentBefore: Float,
-    _ weeklyBudget: Float
+    _ budget: Float
 ) -> Float {
-    let targetBudget = weeklyBudget / 2.0
-    return targetBudget - spentBefore - spent
+    return budget - spentBefore - spent
 }
 
 func fbLeftPercent(

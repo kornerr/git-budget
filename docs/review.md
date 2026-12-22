@@ -5829,21 +5829,24 @@ R168, R174, and R178.
 
 **Review check**
 
-Use half the weekly budget Monday through Friday and the full budget on
-Saturday and Sunday. Subtract the history total and the entered spending
-once each. Divide the balance by the same budget used for that day.
-On weekends this carries forward both unused weekday money and overdraft.
+For the workday balance, subtract the first five available records from
+half the weekly budget. Subtract the entered amount only on weekdays.
+For the weekend balance, subtract the full week's history through the
+reported day and the entered amount from the full weekly budget. This
+carries forward both unused weekday money and overdraft.
 
-With a weekly budget of 1,000 and entered spending of 75, check the
-following lines after the date. Display amounts with two decimals and
-percentages with no decimals. The current formatter rounds 62.5 to 62
-and 32.5 to 32.
+Use half the weekly budget as the percentage base for both lines. Round
+the workday percentage to the nearest integer and round the weekend
+percentage down toward negative infinity. Display amounts with two decimals.
 
-| Reported day | History total | Workday line | Weekend line |
-| --- | ---: | --- | --- |
-| Friday | 300 | `Будни: 75.00 / 125.00 25%` | Omitted |
-| Saturday | 300 | `Будни: 625.00 62%` | `Выходные: 75.00 / 625.00 62%` |
-| Sunday | 600 | `Будни: 325.00 32%` | `Выходные: 75.00 / 325.00 32%` |
+With a weekly budget of 30,000 and each previous day recorded, check
+the following lines after the date.
+
+| Reported day | History total | Entered | Workday line | Weekend line |
+| --- | ---: | ---: | --- | --- |
+| Friday | 16,399.20 | 1,772.00 | `Будни: 1772.00 / -3171.20 -21%` | Omitted |
+| Saturday | 18,171.20 | 2,543.98 | `Будни: -3171.20 -21%` | `Выходные: 2543.98 / 9284.82 61%` |
+| Sunday | 20,715.18 | 100.00 | `Будни: -3171.20 -21%` | `Выходные: 100.00 / 9184.82 61%` |
 
 **Evidence** Git Budget `f702143` `5fe732d` `6759356` ·
 [Calculations](../components/fb/fbFun.swift) ·
