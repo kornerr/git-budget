@@ -32,7 +32,3 @@ struct HSSettingsSection<Content: View>: View {
         }
     }
 }
-
-extension FBView {
-    typealias HFBSettingsSection = HSSettingsSection
-}

@@ -27,7 +27,3 @@ struct HSSettingsRow<Field: View>: View {
             .padding(.vertical, 4)
     }
 }
-
-extension FBView {
-    typealias HFBSettingsRow = HSSettingsRow
-}
