@@ -1,0 +1,1 @@
+../../ver-mac/src/HSAppImpl.swift

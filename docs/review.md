@@ -5744,7 +5744,9 @@ publishes its initial values. See R041, R049, R050, and R062.
 
 **Review check**
 
-Reuse the settings sections and rows. Apply bold type to editable budget
+Use `BUISettingsSection` and `BUISettingsRow` from `components/bui` in the
+shared desktop budget view and both HFB and HS desktop repository views.
+Keep the native iOS forms. Apply bold type to editable budget
 values in `FBView`. Check that labels and Repository values retain their
 regular weight. Show the read-only `vm.summary` in its own section with
 vertical padding between Reported and the single Week budget row.
