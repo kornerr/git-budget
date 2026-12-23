@@ -5796,7 +5796,7 @@ re-export. On launch, put yesterday's date in `reportedDayMonth`. Build
 weekday from the accepted date. While an edit is partial or invalid, retain
 the last `SummaryIn` so numeric edits can still refresh the summary for
 the last valid date. Test a history refresh during an invalid edit too.
-The `weekBudget`, `inputSpent`, and `spents` triggers can each rebuild
+The `spent`, `spents`, and `weekBudget` triggers can each rebuild
 `SummaryIn` independently of a date edit.
 
 **Review check**
