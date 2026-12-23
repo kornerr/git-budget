@@ -85,14 +85,16 @@ FBComponent:
         summaryIn:
             1. When any summary input changes:
                 if:
-                    c.recentField == F.reportedDayMonth ||
+                    (
+                        c.recentField == F.reportedDayMonth &&
+                        fbIsValidDayMonth(c.reportedDayMonth)
+                    ) ||
                     c.recentField == F.spent ||
                     c.recentField == F.spents ||
                     c.recentField == F.weekBudget
                 then:
                     var i = SummaryIn()
-                    let dayMonth = c.reportedDayMonth
-                    i.reportedDayMonth = fbIsValidDayMonth(dayMonth) ? dayMonth : c.summaryIn.reportedDayMonth
+                    i.reportedDayMonth = c.reportedDayMonth
                     i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     let reported = fbYearMonthDay(i.reportedTimestamp)

@@ -5790,28 +5790,26 @@ Unparseable text contributes zero while the entered text remains visible.
 [Budget preferences](../components/fb/fbEffect.swift) ·
 [Budget schema](../hello/hello-fixed-budget/dialect.yml)
 
-### R174 Editable date and accepted timestamp
+### R174 Editable date and reported timestamp
 
 **Scoped · Runtime**
 
 Keep editable `dd.MM` text in `reportedDayMonth`. Keep Foundation calendar
 types inside `fbAux.swift`. The generated schema needs no Foundation
 re-export. On launch, put yesterday's date in `reportedDayMonth`. Rebuild
-`SummaryIn` on each `reportedDayMonth`, `spent`, `spents`, or `weekBudget`
-event. Use the last accepted day and month while an edit is partial or
-invalid. Recalculate the timestamp and weekday from the accepted date
-on every rebuild. Test a history refresh during an invalid edit too.
+`SummaryIn` on a valid date edit or any `spent`, `spents`, or `weekBudget`
+event. Each rebuild reads `c.reportedDayMonth` directly and recalculates
+the timestamp and weekday.
 
 **Review check**
 
 Trace `inputReportedDayMonth` to `reportedDayMonth`. Every edit reaches the
-text field. Check validity in the `summaryIn` should before parsing and
-keep the parser's `-1` failure result out of `SummaryIn`. Avoid a separate
-accepted timestamp context field when `SummaryIn` owns the valid timestamp.
+text field. Keep date validation on the date trigger only. Do not fall
+back to the previous summary's date.
 
 | Case | Expected result |
 | --- | --- |
-| Clear the field, type `1`, then enter `31.04` | Each edit stays visible. The last accepted date and weekday still drive the summary. |
+| Clear the field, type `1`, then enter `31.04` | Each edit stays visible. These edits alone do not trigger a rebuild. |
 | Enter a valid `dd.MM` | Use the current year unless the month and day are later than today, then use the previous year. Validate in that year. |
 | Launch on 1 January | The field and summary show `31.12` of the preceding year. |
 | Cross a week boundary | Monday is 1, Friday 5, Saturday 6, and Sunday 7. |
