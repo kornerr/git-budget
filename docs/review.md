@@ -5259,6 +5259,11 @@ reaches depth 3. Compound conditions, ternaries, and line wrapping leave the
 block depth unchanged.
 
 Check generated shoulds and effects at their schema source (R054).
+In `dialect.yml`, the branch's `if:` already counts as a control-flow
+block. Keep `then:` straight-line. Do not nest another `if` to skip
+recalculating derived values. Recompute them for each matching event.
+Use separate numbered branches for distinct outcomes (R168).
+
 The explicitly requested Git directory branches used a single top-level
 `if let` statement. For those branches, keep statement form in place of
 an optional `map` or an `if` expression.
@@ -5785,30 +5790,26 @@ Unparseable text contributes zero while the entered text remains visible.
 [Budget preferences](../components/fb/fbEffect.swift) ·
 [Budget schema](../hello/hello-fixed-budget/dialect.yml)
 
-### R174 Editable date and accepted timestamp
+### R174 Editable date and reported timestamp
 
 **Scoped · Runtime**
 
 Keep editable `dd.MM` text in `reportedDayMonth`. Keep Foundation calendar
 types inside `fbAux.swift`. The generated schema needs no Foundation
-re-export. On launch, put yesterday's date in `reportedDayMonth`. Build
-`SummaryIn` only when that text is valid, then derive its timestamp and
-weekday from the accepted date. While an edit is partial or invalid, retain
-the last `SummaryIn` so numeric edits can still refresh the summary for
-the last valid date. Test a history refresh during an invalid edit too.
-The `weekBudget`, `inputSpent`, and `spents` triggers can each rebuild
-`SummaryIn` independently of a date edit.
+re-export. On launch, put yesterday's date in `reportedDayMonth`. Rebuild
+`SummaryIn` on a valid date edit or any `spent`, `spents`, or `weekBudget`
+event. Each rebuild reads `c.reportedDayMonth` directly and recalculates
+the timestamp and weekday.
 
 **Review check**
 
 Trace `inputReportedDayMonth` to `reportedDayMonth`. Every edit reaches the
-text field. Check validity in the `summaryIn` should before parsing and
-keep the parser's `-1` failure result out of `SummaryIn`. Avoid a separate
-accepted timestamp context field when `SummaryIn` owns the valid timestamp.
+text field. Keep date validation on the date trigger only. Do not fall
+back to the previous summary's date.
 
 | Case | Expected result |
 | --- | --- |
-| Clear the field, type `1`, then enter `31.04` | Each edit stays visible. The last accepted date and weekday still drive the summary. |
+| Clear the field, type `1`, then enter `31.04` | Each edit stays visible. These edits alone do not trigger a rebuild. |
 | Enter a valid `dd.MM` | Use the current year unless the month and day are later than today, then use the previous year. Validate in that year. |
 | Launch on 1 January | The field and summary show `31.12` of the preceding year. |
 | Cross a week boundary | Monday is 1, Friday 5, Saturday 6, and Sunday 7. |
@@ -5822,28 +5823,32 @@ accepted timestamp context field when `SummaryIn` owns the valid timestamp.
 **Scoped · Runtime**
 
 Build `SummaryIn` from the reported date, spending, weekly budget, and
-the reported week's history. Refresh it on a valid date change, amount
-edit, budget restoration, or history update. The should for `summary`
+the reported week's history. A matching history entry can trigger both
+`spents` and `spent`. Allow both recalculations and check the final result
+after the event queue drains. The should for `summary`
 formats the lines and one VM oneliner publishes the result. See R060, R064,
 R168, R174, and R178.
 
 **Review check**
 
-Use half the weekly budget Monday through Friday and the full budget on
-Saturday and Sunday. Subtract the history total and the entered spending
-once each. Divide the balance by the same budget used for that day.
-On weekends this carries forward both unused weekday money and overdraft.
+For the workday balance, subtract the first five available records from
+half the weekly budget. Subtract the entered amount only on weekdays.
+For the weekend balance, subtract the weekly history total and the
+reported amount from the full weekly budget. This carries forward both
+unused weekday money and overdraft.
 
-With a weekly budget of 1,000 and entered spending of 75, check the
-following lines after the date. Display amounts with two decimals and
-percentages with no decimals. The current formatter rounds 62.5 to 62
-and 32.5 to 32.
+Use half the weekly budget as the percentage base for both lines. Round
+the workday percentage to the nearest integer and round the weekend
+percentage down toward negative infinity. Display amounts with two decimals.
 
-| Reported day | History total | Workday line | Weekend line |
-| --- | ---: | --- | --- |
-| Friday | 300 | `Будни: 75.00 / 125.00 25%` | Omitted |
-| Saturday | 300 | `Будни: 625.00 62%` | `Выходные: 75.00 / 625.00 62%` |
-| Sunday | 600 | `Будни: 325.00 32%` | `Выходные: 75.00 / 325.00 32%` |
+With a weekly budget of 30,000 and each previous day recorded, check
+the following lines after the date.
+
+| Reported day | History total | Entered | Workday line | Weekend line |
+| --- | ---: | ---: | --- | --- |
+| Friday | 16,399.20 | 1,772.00 | `Будни: 1772.00 / -3171.20 -21%` | Omitted |
+| Saturday | 18,171.20 | 2,543.98 | `Будни: -3171.20 -21%` | `Выходные: 2543.98 / 9284.82 61%` |
+| Sunday | 20,715.18 | 100.00 | `Будни: -3171.20 -21%` | `Выходные: 100.00 / 9184.82 61%` |
 
 **Evidence** Git Budget `f702143` `5fe732d` `6759356` ·
 [Calculations](../components/fb/fbFun.swift) ·
@@ -5911,17 +5916,19 @@ and `spents` distinct. See R006 and R055–R057.
 
 Keep the `fbWeekSpents` call on one line in `dialect.yml`. Use the reported
 timestamp and weekday to return an ordered `[FBSpent]` from Monday through
-the reported day, inclusive. Look up zero-padded `yyyy-MM-dd` keys.
+the day before the reported day. Look up zero-padded `yyyy-MM-dd` keys.
 Skip missing dates and append each available record unchanged. Keep only
 `dt` and `spent` in `FBSpent`. Check that `fbSpentBefore(items, 5)` sums
 up to the first five available records, even when a weekday is missing.
 Without a limit, sum the entire array.
 
-For a report on Friday 1 January 2027, include 28 December 2026 through
-1 January 2027. Exclude the preceding Sunday and following Saturday.
-On Monday only that Monday is eligible. Check a record on the reported
-day explicitly, since the current calculation also deducts the entered
-amount. See R174 and R175.
+For a report on Friday 1 January 2027, include only 28–31 December 2026.
+On Monday the array is empty. When history loads, use the
+reported day's full date to look up its amount in `spents`. A match
+updates `spent` through its own should. A missing date preserves the
+current text. Assign the full result of `fbWeekSpents` to `SummaryIn.spents`.
+The reported day's amount enters the calculation once through
+`SummaryIn.spent`. See R174 and R175.
 
 **Evidence** Git Budget `5fe732d` `6759356` ·
 [Parsing and totals](../components/fb/fbFun.swift) ·

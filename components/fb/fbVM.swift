@@ -16,3 +16,7 @@ final class FBVM: ObservableObject {
         Self.shared = self
     }
 }
+
+func fbVM() -> FBVM {
+    return FBVM.shared!
+}

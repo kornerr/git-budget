@@ -34,6 +34,17 @@ func fbDayMonthToTimestamp(_ dayMonth: String) -> Int {
     return Int(date.timeIntervalSince1970)
 }
 
+func fbDaySpent(
+    _ spents: [String: FBSpent],
+    _ dayMonth: String
+) -> Float {
+    let timestamp = fbDayMonthToTimestamp(dayMonth)
+    if timestamp == -1 {
+        return -1
+    }
+    return spents[fbYearMonthDay(timestamp)]?.spent ?? -1
+}
+
 func fbIsValidDayMonth(_ dayMonth: String) -> Bool {
     return fbDayMonthToTimestamp(dayMonth) != -1
 }
@@ -53,15 +64,21 @@ func fbWeekSpents(
     let cal = Calendar.current
     let date = Date(timeIntervalSince1970: TimeInterval(reportedTimestamp))
     var items = [FBSpent]()
-    for dayOffset in (0..<reportedWeekday).reversed() {
+    // Exclude reported date (denoted by 0)
+    for dayOffset in (1..<reportedWeekday).reversed() {
         let currentDate = cal.date(byAdding: .day, value: -dayOffset, to: date)!
-        let parts = cal.dateComponents([.year, .month, .day], from: currentDate)
-        let dateKey = String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
-        if let item = spents[dateKey] {
+        let timestamp = Int(currentDate.timeIntervalSince1970)
+        if let item = spents[fbYearMonthDay(timestamp)] {
             items.append(item)
         }
     }
     return items
+}
+
+func fbYearMonthDay(_ timestamp: Int) -> String {
+    let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
+    let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
 }
 
 func fbYesterday() -> Int {
