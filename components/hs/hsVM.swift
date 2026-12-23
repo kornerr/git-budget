@@ -18,3 +18,7 @@ final class HSVM: ObservableObject {
         Self.shared = self
     }
 }
+
+func hsVM() -> HSVM {
+    return HSVM.shared!
+}
