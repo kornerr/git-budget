@@ -5916,19 +5916,19 @@ and `spents` distinct. See R006 and R055–R057.
 
 Keep the `fbWeekSpents` call on one line in `dialect.yml`. Use the reported
 timestamp and weekday to return an ordered `[FBSpent]` from Monday through
-the reported day, inclusive. Look up zero-padded `yyyy-MM-dd` keys.
+the day before the reported day. Look up zero-padded `yyyy-MM-dd` keys.
 Skip missing dates and append each available record unchanged. Keep only
 `dt` and `spent` in `FBSpent`. Check that `fbSpentBefore(items, 5)` sums
 up to the first five available records, even when a weekday is missing.
 Without a limit, sum the entire array.
 
-For a report on Friday 1 January 2027, include 28 December 2026 through
-1 January 2027. Exclude the preceding Sunday and following Saturday.
-On Monday only that Monday is eligible. When history loads, use the
+For a report on Friday 1 January 2027, include only 28–31 December 2026.
+On Monday the array is empty. When history loads, use the
 reported day's full date to look up its amount in `spents`. A match
 updates `spent` through its own should. A missing date preserves the
-current text. Assign the full result of `fbWeekSpents` to `SummaryIn.spents`,
-including any record for the reported day. See R174 and R175.
+current text. Assign the full result of `fbWeekSpents` to `SummaryIn.spents`.
+The reported day's amount enters the calculation once through
+`SummaryIn.spent`. See R174 and R175.
 
 **Evidence** Git Budget `5fe732d` `6759356` ·
 [Parsing and totals](../components/fb/fbFun.swift) ·
