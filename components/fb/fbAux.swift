@@ -64,6 +64,7 @@ func fbWeekSpents(
     let cal = Calendar.current
     let date = Date(timeIntervalSince1970: TimeInterval(reportedTimestamp))
     var items = [FBSpent]()
+    // Exclude reported date (denoted by 0)
     for dayOffset in (1..<reportedWeekday).reversed() {
         let currentDate = cal.date(byAdding: .day, value: -dayOffset, to: date)!
         let timestamp = Int(currentDate.timeIntervalSince1970)
