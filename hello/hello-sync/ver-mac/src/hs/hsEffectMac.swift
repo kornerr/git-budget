@@ -1,0 +1,1 @@
+../../../../../components/hs/mac/hsEffectMac.swift

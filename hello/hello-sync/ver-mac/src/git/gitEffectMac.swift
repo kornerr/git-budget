@@ -1,0 +1,1 @@
+../../../../../components/git/mac/gitEffectMac.swift
