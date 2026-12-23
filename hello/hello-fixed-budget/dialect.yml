@@ -59,6 +59,12 @@ FBComponent:
                     c.recentField == F.inputSpent
                 then:
                     c.spent = c.inputSpent
+            2. Upon loading spending for the reported day:
+                if:
+                    c.recentField == F.spents,
+                    let item = fbReportedSpent(c.spents, c.reportedDayMonth)
+                then:
+                    c.spent = fbString(item.spent)
         spents:
             1. Upon loaded spents:
                 if:
@@ -83,15 +89,21 @@ FBComponent:
                         fbIsValidDayMonth(c.reportedDayMonth)
                     ) ||
                     c.recentField == F.spent ||
-                    c.recentField == F.spents ||
+                    (
+                        c.recentField == F.spents &&
+                        fbReportedSpent(c.spents, c.reportedDayMonth) == nil
+                    ) ||
                     c.recentField == F.weekBudget
                 then:
-                    var i = SummaryIn()
-                    i.reportedDayMonth = c.reportedDayMonth
-                    i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
-                    i.reportedWeekday = fbWeekday(i.reportedTimestamp)
+                    var i = c.summaryIn
+                    if c.recentField == F.reportedDayMonth {
+                        i.reportedDayMonth = c.reportedDayMonth
+                        i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+                        i.reportedWeekday = fbWeekday(i.reportedTimestamp)
+                    }
+                    let reported = fbYearMonthDay(i.reportedTimestamp)
                     i.spent = fbNumber(c.spent)
-                    i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
+                    i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday).filter { $0.dt != reported }
                     i.weeklyBudget = fbNumber(c.weekBudget)
                     c.summaryIn = i
         weekBudget:

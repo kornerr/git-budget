@@ -5831,8 +5831,8 @@ R168, R174, and R178.
 
 For the workday balance, subtract the first five available records from
 half the weekly budget. Subtract the entered amount only on weekdays.
-For the weekend balance, subtract the full week's history through the
-reported day and the entered amount from the full weekly budget. This
+For the weekend balance, subtract the week's earlier records and the
+reported amount from the full weekly budget. This
 carries forward both unused weekday money and overdraft.
 
 Use half the weekly budget as the percentage base for both lines. Round
@@ -5922,9 +5922,11 @@ Without a limit, sum the entire array.
 
 For a report on Friday 1 January 2027, include 28 December 2026 through
 1 January 2027. Exclude the preceding Sunday and following Saturday.
-On Monday only that Monday is eligible. Check a record on the reported
-day explicitly, since the current calculation also deducts the entered
-amount. See R174 and R175.
+On Monday only that Monday is eligible. When history loads, use the
+reported day's full date to look up its amount in `spents`. A match
+updates `spent` through its own should. A missing date preserves the
+current text. Keep the reported day out of `SummaryIn.spents` so edits
+replace its logged amount and the balance counts it once. See R174 and R175.
 
 **Evidence** Git Budget `5fe732d` `6759356` ·
 [Parsing and totals](../components/fb/fbFun.swift) ·

@@ -853,6 +853,16 @@ func fbShouldResetSpent(_ c: FBContext) -> FBContext {
         return c
     }
 
+    /* 2. Upon loading spending for the reported day */
+    if
+        c.recentField == F.spents,
+        let item = fbReportedSpent(c.spents, c.reportedDayMonth)
+    {
+        c.spent = fbString(item.spent)
+        c.recentField = F.spent
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -906,15 +916,21 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
             fbIsValidDayMonth(c.reportedDayMonth)
         ) ||
         c.recentField == F.spent ||
-        c.recentField == F.spents ||
+        (
+            c.recentField == F.spents &&
+            fbReportedSpent(c.spents, c.reportedDayMonth) == nil
+        ) ||
         c.recentField == F.weekBudget
     {
-        var i = SummaryIn()
-        i.reportedDayMonth = c.reportedDayMonth
-        i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
-        i.reportedWeekday = fbWeekday(i.reportedTimestamp)
+        var i = c.summaryIn
+        if c.recentField == F.reportedDayMonth {
+            i.reportedDayMonth = c.reportedDayMonth
+            i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+            i.reportedWeekday = fbWeekday(i.reportedTimestamp)
+        }
+        let reported = fbYearMonthDay(i.reportedTimestamp)
         i.spent = fbNumber(c.spent)
-        i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
+        i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday).filter { $0.dt != reported }
         i.weeklyBudget = fbNumber(c.weekBudget)
         c.summaryIn = i
         c.recentField = F.summaryIn
