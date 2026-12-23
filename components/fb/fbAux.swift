@@ -41,12 +41,12 @@ func fbIsValidDayMonth(_ dayMonth: String) -> Bool {
 func fbReportedSpent(
     _ spents: [String: FBSpent],
     _ reportedDayMonth: String
-) -> FBSpent? {
+) -> Float {
     let timestamp = fbDayMonthToTimestamp(reportedDayMonth)
     if timestamp == -1 {
-        return nil
+        return -1
     }
-    return spents[fbYearMonthDay(timestamp)]
+    return spents[fbYearMonthDay(timestamp)]?.spent ?? -1
 }
 
 /// Monday is 1 and Sunday is 7
