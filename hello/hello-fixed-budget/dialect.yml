@@ -90,10 +90,7 @@ FBComponent:
                         fbIsValidDayMonth(c.reportedDayMonth)
                     ) ||
                     c.recentField == F.spent ||
-                    (
-                        c.recentField == F.spents &&
-                        fbDaySpent(c.spents, c.reportedDayMonth) == -1
-                    ) ||
+                    c.recentField == F.spents ||
                     c.recentField == F.weekBudget
                 then:
                     var i = c.summaryIn

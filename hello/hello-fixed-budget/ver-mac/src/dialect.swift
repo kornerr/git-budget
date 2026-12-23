@@ -917,10 +917,7 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
             fbIsValidDayMonth(c.reportedDayMonth)
         ) ||
         c.recentField == F.spent ||
-        (
-            c.recentField == F.spents &&
-            fbDaySpent(c.spents, c.reportedDayMonth) == -1
-        ) ||
+        c.recentField == F.spents ||
         c.recentField == F.weekBudget
     {
         var i = c.summaryIn
