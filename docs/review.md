@@ -5259,6 +5259,11 @@ reaches depth 3. Compound conditions, ternaries, and line wrapping leave the
 block depth unchanged.
 
 Check generated shoulds and effects at their schema source (R054).
+In `dialect.yml`, the branch's `if:` already counts as a control-flow
+block. Keep `then:` straight-line. Do not nest another `if` to skip
+recalculating derived values. Recompute them for each matching event.
+Use separate numbered branches for distinct outcomes (R168).
+
 The explicitly requested Git directory branches used a single top-level
 `if let` statement. For those branches, keep statement form in place of
 an optional `map` or an `if` expression.
@@ -5791,13 +5796,11 @@ Unparseable text contributes zero while the entered text remains visible.
 
 Keep editable `dd.MM` text in `reportedDayMonth`. Keep Foundation calendar
 types inside `fbAux.swift`. The generated schema needs no Foundation
-re-export. On launch, put yesterday's date in `reportedDayMonth`. Build
-`SummaryIn` only when that text is valid, then derive its timestamp and
-weekday from the accepted date. While an edit is partial or invalid, retain
-the last `SummaryIn` so numeric edits can still refresh the summary for
-the last valid date. Test a history refresh during an invalid edit too.
-The `spent`, `spents`, and `weekBudget` triggers can each rebuild
-`SummaryIn` independently of a date edit.
+re-export. On launch, put yesterday's date in `reportedDayMonth`. Rebuild
+`SummaryIn` on each `reportedDayMonth`, `spent`, `spents`, or `weekBudget`
+event. Use the last accepted day and month while an edit is partial or
+invalid. Recalculate the timestamp and weekday from the accepted date
+on every rebuild. Test a history refresh during an invalid edit too.
 
 **Review check**
 
@@ -5822,8 +5825,9 @@ accepted timestamp context field when `SummaryIn` owns the valid timestamp.
 **Scoped · Runtime**
 
 Build `SummaryIn` from the reported date, spending, weekly budget, and
-the reported week's history. Refresh it on a valid date change, amount
-edit, budget restoration, or history update. The should for `summary`
+the reported week's history. A matching history entry can trigger both
+`spents` and `spent`. Allow both recalculations and check the final result
+after the event queue drains. The should for `summary`
 formats the lines and one VM oneliner publishes the result. See R060, R064,
 R168, R174, and R178.
 
