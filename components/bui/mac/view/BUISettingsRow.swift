@@ -4,7 +4,7 @@
     import SwiftUI
 #endif
 
-struct HFBSettingsRow<Field: View>: View {
+struct BUISettingsRow<Field: View>: View {
     let field: Field
     let title: String
 

@@ -4,6 +4,7 @@ Git Budget allows you to track your spendings and see if you're in the budget
 
 | Component | Android | iOS | Linux | macOS | Windows | Description | Image |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| bui | ? | √ | ? | √ | ? | **B**udget **UI** provides reusable UI for this budget app | N/A |
 | cui | X | √ | ? | √ | √ | **C**ustom **UI** contains functions to make UI syntax look identical across platforms | N/A |
 | diabri | X | ? | ? | √ | ? | **Dia**lect C version **bri**dge | N/A |
 | fb | ? | ? | ? | √ | ? | **F**ixed **b**udget contains functions for fixed budget logic | N/A |

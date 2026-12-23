@@ -31,8 +31,8 @@ struct HSRepositoryView: View {
     }
 
     private var authenticationSection: some View {
-        HSSettingsSection("Authentication") {
-            HSSettingsRow("Username") {
+        BUISettingsSection("Authentication") {
+            BUISettingsRow("Username") {
                 TextField(
                     "Enter username",
                     text: Binding(
@@ -43,7 +43,7 @@ struct HSRepositoryView: View {
                     .cuiTextInputAutocapitalization(false)
             }
             Divider()
-            HSSettingsRow("Password") {
+            BUISettingsRow("Password") {
                 SecureField(
                     "Password or token",
                     text: Binding(
@@ -56,8 +56,8 @@ struct HSRepositoryView: View {
     }
 
     private var connectionSection: some View {
-        HSSettingsSection {
-            HSSettingsRow("Location") {
+        BUISettingsSection {
+            BUISettingsRow("Location") {
                 TextField(
                     "URL or local path",
                     text: Binding(

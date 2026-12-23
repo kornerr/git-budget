@@ -25,8 +25,8 @@ struct FBView: View {
     }
 
     private var reportedSection: some View {
-        HFBSettingsSection("Reported") {
-            HFBSettingsRow("Day") {
+        BUISettingsSection("Reported") {
+            BUISettingsRow("Day") {
                 TextField("dd.MM", text: Binding(
                     get: { vm.reportedDayMonth },
                     set: { fbSet(F.inputReportedDayMonth, $0) }
@@ -35,7 +35,7 @@ struct FBView: View {
                     .cuiAccessibilityLabel("Day")
             }
             Divider()
-            HFBSettingsRow("Spent") {
+            BUISettingsRow("Spent") {
                 TextField("0", text: Binding(
                     get: { vm.spent },
                     set: { fbSet(F.inputSpent, $0) }
@@ -47,7 +47,7 @@ struct FBView: View {
     }
 
     private var summarySection: some View {
-        HFBSettingsSection("Summary") {
+        BUISettingsSection("Summary") {
             Text(vm.summary)
                 .cuiTextSelection(true)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -56,8 +56,8 @@ struct FBView: View {
     }
 
     private var weekBudgetSection: some View {
-        HFBSettingsSection("Week budget") {
-            HFBSettingsRow("Week budget") {
+        BUISettingsSection("Week budget") {
+            BUISettingsRow("Week budget") {
                 TextField("0", text: Binding(
                     get: { vm.weekBudget },
                     set: { fbSet(F.inputWeekBudget, $0) }

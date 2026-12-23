@@ -4,7 +4,7 @@
     import SwiftUI
 #endif
 
-struct HFBSettingsSection<Content: View>: View {
+struct BUISettingsSection<Content: View>: View {
     let content: Content
     let title: String?
 
