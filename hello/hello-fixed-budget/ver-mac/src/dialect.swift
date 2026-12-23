@@ -856,7 +856,7 @@ func fbShouldResetSpent(_ c: FBContext) -> FBContext {
     /* 2. Upon loading spending for the reported day */
     if
         c.recentField == F.spents,
-        case let amount = fbReportedSpent(c.spents, c.reportedDayMonth),
+        case let amount = fbDaySpent(c.spents, c.reportedDayMonth),
         amount != -1
     {
         c.spent = fbString(amount)
@@ -919,7 +919,7 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
         c.recentField == F.spent ||
         (
             c.recentField == F.spents &&
-            fbReportedSpent(c.spents, c.reportedDayMonth) == -1
+            fbDaySpent(c.spents, c.reportedDayMonth) == -1
         ) ||
         c.recentField == F.weekBudget
     {

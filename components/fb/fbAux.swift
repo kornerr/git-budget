@@ -34,19 +34,19 @@ func fbDayMonthToTimestamp(_ dayMonth: String) -> Int {
     return Int(date.timeIntervalSince1970)
 }
 
-func fbIsValidDayMonth(_ dayMonth: String) -> Bool {
-    return fbDayMonthToTimestamp(dayMonth) != -1
-}
-
-func fbReportedSpent(
+func fbDaySpent(
     _ spents: [String: FBSpent],
-    _ reportedDayMonth: String
+    _ dayMonth: String
 ) -> Float {
-    let timestamp = fbDayMonthToTimestamp(reportedDayMonth)
+    let timestamp = fbDayMonthToTimestamp(dayMonth)
     if timestamp == -1 {
         return -1
     }
     return spents[fbYearMonthDay(timestamp)]?.spent ?? -1
+}
+
+func fbIsValidDayMonth(_ dayMonth: String) -> Bool {
+    return fbDayMonthToTimestamp(dayMonth) != -1
 }
 
 /// Monday is 1 and Sunday is 7
