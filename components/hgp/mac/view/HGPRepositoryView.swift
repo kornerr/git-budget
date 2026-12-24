@@ -47,6 +47,7 @@ struct HGPRepositoryView: View {
                         set: { hgpSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiTFScaleToFit(vm.username)
                     .cuiTextInputAutocapitalization(false)
             }
             Divider()
@@ -72,6 +73,7 @@ struct HGPRepositoryView: View {
                         set: { hgpSet(F.inputRepository, $0) }
                     )
                 )
+                    .cuiTFScaleToFit(vm.repository)
             }
             Divider()
             CUIToggle(
