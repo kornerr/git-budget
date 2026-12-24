@@ -1,15 +1,16 @@
 #if os(Linux) || os(Windows)
+    import Foundation
     import SwiftCrossUI
 #else
     import SwiftUI
 #endif
 
 public extension View {
-    func cuiMinimumScaleFactor() -> some View {
+    func cuiMinimumScaleFactor(_ factor: CGFloat) -> some View {
         #if os(Linux) || os(Windows)
             return self
         #else
-            return minimumScaleFactor(0.5)
+            return minimumScaleFactor(factor)
         #endif
     }
 }

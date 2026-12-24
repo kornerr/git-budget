@@ -47,7 +47,7 @@ struct HGPRepositoryView: View {
                         set: { hgpSet(F.inputUsername, $0) }
                     )
                 )
-                    .cuiMinimumScaleFactor()
+                    .cuiMinimumScaleFactor(0.5)
                     .cuiTextInputAutocapitalization(false)
             }
             Divider()
@@ -73,7 +73,7 @@ struct HGPRepositoryView: View {
                         set: { hgpSet(F.inputRepository, $0) }
                     )
                 )
-                    .cuiMinimumScaleFactor()
+                    .cuiMinimumScaleFactor(0.5)
             }
             Divider()
             CUIToggle(
