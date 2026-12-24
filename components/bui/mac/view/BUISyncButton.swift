@@ -28,21 +28,12 @@ public struct BUISyncButton: View {
 
     public var body: some View {
         Button(action: action) {
-            #if os(Linux) || os(Windows)
-                if let url = Bundle.module.url(forResource: icon, withExtension: "png") {
-                    Image(url)
-                        .resizable()
-                        .frame(width: 18, height: 18)
-                }
-            #else
-                if let appleIcon {
-                    appleIcon
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18)
-                }
-            #endif
+            if !title.isEmpty {
+                Text(title)
+            }
+            else {
+                iconView
+            }
         }
             .help(hint)
             .cuiAccessibilityLabel(hint)
@@ -57,4 +48,23 @@ public struct BUISyncButton: View {
             #endif
         }
     #endif
+
+    @ViewBuilder
+    private var iconView: some View {
+        #if os(Linux) || os(Windows)
+            if let url = Bundle.module.url(forResource: icon, withExtension: "png") {
+                Image(url)
+                    .resizable()
+                    .frame(width: 18, height: 18)
+            }
+        #else
+            if let appleIcon {
+                appleIcon
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
+        #endif
+    }
 }
