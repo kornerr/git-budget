@@ -22,7 +22,11 @@ struct HGCRepositoryView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
             .toolbar(primaryAction: {
-                BUISyncButton("Sync", icon: "SyncIcon") {
+                BUISyncButton(
+                    title: "Sync",
+                    icon: "SyncIcon",
+                    hint: "Sync"
+                ) {
                     hgcSet(F.didClickSync, true)
                 }
             })

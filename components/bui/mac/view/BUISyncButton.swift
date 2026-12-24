@@ -10,15 +10,18 @@
 
 public struct BUISyncButton: View {
     let action: @MainActor @Sendable () -> Void
+    let hint: String
     let icon: String
     let title: String
 
     public init(
-        _ title: String,
+        title: String,
         icon: String,
+        hint: String,
         action: @escaping @MainActor @Sendable () -> Void
     ) {
         self.action = action
+        self.hint = hint
         self.icon = icon
         self.title = title
     }
@@ -30,8 +33,6 @@ public struct BUISyncButton: View {
                     Image(url)
                         .resizable()
                         .frame(width: 18, height: 18)
-                } else {
-                    Text(title)
                 }
             #else
                 if let appleIcon {
@@ -40,15 +41,11 @@ public struct BUISyncButton: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)
-                } else {
-                    Text(title)
                 }
             #endif
         }
-            .help(title)
-            #if !os(Linux) && !os(Windows)
-                .accessibilityLabel(title)
-            #endif
+            .help(hint)
+            .cuiAccessibilityLabel(hint)
     }
 
     #if !os(Linux) && !os(Windows)
