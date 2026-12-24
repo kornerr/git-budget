@@ -38,7 +38,7 @@ struct HSRepositoryView: View {
                         set: { hsSet(F.inputUsername, $0) }
                     )
                 )
-                    .cuiTFScaleToFit(vm.username)
+                    .cuiMinimumScaleFactor()
                     .cuiTextInputAutocapitalization(false)
                     .autocorrectionDisabled()
             }
@@ -69,7 +69,7 @@ struct HSRepositoryView: View {
                         set: { hsSet(F.inputRepository, $0) }
                     )
                 )
-                    .cuiTFScaleToFit(vm.repository)
+                    .cuiMinimumScaleFactor()
                     .cuiTextInputAutocapitalization(false)
                     .autocorrectionDisabled()
             }
