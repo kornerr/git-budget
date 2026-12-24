@@ -62,9 +62,9 @@ struct FBView: View {
     }
 
     private var weekBudgetSection: some View {
-        Section("Week budget") {
+        Section("Weekly budget") {
             HStack(spacing: 12) {
-                Text("Week budget")
+                Text("Weekly budget")
                     .layoutPriority(1)
                 TextField(
                     "0",
@@ -74,7 +74,7 @@ struct FBView: View {
                     )
                 )
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Week budget")
+                    .cuiAccessibilityLabel("Weekly budget")
                     .cuiTFBorderlessRightAligned()
             }
         }
