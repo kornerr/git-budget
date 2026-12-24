@@ -450,8 +450,6 @@ SyncComponent:
     type: component
     oneliners:
         - didClick: gitSet(F.willSync, true)
-        - didLaunch: syncSet(F.hint, "Sync")
-        - didLaunch: syncSet(F.iconName, "SyncIcon")
         - hint: syncVM().hint = c.hint
         - iconName: syncVM().iconName = c.iconName
         - title: syncVM().title = c.title
@@ -463,6 +461,18 @@ SyncComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        hint:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.hint = "Sync"
+        iconName:
+            1. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.iconName = "SyncIcon"
 
 SummaryIn:
     type: struct

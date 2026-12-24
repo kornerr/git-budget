@@ -1510,6 +1510,40 @@ func syncShouldResetDidLaunch(_ c: SyncContext) -> SyncContext {
     return c
 }
 
+func syncShouldResetHint(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.hint = "Sync"
+        c.recentField = F.hint
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func syncShouldResetIconName(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.iconName = "SyncIcon"
+        c.recentField = F.iconName
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
@@ -1563,6 +1597,8 @@ func hsRegisterShoulds(_ ctrl: DialectController) {
 func syncRegisterShoulds(_ ctrl: DialectController) {
     [
         syncShouldResetDidLaunch,
+        syncShouldResetHint,
+        syncShouldResetIconName,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! SyncContext) }
@@ -1637,8 +1673,6 @@ func hsRegisterEffects(_ ctrl: DialectController) {
 func syncRegisterEffects(_ ctrl: DialectController) {
     let _: SyncContext? = registerOneliners(ctrl, [
         F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
-        F.didLaunch, { (c: SyncContext) in syncSet(F.hint, "Sync") },
-        F.didLaunch, { (c: SyncContext) in syncSet(F.iconName, "SyncIcon") },
         F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
         F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
         F.title, { (c: SyncContext) in syncVM().title = c.title },
