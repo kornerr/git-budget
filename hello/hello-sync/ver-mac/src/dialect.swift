@@ -776,6 +776,7 @@ public struct SyncContext: DialectContext {
     public var didClick = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var didSync = Bool()
     public var hint = String()
     public var iconName = String()
     public var title = String()
@@ -791,6 +792,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "didSync") {
+            return didSync as! T
         }
         else if (name == "hint") {
             return hint as! T
@@ -817,6 +821,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "didSync") {
+            didSync = value as! Bool
         }
         else if (name == "hint") {
             hint = value as! String
@@ -1544,6 +1551,43 @@ func syncShouldResetIconName(_ c: SyncContext) -> SyncContext {
     return c
 }
 
+func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon click */
+    if
+        c.recentField == F.didClick
+    {
+        c.title = "Synchronizing"
+        c.recentField = F.title
+        return c
+    }
+
+    /* 2. Upon successful synchronization */
+    if
+        c.recentField == F.didSync &&
+        c.didSync
+    {
+        c.title = "Success"
+        c.recentField = F.title
+        return c
+    }
+
+    /* 3. Upon failed synchronization */
+    if
+        c.recentField == F.didSync &&
+        !c.didSync
+    {
+        c.title = "Error"
+        c.recentField = F.title
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
@@ -1599,6 +1643,7 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
         syncShouldResetDidLaunch,
         syncShouldResetHint,
         syncShouldResetIconName,
+        syncShouldResetTitle,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! SyncContext) }
@@ -1622,6 +1667,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
         F.didSync, { (c: GitContext) in fbSet(F.didSync, c.didSync) },
+        F.didSync, { (c: GitContext) in syncSet(F.didSync, c.didSync) },
         F.dstDir, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.fileName, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.fileName, c.fileName) },
