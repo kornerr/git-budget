@@ -126,7 +126,6 @@ public struct F {
     public static let didClickDeleteLocalRepoDir = "didClickDeleteLocalRepoDir"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
-    public static let didClickSync = "didClickSync"
     public static let didConfirmDeleteLocalRepoDir = "didConfirmDeleteLocalRepoDir"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didDeleteLocalRepoDir = "didDeleteLocalRepoDir"
@@ -139,6 +138,8 @@ public struct F {
     public static let error = "error"
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
+    public static let hint = "hint"
+    public static let icon = "icon"
     public static let inputPassword = "inputPassword"
     public static let inputReportedDayMonth = "inputReportedDayMonth"
     public static let inputRepository = "inputRepository"
@@ -585,7 +586,6 @@ public struct HSContext: DialectContext {
     public var didClickDeleteLocalRepoDir = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
-    public var didClickSync = Bool()
     public var didConfirmDeleteLocalRepoDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -624,9 +624,6 @@ public struct HSContext: DialectContext {
         }
         else if (name == "didClickPush") {
             return didClickPush as! T
-        }
-        else if (name == "didClickSync") {
-            return didClickSync as! T
         }
         else if (name == "didConfirmDeleteLocalRepoDir") {
             return didConfirmDeleteLocalRepoDir as! T
@@ -711,9 +708,6 @@ public struct HSContext: DialectContext {
         else if (name == "didClickPush") {
             didClickPush = value as! Bool
         }
-        else if (name == "didClickSync") {
-            didClickSync = value as! Bool
-        }
         else if (name == "didConfirmDeleteLocalRepoDir") {
             didConfirmDeleteLocalRepoDir = value as! Bool
         }
@@ -782,6 +776,8 @@ public struct SyncContext: DialectContext {
     public var didClick = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var hint = String()
+    public var icon = String()
     public var title = String()
 
     public var recentField = ""
@@ -795,6 +791,12 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "hint") {
+            return hint as! T
+        }
+        else if (name == "icon") {
+            return icon as! T
         }
         else if (name == "title") {
             return title as! T
@@ -815,6 +817,12 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "hint") {
+            hint = value as! String
+        }
+        else if (name == "icon") {
+            icon = value as! String
         }
         else if (name == "title") {
             title = value as! String
@@ -1609,7 +1617,6 @@ func hsRegisterEffects(_ ctrl: DialectController) {
         F.didClickDeleteLocalRepoDir, { (c: HSContext) in hsConfirmDeleteLocalRepoDir() },
         F.didClickOpenLocalRepoDir, { (c: HSContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HSContext) in gitSet(F.willPush, true) },
-        F.didClickSync, { (c: HSContext) in syncSet(F.didClick, true) },
         F.didConfirmDeleteLocalRepoDir, { (c: HSContext) in gitSet(F.willDeleteLocalRepoDir, true) },
         F.password, { (c: HSContext) in hsVM().password = c.password },
         F.password, { (c: HSContext) in gitSet(F.password, c.password) },
@@ -1630,6 +1637,10 @@ func hsRegisterEffects(_ ctrl: DialectController) {
 func syncRegisterEffects(_ ctrl: DialectController) {
     let _: SyncContext? = registerOneliners(ctrl, [
         F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
+        F.didLaunch, { (c: SyncContext) in syncSet(F.hint, "Sync") },
+        F.didLaunch, { (c: SyncContext) in syncSet(F.icon, "SyncIcon") },
+        F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
+        F.icon, { (c: SyncContext) in syncVM().icon = c.icon },
         F.title, { (c: SyncContext) in syncVM().title = c.title },
 
     ])

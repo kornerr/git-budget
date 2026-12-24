@@ -308,7 +308,6 @@ HSContext:
         didClickDeleteLocalRepoDir: Bool
         didClickOpenLocalRepoDir: Bool
         didClickPush: Bool
-        didClickSync: Bool
         didConfirmDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didSetup: Bool
@@ -339,7 +338,6 @@ HSComponent:
         - didClickDeleteLocalRepoDir: hsConfirmDeleteLocalRepoDir()
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
-        - didClickSync: syncSet(F.didClick, true)
         - didConfirmDeleteLocalRepoDir: gitSet(F.willDeleteLocalRepoDir, true)
         - password: hsVM().password = c.password
         - password: gitSet(F.password, c.password)
@@ -444,12 +442,18 @@ SyncContext:
         didClick: Bool
         didLaunch: Bool
         didSetup: Bool
+        hint: String
+        icon: String
         title: String
 
 SyncComponent:
     type: component
     oneliners:
         - didClick: gitSet(F.willSync, true)
+        - didLaunch: syncSet(F.hint, "Sync")
+        - didLaunch: syncSet(F.icon, "SyncIcon")
+        - hint: syncVM().hint = c.hint
+        - icon: syncVM().icon = c.icon
         - title: syncVM().title = c.title
     shoulds:
         didLaunch:

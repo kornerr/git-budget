@@ -5,6 +5,8 @@
 #endif
 
 final class SyncVM: ObservableObject {
+    @Published var hint = ""
+    @Published var icon = ""
     @Published var title = ""
 
     static private(set) weak var shared: SyncVM?

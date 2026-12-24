@@ -8,16 +8,6 @@ final class HSAppImpl {
     let sync = SyncComponent()
     let syncVM = SyncVM()
 
-    @MainActor var syncButton: SyncButton {
-        SyncButton(
-            syncVM,
-            icon: "SyncIcon",
-            hint: "Sync"
-        ) {
-            hsSet(F.didClickSync, true)
-        }
-    }
-
     init() {
         otherSetupConsoleLogging(fb.ctrl, "FB")
         otherSetupConsoleLogging(git.ctrl, "Git", [F.password])
