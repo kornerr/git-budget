@@ -9,7 +9,7 @@ public extension View {
         #if os(Linux) || os(Windows)
             return self
         #else
-            return minimumScaleFactor(CUI_TF_MINIMUM_SCALE)
+            return minimumScaleFactor(0.5)
         #endif
     }
 }
