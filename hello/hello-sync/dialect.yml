@@ -339,7 +339,7 @@ HSComponent:
         - didClickDeleteLocalRepoDir: hsConfirmDeleteLocalRepoDir()
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
-        - didClickSync: gitSet(F.willSync, true)
+        - didClickSync: syncSet(F.didClick, true)
         - didConfirmDeleteLocalRepoDir: gitSet(F.willDeleteLocalRepoDir, true)
         - password: hsVM().password = c.password
         - password: gitSet(F.password, c.password)
@@ -437,6 +437,26 @@ HSComponent:
                     c.recentField == F.inputUsername
                 then:
                     c.willSaveRepositorySettings = true
+
+SyncContext:
+    type: context
+    fields:
+        didClick: Bool
+        didLaunch: Bool
+        didSetup: Bool
+
+SyncComponent:
+    type: component
+    oneliners:
+        - didClick: gitSet(F.willSync, true)
+    shoulds:
+        didLaunch:
+            1. Only once during the first setup:
+                if:
+                    c.recentField == F.didSetup &&
+                    c.didLaunch == false
+                then:
+                    c.didLaunch = true
 
 SummaryIn:
     type: struct

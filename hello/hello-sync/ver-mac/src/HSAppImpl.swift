@@ -5,17 +5,20 @@ final class HSAppImpl {
     let gitVM = GitVM()
     let hs = HSComponent()
     let hsVM = HSVM()
+    let sync = SyncComponent()
 
     init() {
         otherSetupConsoleLogging(fb.ctrl, "FB")
         otherSetupConsoleLogging(git.ctrl, "Git", [F.password])
         otherSetupConsoleLogging(hs.ctrl, "HS", [F.inputPassword, F.loadedPassword, F.password])
+        otherSetupConsoleLogging(sync.ctrl, "Sync")
     }
 
     func setup() {
         fb.setup()
         hs.setup(gitVM.queue)
         git.setup()
+        sync.setup()
     }
 
     func teardown() {
