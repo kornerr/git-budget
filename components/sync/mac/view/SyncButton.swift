@@ -33,9 +33,9 @@ struct SyncButton: View {
     #if !os(Linux) && !os(Windows)
         private var appleIcon: Image? {
             #if os(macOS)
-                return NSImage(named: NSImage.Name(vm.icon)).map(Image.init(nsImage:))
+                return NSImage(named: NSImage.Name(vm.iconName)).map(Image.init(nsImage:))
             #else
-                return Image(vm.icon)
+                return Image(vm.iconName)
             #endif
         }
     #endif
@@ -43,7 +43,7 @@ struct SyncButton: View {
     @ViewBuilder
     private var iconView: some View {
         #if os(Linux) || os(Windows)
-            if let url = Bundle.module.url(forResource: vm.icon, withExtension: "png") {
+            if let url = Bundle.module.url(forResource: vm.iconName, withExtension: "png") {
                 Image(url)
                     .resizable()
                     .frame(width: 18, height: 18)

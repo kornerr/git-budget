@@ -139,7 +139,7 @@ public struct F {
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
     public static let hint = "hint"
-    public static let icon = "icon"
+    public static let iconName = "iconName"
     public static let inputPassword = "inputPassword"
     public static let inputReportedDayMonth = "inputReportedDayMonth"
     public static let inputRepository = "inputRepository"
@@ -777,7 +777,7 @@ public struct SyncContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
     public var hint = String()
-    public var icon = String()
+    public var iconName = String()
     public var title = String()
 
     public var recentField = ""
@@ -795,8 +795,8 @@ public struct SyncContext: DialectContext {
         else if (name == "hint") {
             return hint as! T
         }
-        else if (name == "icon") {
-            return icon as! T
+        else if (name == "iconName") {
+            return iconName as! T
         }
         else if (name == "title") {
             return title as! T
@@ -821,8 +821,8 @@ public struct SyncContext: DialectContext {
         else if (name == "hint") {
             hint = value as! String
         }
-        else if (name == "icon") {
-            icon = value as! String
+        else if (name == "iconName") {
+            iconName = value as! String
         }
         else if (name == "title") {
             title = value as! String
@@ -1638,9 +1638,9 @@ func syncRegisterEffects(_ ctrl: DialectController) {
     let _: SyncContext? = registerOneliners(ctrl, [
         F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
         F.didLaunch, { (c: SyncContext) in syncSet(F.hint, "Sync") },
-        F.didLaunch, { (c: SyncContext) in syncSet(F.icon, "SyncIcon") },
+        F.didLaunch, { (c: SyncContext) in syncSet(F.iconName, "SyncIcon") },
         F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
-        F.icon, { (c: SyncContext) in syncVM().icon = c.icon },
+        F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
         F.title, { (c: SyncContext) in syncVM().title = c.title },
 
     ])

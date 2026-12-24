@@ -443,7 +443,7 @@ SyncContext:
         didLaunch: Bool
         didSetup: Bool
         hint: String
-        icon: String
+        iconName: String
         title: String
 
 SyncComponent:
@@ -451,9 +451,9 @@ SyncComponent:
     oneliners:
         - didClick: gitSet(F.willSync, true)
         - didLaunch: syncSet(F.hint, "Sync")
-        - didLaunch: syncSet(F.icon, "SyncIcon")
+        - didLaunch: syncSet(F.iconName, "SyncIcon")
         - hint: syncVM().hint = c.hint
-        - icon: syncVM().icon = c.icon
+        - iconName: syncVM().iconName = c.iconName
         - title: syncVM().title = c.title
     shoulds:
         didLaunch:
