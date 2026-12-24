@@ -8,7 +8,7 @@
     import SwiftUI
 #endif
 
-public struct CUIIconButton: View {
+public struct BUISyncButton: View {
     let action: @MainActor @Sendable () -> Void
     let icon: String
     let title: String

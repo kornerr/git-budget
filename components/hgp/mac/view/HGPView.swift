@@ -32,7 +32,7 @@ struct HGPView: View {
                 }
             }
                 .toolbar(primaryAction: {
-                    CUIIconButton("Sync", icon: "SyncIcon") {
+                    BUISyncButton("Sync", icon: "SyncIcon") {
                         hgpSet(F.didClickSync, true)
                     }
                 })

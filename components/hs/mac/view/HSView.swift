@@ -41,7 +41,7 @@ struct HSView: View {
                 }
             }
                 .toolbar(primaryAction: {
-                    CUIIconButton("Sync", icon: "SyncIcon") {
+                    BUISyncButton("Sync", icon: "SyncIcon") {
                         hsSet(F.didClickSync, true)
                     }
                 })

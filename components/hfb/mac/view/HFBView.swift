@@ -41,7 +41,7 @@ struct HFBView: View {
                 }
             }
                 .toolbar(primaryAction: {
-                    CUIIconButton("Sync", icon: "SyncIcon") {
+                    BUISyncButton("Sync", icon: "SyncIcon") {
                         hfbSet(F.didClickSync, true)
                     }
                 })
