@@ -8,13 +8,14 @@
     import SwiftUI
 #endif
 
-public struct SyncButton: View {
+struct SyncButton: View {
     let action: @MainActor @Sendable () -> Void
     let hint: String
     let icon: String
-    @CUIObservedObject var vm = syncVM()
+    @CUIObservedObject var vm: SyncVM
 
-    public init(
+    init(
+        _ vm: SyncVM,
         icon: String,
         hint: String,
         action: @escaping @MainActor @Sendable () -> Void
@@ -22,9 +23,10 @@ public struct SyncButton: View {
         self.action = action
         self.hint = hint
         self.icon = icon
+        self.vm = vm
     }
 
-    public var body: some View {
+    var body: some View {
         Button(action: action) {
             if !vm.title.isEmpty {
                 Text(vm.title)
