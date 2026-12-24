@@ -8,14 +8,13 @@
     import SwiftUI
 #endif
 
-public struct BUISyncButton: View {
+public struct SyncButton: View {
     let action: @MainActor @Sendable () -> Void
     let hint: String
     let icon: String
-    let title: String
+    @CUIObservedObject var vm = syncVM()
 
     public init(
-        title: String,
         icon: String,
         hint: String,
         action: @escaping @MainActor @Sendable () -> Void
@@ -23,13 +22,12 @@ public struct BUISyncButton: View {
         self.action = action
         self.hint = hint
         self.icon = icon
-        self.title = title
     }
 
     public var body: some View {
         Button(action: action) {
-            if !title.isEmpty {
-                Text(title)
+            if !vm.title.isEmpty {
+                Text(vm.title)
             }
             else {
                 iconView

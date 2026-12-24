@@ -170,6 +170,7 @@ public struct F {
     public static let spents = "spents"
     public static let summary = "summary"
     public static let summaryIn = "summaryIn"
+    public static let title = "title"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
@@ -781,6 +782,7 @@ public struct SyncContext: DialectContext {
     public var didClick = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
+    public var title = String()
 
     public var recentField = ""
 
@@ -793,6 +795,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
+        }
+        else if (name == "title") {
+            return title as! T
         }
 
         return "unknown-field-name" as! T
@@ -810,6 +815,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
+        }
+        else if (name == "title") {
+            title = value as! String
         }
 
     }
@@ -1622,6 +1630,7 @@ func hsRegisterEffects(_ ctrl: DialectController) {
 func syncRegisterEffects(_ ctrl: DialectController) {
     let _: SyncContext? = registerOneliners(ctrl, [
         F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
+        F.title, { (c: SyncContext) in syncVM().title = c.title },
 
     ])
 }

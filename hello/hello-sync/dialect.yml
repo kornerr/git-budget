@@ -444,11 +444,13 @@ SyncContext:
         didClick: Bool
         didLaunch: Bool
         didSetup: Bool
+        title: String
 
 SyncComponent:
     type: component
     oneliners:
         - didClick: gitSet(F.willSync, true)
+        - title: syncVM().title = c.title
     shoulds:
         didLaunch:
             1. Only once during the first setup:

@@ -6,6 +6,7 @@ final class HSAppImpl {
     let hs = HSComponent()
     let hsVM = HSVM()
     let sync = SyncComponent()
+    let syncVM = SyncVM()
 
     init() {
         otherSetupConsoleLogging(fb.ctrl, "FB")
