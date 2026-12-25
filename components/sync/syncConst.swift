@@ -1,0 +1,1 @@
+let SYNC_TITLE_WIDTH = 15

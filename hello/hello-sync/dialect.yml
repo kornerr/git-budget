@@ -495,7 +495,7 @@ SyncComponent:
                     c.recentField == F.titleQueue &&
                     !c.titleQueue.isEmpty
                 then:
-                    c.title = c.titleQueue[0]
+                    c.title = syncPad(c.titleQueue[0], SYNC_TITLE_WIDTH)
         titleQueue:
             1. Upon click:
                 if:
@@ -507,13 +507,13 @@ SyncComponent:
                     c.recentField == F.didSync &&
                     c.didSync
                 then:
-                    c.titleQueue.append("      Success")
+                    c.titleQueue.append("Success")
             3. Upon failed synchronization:
                 if:
                     c.recentField == F.didSync &&
                     !c.didSync
                 then:
-                    c.titleQueue.append("        Error")
+                    c.titleQueue.append("Error")
             4. Upon timer tick:
                 if:
                     c.recentField == F.didTick &&
