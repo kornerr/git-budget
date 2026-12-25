@@ -16,7 +16,7 @@ struct SyncButton: View {
     }
 
     var body: some View {
-        CUIAnimatedButton(duration: 0.3, value: vm.title) {
+        Button {
             syncSet(F.didClick, true)
         } label: {
             if !vm.title.isEmpty {
