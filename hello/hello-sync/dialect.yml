@@ -493,6 +493,12 @@ SyncComponent:
                     c.timeout == 0
                 then:
                     c.timeout = 1000
+            2. Upon titleQueue depletion:
+                if:
+                    c.recentField == F.titleQueue &&
+                    c.titleQueue.isEmpty
+                then:
+                    c.timeout = 0
         title:
             1. Upon titleQueue change:
                 if:
@@ -500,6 +506,12 @@ SyncComponent:
                     !c.titleQueue.isEmpty
                 then:
                     c.title = c.titleQueue[0]
+            2. Upon depletion of titleQueue:
+                if:
+                    c.recentField == F.titleQueue &&
+                    c.titleQueue.isEmpty
+                then:
+                    c.title = ""
         titleQueue:
             1. Upon clone:
                 if:
@@ -517,18 +529,27 @@ SyncComponent:
                     c.didSync
                 then:
                     c.titleQueue.append("Success")
+                    c.titleQueue.append(SYNC_EOF)
             4. Upon failed synchronization:
                 if:
                     c.recentField == F.didSync &&
                     !c.didSync
                 then:
                     c.titleQueue.append("Error")
-            5. Upon timer tick:
+                    c.titleQueue.append(SYNC_EOF)
+            5. Upon timer tick remove except for the last one:
                 if:
                     c.recentField == F.didTick &&
-                    !c.titleQueue.isEmpty
+                    c.titleQueue.count > 1
                 then:
                     c.titleQueue.removeFirst()
+            6. Upon timer tick remove the last one if it's EOF:
+                if:
+                    c.recentField == F.didTick &&
+                    c.titleQueue.count == 1 &&
+                    c.titleQueue[0] == SYNC_EOF
+                then:
+                    c.titleQueue = []
 
 SummaryIn:
     type: struct

@@ -1610,6 +1610,16 @@ func syncShouldResetTimeout(_ c: SyncContext) -> SyncContext {
         return c
     }
 
+    /* 2. Upon titleQueue depletion */
+    if
+        c.recentField == F.titleQueue &&
+        c.titleQueue.isEmpty
+    {
+        c.timeout = 0
+        c.recentField = F.timeout
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -1624,6 +1634,16 @@ func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
         !c.titleQueue.isEmpty
     {
         c.title = c.titleQueue[0]
+        c.recentField = F.title
+        return c
+    }
+
+    /* 2. Upon depletion of titleQueue */
+    if
+        c.recentField == F.titleQueue &&
+        c.titleQueue.isEmpty
+    {
+        c.title = ""
         c.recentField = F.title
         return c
     }
@@ -1660,6 +1680,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         c.didSync
     {
         c.titleQueue.append("Success")
+        c.titleQueue.append(SYNC_EOF)
         c.recentField = F.titleQueue
         return c
     }
@@ -1670,16 +1691,28 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         !c.didSync
     {
         c.titleQueue.append("Error")
+        c.titleQueue.append(SYNC_EOF)
         c.recentField = F.titleQueue
         return c
     }
 
-    /* 5. Upon timer tick */
+    /* 5. Upon timer tick remove except for the last one */
     if
         c.recentField == F.didTick &&
-        !c.titleQueue.isEmpty
+        c.titleQueue.count > 1
     {
         c.titleQueue.removeFirst()
+        c.recentField = F.titleQueue
+        return c
+    }
+
+    /* 6. Upon timer tick remove the last one if it's EOF */
+    if
+        c.recentField == F.didTick &&
+        c.titleQueue.count == 1 &&
+        c.titleQueue[0] == SYNC_EOF
+    {
+        c.titleQueue = []
         c.recentField = F.titleQueue
         return c
     }
