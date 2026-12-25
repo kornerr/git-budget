@@ -447,6 +447,7 @@ SyncContext:
         hint: String
         iconName: String
         title: String
+        titleQueue: [String]
 
 SyncComponent:
     type: component
@@ -475,24 +476,24 @@ SyncComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.iconName = "SyncIcon"
-        title:
+        titleQueue:
             1. Upon click:
                 if:
                     c.recentField == F.didClick
                 then:
-                    c.title = "Synchronizing"
+                    c.titleQueue.append("Synchronizing")
             2. Upon successful synchronization:
                 if:
                     c.recentField == F.didSync &&
                     c.didSync
                 then:
-                    c.title = "Success"
+                    c.titleQueue.append("Success")
             3. Upon failed synchronization:
                 if:
                     c.recentField == F.didSync &&
                     !c.didSync
                 then:
-                    c.title = "Error"
+                    c.titleQueue.append("Error")
 
 SummaryIn:
     type: struct

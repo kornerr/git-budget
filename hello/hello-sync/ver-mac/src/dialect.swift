@@ -172,6 +172,7 @@ public struct F {
     public static let summary = "summary"
     public static let summaryIn = "summaryIn"
     public static let title = "title"
+    public static let titleQueue = "titleQueue"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
@@ -780,6 +781,7 @@ public struct SyncContext: DialectContext {
     public var hint = String()
     public var iconName = String()
     public var title = String()
+    public var titleQueue = [String]()
 
     public var recentField = ""
 
@@ -804,6 +806,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "title") {
             return title as! T
+        }
+        else if (name == "titleQueue") {
+            return titleQueue as! T
         }
 
         return "unknown-field-name" as! T
@@ -833,6 +838,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "title") {
             title = value as! String
+        }
+        else if (name == "titleQueue") {
+            titleQueue = value as! [String]
         }
 
     }
@@ -1551,15 +1559,15 @@ func syncShouldResetIconName(_ c: SyncContext) -> SyncContext {
     return c
 }
 
-func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
+func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     var c = c
 
     /* 1. Upon click */
     if
         c.recentField == F.didClick
     {
-        c.title = "Synchronizing"
-        c.recentField = F.title
+        c.titleQueue.append("Synchronizing")
+        c.recentField = F.titleQueue
         return c
     }
 
@@ -1568,8 +1576,8 @@ func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
         c.recentField == F.didSync &&
         c.didSync
     {
-        c.title = "Success"
-        c.recentField = F.title
+        c.titleQueue.append("Success")
+        c.recentField = F.titleQueue
         return c
     }
 
@@ -1578,8 +1586,8 @@ func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
         c.recentField == F.didSync &&
         !c.didSync
     {
-        c.title = "Error"
-        c.recentField = F.title
+        c.titleQueue.append("Error")
+        c.recentField = F.titleQueue
         return c
     }
 
@@ -1643,7 +1651,7 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
         syncShouldResetDidLaunch,
         syncShouldResetHint,
         syncShouldResetIconName,
-        syncShouldResetTitle,
+        syncShouldResetTitleQueue,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! SyncContext) }
