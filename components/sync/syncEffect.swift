@@ -1,6 +1,6 @@
 import Dispatch
 
-func syncResetTimer(
+func syncTimerReset(
     _ vm: SyncVM,
     _ timeout: Int
 ) {
@@ -8,13 +8,13 @@ func syncResetTimer(
     vm.timer.schedule(deadline: .now() + interval, repeating: interval)
 }
 
-func syncSetupTimer(_ vm: SyncVM) {
+func syncTimerSetup(_ vm: SyncVM) {
     vm.timer.setEventHandler {
         syncSet(F.didTick, true)
     }
     vm.timer.activate()
 }
 
-func syncTeardownTimer(_ vm: SyncVM) {
+func syncTimerTeardown(_ vm: SyncVM) {
     vm.timer.cancel()
 }

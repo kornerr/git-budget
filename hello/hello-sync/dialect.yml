@@ -456,12 +456,12 @@ SyncComponent:
     type: component
     oneliners:
         - didClick: gitSet(F.willSync, true)
-        - didLaunch: syncSetupTimer(syncVM())
+        - didLaunch: syncTimerSetup(syncVM())
         - hint: syncVM().hint = c.hint
         - iconName: syncVM().iconName = c.iconName
-        - timeout: syncResetTimer(syncVM(), c.timeout)
+        - timeout: syncTimerReset(syncVM(), c.timeout)
         - title: syncVM().title = c.title
-        - willTeardown: syncTeardownTimer(syncVM())
+        - willTeardown: syncTimerTeardown(syncVM())
     shoulds:
         didLaunch:
             1. Only once during the first setup:
