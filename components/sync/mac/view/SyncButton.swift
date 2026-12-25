@@ -23,6 +23,7 @@ struct SyncButton: View {
                 HStack {
                     Text(vm.title)
                     ProgressView()
+                        .cuiControlSize(.small)
                 }
             }
             else {
