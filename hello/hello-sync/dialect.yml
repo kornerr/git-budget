@@ -444,8 +444,10 @@ SyncContext:
         didLaunch: Bool
         didSetup: Bool
         didSync: Bool
+        didTick: Bool
         hint: String
         iconName: String
+        timeout: Int
         title: String
         titleQueue: [String]
 
@@ -455,6 +457,7 @@ SyncComponent:
         - didClick: gitSet(F.willSync, true)
         - hint: syncVM().hint = c.hint
         - iconName: syncVM().iconName = c.iconName
+        - timeout: syncResetTimer(syncVM(), c.timeout)
         - title: syncVM().title = c.title
     shoulds:
         didLaunch:
@@ -476,6 +479,13 @@ SyncComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.iconName = "SyncIcon"
+        timeout:
+            1. Upon click:
+                if:
+                    c.recentField == F.didClick &&
+                    c.timeout == 0
+                then:
+                    c.timeout = 1000
         titleQueue:
             1. Upon click:
                 if:

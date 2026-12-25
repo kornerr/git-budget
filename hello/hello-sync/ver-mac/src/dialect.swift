@@ -133,6 +133,7 @@ public struct F {
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
     public static let didSetup = "didSetup"
     public static let didSync = "didSync"
+    public static let didTick = "didTick"
     public static let dstDir = "dstDir"
     public static let dt = "dt"
     public static let error = "error"
@@ -171,6 +172,7 @@ public struct F {
     public static let spents = "spents"
     public static let summary = "summary"
     public static let summaryIn = "summaryIn"
+    public static let timeout = "timeout"
     public static let title = "title"
     public static let titleQueue = "titleQueue"
     public static let username = "username"
@@ -778,8 +780,10 @@ public struct SyncContext: DialectContext {
     public var didLaunch = Bool()
     public var didSetup = Bool()
     public var didSync = Bool()
+    public var didTick = Bool()
     public var hint = String()
     public var iconName = String()
+    public var timeout = Int()
     public var title = String()
     public var titleQueue = [String]()
 
@@ -798,11 +802,17 @@ public struct SyncContext: DialectContext {
         else if (name == "didSync") {
             return didSync as! T
         }
+        else if (name == "didTick") {
+            return didTick as! T
+        }
         else if (name == "hint") {
             return hint as! T
         }
         else if (name == "iconName") {
             return iconName as! T
+        }
+        else if (name == "timeout") {
+            return timeout as! T
         }
         else if (name == "title") {
             return title as! T
@@ -830,11 +840,17 @@ public struct SyncContext: DialectContext {
         else if (name == "didSync") {
             didSync = value as! Bool
         }
+        else if (name == "didTick") {
+            didTick = value as! Bool
+        }
         else if (name == "hint") {
             hint = value as! String
         }
         else if (name == "iconName") {
             iconName = value as! String
+        }
+        else if (name == "timeout") {
+            timeout = value as! Int
         }
         else if (name == "title") {
             title = value as! String
@@ -1559,6 +1575,24 @@ func syncShouldResetIconName(_ c: SyncContext) -> SyncContext {
     return c
 }
 
+func syncShouldResetTimeout(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon click */
+    if
+        c.recentField == F.didClick &&
+        c.timeout == 0
+    {
+        c.timeout = 1000
+        c.recentField = F.timeout
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     var c = c
 
@@ -1651,6 +1685,7 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
         syncShouldResetDidLaunch,
         syncShouldResetHint,
         syncShouldResetIconName,
+        syncShouldResetTimeout,
         syncShouldResetTitleQueue,
 
     ].forEach { f in
@@ -1729,6 +1764,7 @@ func syncRegisterEffects(_ ctrl: DialectController) {
         F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
         F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
         F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
+        F.timeout, { (c: SyncContext) in syncResetTimer(syncVM(), c.timeout) },
         F.title, { (c: SyncContext) in syncVM().title = c.title },
 
     ])
