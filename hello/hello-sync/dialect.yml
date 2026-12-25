@@ -489,6 +489,13 @@ SyncComponent:
                     c.timeout == 0
                 then:
                     c.timeout = 1000
+        title:
+            1. Upon titleQueue change:
+                if:
+                    c.recentField == F.titleQueue &&
+                    !c.titleQueue.isEmpty
+                then:
+                    c.title = c.titleQueue[0]
         titleQueue:
             1. Upon click:
                 if:

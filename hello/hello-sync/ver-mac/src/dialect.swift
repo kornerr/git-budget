@@ -1601,6 +1601,24 @@ func syncShouldResetTimeout(_ c: SyncContext) -> SyncContext {
     return c
 }
 
+func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon titleQueue change */
+    if
+        c.recentField == F.titleQueue &&
+        !c.titleQueue.isEmpty
+    {
+        c.title = c.titleQueue[0]
+        c.recentField = F.title
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     var c = c
 
@@ -1694,6 +1712,7 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
         syncShouldResetHint,
         syncShouldResetIconName,
         syncShouldResetTimeout,
+        syncShouldResetTitle,
         syncShouldResetTitleQueue,
 
     ].forEach { f in
