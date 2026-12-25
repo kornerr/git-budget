@@ -19,7 +19,7 @@ final class HSAppImpl {
         fb.setup()
         hs.setup(gitVM.queue)
         git.setup()
-        sync.setup(syncVM.timer)
+        sync.setup()
     }
 
     func teardown() {

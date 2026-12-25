@@ -10,11 +10,7 @@ class SyncComponent {
         syncRegisterShoulds(ctrl)
     }
 
-    func setup(_ timer: DispatchSourceTimer) {
-        timer.setEventHandler {
-            syncSet(F.didTick, true)
-        }
-        timer.activate()
+    func setup() {
         syncSet(F.didSetup, true)
     }
 

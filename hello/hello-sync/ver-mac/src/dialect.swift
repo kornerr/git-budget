@@ -1762,6 +1762,7 @@ func hsRegisterEffects(_ ctrl: DialectController) {
 func syncRegisterEffects(_ ctrl: DialectController) {
     let _: SyncContext? = registerOneliners(ctrl, [
         F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
+        F.didLaunch, { (c: SyncContext) in syncSetupTimer(syncVM()) },
         F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
         F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
         F.timeout, { (c: SyncContext) in syncResetTimer(syncVM(), c.timeout) },

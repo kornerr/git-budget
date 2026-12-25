@@ -455,6 +455,7 @@ SyncComponent:
     type: component
     oneliners:
         - didClick: gitSet(F.willSync, true)
+        - didLaunch: syncSetupTimer(syncVM())
         - hint: syncVM().hint = c.hint
         - iconName: syncVM().iconName = c.iconName
         - timeout: syncResetTimer(syncVM(), c.timeout)
