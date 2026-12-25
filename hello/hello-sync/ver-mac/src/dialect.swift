@@ -1651,6 +1651,16 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         return c
     }
 
+    /* 4. Upon timer tick */
+    if
+        c.recentField == F.didTick &&
+        !c.titleQueue.isEmpty
+    {
+        c.titleQueue.removeFirst()
+        c.recentField = F.titleQueue
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c

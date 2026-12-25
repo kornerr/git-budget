@@ -514,6 +514,12 @@ SyncComponent:
                     !c.didSync
                 then:
                     c.titleQueue.append("Error")
+            4. Upon timer tick:
+                if:
+                    c.recentField == F.didTick &&
+                    !c.titleQueue.isEmpty
+                then:
+                    c.titleQueue.removeFirst()
 
 SummaryIn:
     type: struct
