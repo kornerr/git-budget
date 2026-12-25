@@ -193,6 +193,7 @@ public struct F {
     public static let willSaveRepositorySettings = "willSaveRepositorySettings"
     public static let willSetupGit = "willSetupGit"
     public static let willSync = "willSync"
+    public static let willTeardown = "willTeardown"
 
 }
 public struct FBSpent {
@@ -786,6 +787,7 @@ public struct SyncContext: DialectContext {
     public var timeout = Int()
     public var title = String()
     public var titleQueue = [String]()
+    public var willTeardown = Bool()
 
     public var recentField = ""
 
@@ -819,6 +821,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "titleQueue") {
             return titleQueue as! T
+        }
+        else if (name == "willTeardown") {
+            return willTeardown as! T
         }
 
         return "unknown-field-name" as! T
@@ -857,6 +862,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "titleQueue") {
             titleQueue = value as! [String]
+        }
+        else if (name == "willTeardown") {
+            willTeardown = value as! Bool
         }
 
     }
@@ -1767,6 +1775,7 @@ func syncRegisterEffects(_ ctrl: DialectController) {
         F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
         F.timeout, { (c: SyncContext) in syncResetTimer(syncVM(), c.timeout) },
         F.title, { (c: SyncContext) in syncVM().title = c.title },
+        F.willTeardown, { (c: SyncContext) in syncTeardownTimer(syncVM()) },
 
     ])
 }

@@ -14,3 +14,7 @@ func syncSetupTimer(_ vm: SyncVM) {
     }
     vm.timer.activate()
 }
+
+func syncTeardownTimer(_ vm: SyncVM) {
+    vm.timer.cancel()
+}

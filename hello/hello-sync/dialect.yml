@@ -450,6 +450,7 @@ SyncContext:
         timeout: Int
         title: String
         titleQueue: [String]
+        willTeardown: Bool
 
 SyncComponent:
     type: component
@@ -460,6 +461,7 @@ SyncComponent:
         - iconName: syncVM().iconName = c.iconName
         - timeout: syncResetTimer(syncVM(), c.timeout)
         - title: syncVM().title = c.title
+        - willTeardown: syncTeardownTimer(syncVM())
     shoulds:
         didLaunch:
             1. Only once during the first setup:

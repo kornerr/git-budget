@@ -1,5 +1,3 @@
-import Dispatch
-
 class SyncComponent {
     let ctrl = DialectController(SyncContext())
     static private(set) weak var singleton: SyncComponent?
@@ -12,9 +10,5 @@ class SyncComponent {
 
     func setup() {
         syncSet(F.didSetup, true)
-    }
-
-    func teardown(_ timer: DispatchSourceTimer) {
-        timer.cancel()
     }
 }
