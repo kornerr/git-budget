@@ -787,6 +787,8 @@ public struct SyncContext: DialectContext {
     public var timeout = Int()
     public var title = String()
     public var titleQueue = [String]()
+    public var willClone = Bool()
+    public var willPull = Bool()
     public var willTeardown = Bool()
 
     public var recentField = ""
@@ -821,6 +823,12 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "titleQueue") {
             return titleQueue as! T
+        }
+        else if (name == "willClone") {
+            return willClone as! T
+        }
+        else if (name == "willPull") {
+            return willPull as! T
         }
         else if (name == "willTeardown") {
             return willTeardown as! T
@@ -862,6 +870,12 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "titleQueue") {
             titleQueue = value as! [String]
+        }
+        else if (name == "willClone") {
+            willClone = value as! Bool
+        }
+        else if (name == "willPull") {
+            willPull = value as! Bool
         }
         else if (name == "willTeardown") {
             willTeardown = value as! Bool
@@ -1622,16 +1636,25 @@ func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
 func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     var c = c
 
-    /* 1. Upon click */
+    /* 1. Upon clone */
     if
-        c.recentField == F.didClick
+        c.recentField == F.willClone
     {
-        c.titleQueue.append("Synchronizing")
+        c.titleQueue.append("Cloning")
         c.recentField = F.titleQueue
         return c
     }
 
-    /* 2. Upon successful synchronization */
+    /* 2. Upon pull */
+    if
+        c.recentField == F.willPull
+    {
+        c.titleQueue.append("Pulling")
+        c.recentField = F.titleQueue
+        return c
+    }
+
+    /* 3. Upon successful synchronization */
     if
         c.recentField == F.didSync &&
         c.didSync
@@ -1641,7 +1664,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         return c
     }
 
-    /* 3. Upon failed synchronization */
+    /* 4. Upon failed synchronization */
     if
         c.recentField == F.didSync &&
         !c.didSync
@@ -1651,7 +1674,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         return c
     }
 
-    /* 4. Upon timer tick */
+    /* 5. Upon timer tick */
     if
         c.recentField == F.didTick &&
         !c.titleQueue.isEmpty
@@ -1758,11 +1781,13 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willAppendLogLine, { (c: GitContext) in gitAppendLogLine(c.dstDir, F.didAppendLogLine) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
+        F.willClone, { (c: GitContext) in syncSet(F.willClone, true) },
         F.willClone, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willClone, true) },
         F.willCommit, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willCommit, true) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
         F.willDeleteLocalRepoDir, { (c: GitContext) in gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir) },
         F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
+        F.willPull, { (c: GitContext) in syncSet(F.willPull, true) },
         F.willPull, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willPull, true) },
         F.willPush, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willPush, true) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },

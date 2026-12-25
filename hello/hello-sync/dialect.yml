@@ -171,11 +171,13 @@ GitComponent:
         - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
+        - willClone: syncSet(F.willClone, true)
         - willClone: gitEnqueue(gitVM(), umbri.F.willClone, true)
         - willCommit: gitEnqueue(gitVM(), umbri.F.willCommit, true)
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
+        - willPull: syncSet(F.willPull, true)
         - willPull: gitEnqueue(gitVM(), umbri.F.willPull, true)
         - willPush: gitEnqueue(gitVM(), umbri.F.willPush, true)
         - willResolveDstDir: gitResolveDstDir()
@@ -450,6 +452,8 @@ SyncContext:
         timeout: Int
         title: String
         titleQueue: [String]
+        willClone: Bool
+        willPull: Bool
         willTeardown: Bool
 
 SyncComponent:
@@ -497,24 +501,29 @@ SyncComponent:
                 then:
                     c.title = syncPad(c.titleQueue[0], SYNC_TITLE_WIDTH)
         titleQueue:
-            1. Upon click:
+            1. Upon clone:
                 if:
-                    c.recentField == F.didClick
+                    c.recentField == F.willClone
                 then:
-                    c.titleQueue.append("Synchronizing")
-            2. Upon successful synchronization:
+                    c.titleQueue.append("Cloning")
+            2. Upon pull:
+                if:
+                    c.recentField == F.willPull
+                then:
+                    c.titleQueue.append("Pulling")
+            3. Upon successful synchronization:
                 if:
                     c.recentField == F.didSync &&
                     c.didSync
                 then:
                     c.titleQueue.append("Success")
-            3. Upon failed synchronization:
+            4. Upon failed synchronization:
                 if:
                     c.recentField == F.didSync &&
                     !c.didSync
                 then:
                     c.titleQueue.append("Error")
-            4. Upon timer tick:
+            5. Upon timer tick:
                 if:
                     c.recentField == F.didTick &&
                     !c.titleQueue.isEmpty
