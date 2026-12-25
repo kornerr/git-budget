@@ -34,7 +34,7 @@ struct SyncButton: View {
                         .cuiOpacity(vm.title.isEmpty ? 0 : 1)
                 }
             }
-                .cuiAnimation(.easeInOut(duration: 0.3), value: vm.title)
+                .cuiAnimation(.easeInOut(duration: 0.5), value: vm.title)
         }
             .help(vm.hint)
             .cuiAccessibilityLabel(vm.hint)

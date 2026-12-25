@@ -1,2 +1,1 @@
-let SYNC_EOF = "EOF"
-let SYNC_LONG_WORD = "Synchronizing"
+let SYNC_LONG_WORD = "Pulling12"

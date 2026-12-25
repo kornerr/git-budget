@@ -192,6 +192,7 @@ public struct F {
     public static let willResolveDstDir = "willResolveDstDir"
     public static let willSaveRepositorySettings = "willSaveRepositorySettings"
     public static let willSetupGit = "willSetupGit"
+    public static let willStop = "willStop"
     public static let willSync = "willSync"
     public static let willTeardown = "willTeardown"
 
@@ -789,6 +790,7 @@ public struct SyncContext: DialectContext {
     public var titleQueue = [String]()
     public var willClone = Bool()
     public var willPull = Bool()
+    public var willStop = Bool()
     public var willTeardown = Bool()
 
     public var recentField = ""
@@ -829,6 +831,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "willPull") {
             return willPull as! T
+        }
+        else if (name == "willStop") {
+            return willStop as! T
         }
         else if (name == "willTeardown") {
             return willTeardown as! T
@@ -876,6 +881,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "willPull") {
             willPull = value as! Bool
+        }
+        else if (name == "willStop") {
+            willStop = value as! Bool
         }
         else if (name == "willTeardown") {
             willTeardown = value as! Bool
@@ -1680,7 +1688,6 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         c.didSync
     {
         c.titleQueue.append("Success")
-        c.titleQueue.append(SYNC_EOF)
         c.recentField = F.titleQueue
         return c
     }
@@ -1691,7 +1698,6 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         !c.didSync
     {
         c.titleQueue.append("Error")
-        c.titleQueue.append(SYNC_EOF)
         c.recentField = F.titleQueue
         return c
     }
@@ -1710,10 +1716,36 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     if
         c.recentField == F.didTick &&
         c.titleQueue.count == 1 &&
-        c.titleQueue[0] == SYNC_EOF
+        c.willStop
     {
         c.titleQueue = []
         c.recentField = F.titleQueue
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func syncShouldResetWillStop(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon synchronization finish */
+    if
+        c.recentField == F.didSync
+    {
+        c.willStop = true
+        c.recentField = F.willStop
+        return c
+    }
+
+    /* 2. Upon click */
+    if
+        c.recentField == F.didClick
+    {
+        c.willStop = false
+        c.recentField = F.willStop
         return c
     }
 
@@ -1780,6 +1812,7 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
         syncShouldResetTimeout,
         syncShouldResetTitle,
         syncShouldResetTitleQueue,
+        syncShouldResetWillStop,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! SyncContext) }

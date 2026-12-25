@@ -454,6 +454,7 @@ SyncContext:
         titleQueue: [String]
         willClone: Bool
         willPull: Bool
+        willStop: Bool
         willTeardown: Bool
 
 SyncComponent:
@@ -529,14 +530,12 @@ SyncComponent:
                     c.didSync
                 then:
                     c.titleQueue.append("Success")
-                    c.titleQueue.append(SYNC_EOF)
             4. Upon failed synchronization:
                 if:
                     c.recentField == F.didSync &&
                     !c.didSync
                 then:
                     c.titleQueue.append("Error")
-                    c.titleQueue.append(SYNC_EOF)
             5. Upon timer tick remove except for the last one:
                 if:
                     c.recentField == F.didTick &&
@@ -547,9 +546,20 @@ SyncComponent:
                 if:
                     c.recentField == F.didTick &&
                     c.titleQueue.count == 1 &&
-                    c.titleQueue[0] == SYNC_EOF
+                    c.willStop
                 then:
                     c.titleQueue = []
+        willStop:
+            1. Upon synchronization finish:
+                if:
+                    c.recentField == F.didSync
+                then:
+                    c.willStop = true
+            2. Upon click:
+                if:
+                    c.recentField == F.didClick
+                then:
+                    c.willStop = false
 
 SummaryIn:
     type: struct
