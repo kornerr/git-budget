@@ -2740,11 +2740,27 @@ struct HSTView: View {
 
 **Active · Config**
 
-When one toolkit lacks an equivalent modifier, add CUI with the same call syntax. Implement native behavior where needed, or return self in a sanctioned no-op. Keep platform branching in that adapter rather than the UI chain.
+When one toolkit lacks an equivalent modifier, add a CUI adapter. Match
+the original SwiftUI signature as closely as the supported toolkits allow.
+Keep the SwiftUI name with the usual `cui` prefix, argument labels
+(including `_`), parameter order, types, defaults, and return type.
+Keep platform branching inside CUI.
 
 **Review check and exceptions**
 
-No-op suitability requires review. Examples include accessibilityHidden and controlSize on Linux.
+Compare the adapter and its call sites with the corresponding SwiftUI
+API. Keep required arguments explicit, even on platforms where the
+adapter returns `self`. Do not hardcode a caller's choice inside CUI or
+turn it into a default argument.
+
+For example, [`cuiMinimumScaleFactor(_ factor: CGFloat)`](../components/cui/cuiMinimumScaleFactor.swift)
+mirrors `minimumScaleFactor(_ factor: CGFloat)`. The Repository views
+choose `.cuiMinimumScaleFactor(0.5)`, and the adapter passes `factor` to
+SwiftUI.
+
+Implement native behavior where needed. Review whether a no-op is
+appropriate when a toolkit lacks support. Examples include
+`accessibilityHidden` and `controlSize` on Linux.
 
 Preserve both states of a switchable modifier. For example,
 [`cuiTextSelection(_ isEnabled: Bool)`](../components/cui/cuiTextSelection.swift)
@@ -2772,7 +2788,7 @@ inside CUI and the same call in each shared view. See R172.
     .controlSize(.large)
 ```
 
-**Evidence** `42ce541` `ebec560` `c4146bb` `2306852`
+**Evidence** `42ce541` `ebec560` `c4146bb` `2306852` · Git Budget `16f05e0`
 
 ### R079 Observation adapter
 

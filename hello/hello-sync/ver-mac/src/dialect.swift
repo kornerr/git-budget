@@ -120,12 +120,12 @@ func registerOneliners<T>(
 // Context field names for static type check
 public struct F {
     public static let didAppendLogLine = "didAppendLogLine"
+    public static let didClick = "didClick"
     public static let didClickAddLine = "didClickAddLine"
     public static let didClickCommit = "didClickCommit"
     public static let didClickDeleteLocalRepoDir = "didClickDeleteLocalRepoDir"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
     public static let didClickPush = "didClickPush"
-    public static let didClickSync = "didClickSync"
     public static let didConfirmDeleteLocalRepoDir = "didConfirmDeleteLocalRepoDir"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didDeleteLocalRepoDir = "didDeleteLocalRepoDir"
@@ -138,6 +138,8 @@ public struct F {
     public static let error = "error"
     public static let fileName = "fileName"
     public static let hasDstDir = "hasDstDir"
+    public static let hint = "hint"
+    public static let iconName = "iconName"
     public static let inputPassword = "inputPassword"
     public static let inputReportedDayMonth = "inputReportedDayMonth"
     public static let inputRepository = "inputRepository"
@@ -169,6 +171,7 @@ public struct F {
     public static let spents = "spents"
     public static let summary = "summary"
     public static let summaryIn = "summaryIn"
+    public static let title = "title"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
@@ -583,7 +586,6 @@ public struct HSContext: DialectContext {
     public var didClickDeleteLocalRepoDir = Bool()
     public var didClickOpenLocalRepoDir = Bool()
     public var didClickPush = Bool()
-    public var didClickSync = Bool()
     public var didConfirmDeleteLocalRepoDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -622,9 +624,6 @@ public struct HSContext: DialectContext {
         }
         else if (name == "didClickPush") {
             return didClickPush as! T
-        }
-        else if (name == "didClickSync") {
-            return didClickSync as! T
         }
         else if (name == "didConfirmDeleteLocalRepoDir") {
             return didConfirmDeleteLocalRepoDir as! T
@@ -709,9 +708,6 @@ public struct HSContext: DialectContext {
         else if (name == "didClickPush") {
             didClickPush = value as! Bool
         }
-        else if (name == "didClickSync") {
-            didClickSync = value as! Bool
-        }
         else if (name == "didConfirmDeleteLocalRepoDir") {
             didConfirmDeleteLocalRepoDir = value as! Bool
         }
@@ -776,6 +772,72 @@ public struct HSContext: DialectContext {
     }
 }
 
+public struct SyncContext: DialectContext {
+    public var didClick = Bool()
+    public var didLaunch = Bool()
+    public var didSetup = Bool()
+    public var didSync = Bool()
+    public var hint = String()
+    public var iconName = String()
+    public var title = String()
+
+    public var recentField = ""
+
+    public func field<T>(_ name: String) -> T {
+        if (name == "didClick") {
+            return didClick as! T
+        }
+        else if (name == "didLaunch") {
+            return didLaunch as! T
+        }
+        else if (name == "didSetup") {
+            return didSetup as! T
+        }
+        else if (name == "didSync") {
+            return didSync as! T
+        }
+        else if (name == "hint") {
+            return hint as! T
+        }
+        else if (name == "iconName") {
+            return iconName as! T
+        }
+        else if (name == "title") {
+            return title as! T
+        }
+
+        return "unknown-field-name" as! T
+    }
+
+    public mutating func setField(
+        _ name: String,
+        _ value: Any
+    ) {
+        if (name == "didClick") {
+            didClick = value as! Bool
+        }
+        else if (name == "didLaunch") {
+            didLaunch = value as! Bool
+        }
+        else if (name == "didSetup") {
+            didSetup = value as! Bool
+        }
+        else if (name == "didSync") {
+            didSync = value as! Bool
+        }
+        else if (name == "hint") {
+            hint = value as! String
+        }
+        else if (name == "iconName") {
+            iconName = value as! String
+        }
+        else if (name == "title") {
+            title = value as! String
+        }
+
+    }
+}
+
 public func fbSet(
     _ key: String,
     _ value: Any
@@ -795,6 +857,13 @@ public func hsSet(
     _ value: Any
 ) {
     HSComponent.singleton!.ctrl.set(key, value)
+}
+
+public func syncSet(
+    _ key: String,
+    _ value: Any
+) {
+    SyncComponent.singleton!.ctrl.set(key, value)
 }
 
 func fbShouldResetDidLaunch(_ c: FBContext) -> FBContext {
@@ -1430,6 +1499,95 @@ func hsShouldResetWillSaveRepositorySettings(_ c: HSContext) -> HSContext {
     return c
 }
 
+func syncShouldResetDidLaunch(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Only once during the first setup */
+    if
+        c.recentField == F.didSetup &&
+        c.didLaunch == false
+    {
+        c.didLaunch = true
+        c.recentField = F.didLaunch
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func syncShouldResetHint(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.hint = "Sync"
+        c.recentField = F.hint
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func syncShouldResetIconName(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.iconName = "SyncIcon"
+        c.recentField = F.iconName
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon click */
+    if
+        c.recentField == F.didClick
+    {
+        c.title = "Synchronizing"
+        c.recentField = F.title
+        return c
+    }
+
+    /* 2. Upon successful synchronization */
+    if
+        c.recentField == F.didSync &&
+        c.didSync
+    {
+        c.title = "Success"
+        c.recentField = F.title
+        return c
+    }
+
+    /* 3. Upon failed synchronization */
+    if
+        c.recentField == F.didSync &&
+        !c.didSync
+    {
+        c.title = "Error"
+        c.recentField = F.title
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
@@ -1480,6 +1638,18 @@ func hsRegisterShoulds(_ ctrl: DialectController) {
     }
 }
 
+func syncRegisterShoulds(_ ctrl: DialectController) {
+    [
+        syncShouldResetDidLaunch,
+        syncShouldResetHint,
+        syncShouldResetIconName,
+        syncShouldResetTitle,
+
+    ].forEach { f in
+        ctrl.registerFunction { c in f(c as! SyncContext) }
+    }
+}
+
 func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
         F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
@@ -1497,6 +1667,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
         F.didSync, { (c: GitContext) in fbSet(F.didSync, c.didSync) },
+        F.didSync, { (c: GitContext) in syncSet(F.didSync, c.didSync) },
         F.dstDir, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.fileName, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.fileName, c.fileName) },
@@ -1528,7 +1699,6 @@ func hsRegisterEffects(_ ctrl: DialectController) {
         F.didClickDeleteLocalRepoDir, { (c: HSContext) in hsConfirmDeleteLocalRepoDir() },
         F.didClickOpenLocalRepoDir, { (c: HSContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HSContext) in gitSet(F.willPush, true) },
-        F.didClickSync, { (c: HSContext) in gitSet(F.willSync, true) },
         F.didConfirmDeleteLocalRepoDir, { (c: HSContext) in gitSet(F.willDeleteLocalRepoDir, true) },
         F.password, { (c: HSContext) in hsVM().password = c.password },
         F.password, { (c: HSContext) in gitSet(F.password, c.password) },
@@ -1542,6 +1712,16 @@ func hsRegisterEffects(_ ctrl: DialectController) {
         F.username, { (c: HSContext) in gitSet(F.username, c.username) },
         F.willLoadRepoDetails, { (c: HSContext) in hsLoadRepoDetails() },
         F.willSaveRepositorySettings, { (c: HSContext) in hsSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
+
+    ])
+}
+
+func syncRegisterEffects(_ ctrl: DialectController) {
+    let _: SyncContext? = registerOneliners(ctrl, [
+        F.didClick, { (c: SyncContext) in gitSet(F.willSync, true) },
+        F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
+        F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
+        F.title, { (c: SyncContext) in syncVM().title = c.title },
 
     ])
 }

@@ -16,6 +16,7 @@ Git Budget allows you to track your spendings and see if you're in the budget
 | hp | ? | √ | ? | √ | √ | **H**ello **p**latform is a simple UI to validate platform support | ![](docs/img/hello-platform_ios.jpg) |
 | hs | ? | √ | ? | √ | ? | **H**ello **s**ync is a sample UI for depicting synchronization state  | ![](docs/img/hello-sync_ios.jpg) |
 | other | ? | √ | ? | √ | √ | **other** contains generic functions like printing to stderr | N/A |
+| sync | ? | √ | ? | √ | ? | **Sync** controls the Sync button | N/A |
 | umbri | X | ? | ? | √ | ? | **Um**brella C **bri**dge to have single import for all C components like `diabri`, `gitbri` and so on | N/A |
 
 ## Build prerequisites

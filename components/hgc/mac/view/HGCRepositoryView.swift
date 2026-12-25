@@ -22,7 +22,7 @@ struct HGCRepositoryView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
             .toolbar(primaryAction: {
-                CUIIconButton("Sync", icon: "SyncIcon") {
+                BUIIconButton("Sync", icon: "SyncIcon") {
                     hgcSet(F.didClickSync, true)
                 }
             })
@@ -41,6 +41,7 @@ struct HGCRepositoryView: View {
                         set: { hgcSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiMinimumScaleFactor(0.5)
                     .cuiTextInputAutocapitalization(false)
             }
             Divider()
@@ -66,6 +67,7 @@ struct HGCRepositoryView: View {
                         set: { hgcSet(F.inputRepository, $0) }
                     )
                 )
+                    .cuiMinimumScaleFactor(0.5)
             }
             Divider()
             CUIToggle(

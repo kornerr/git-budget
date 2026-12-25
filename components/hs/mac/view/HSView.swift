@@ -6,13 +6,16 @@
 
 struct HSView: View {
     let fbView: FBView
+    let syncButton: SyncButton
     @CUIObservedObject var vm: HSVM
 
     init(
         _ fbView: FBView,
+        _ syncButton: SyncButton,
         _ vm: HSVM
     ) {
         self.fbView = fbView
+        self.syncButton = syncButton
         self.vm = vm
     }
 
@@ -41,9 +44,7 @@ struct HSView: View {
                 }
             }
                 .toolbar(primaryAction: {
-                    CUIIconButton("Sync", icon: "SyncIcon") {
-                        hsSet(F.didClickSync, true)
-                    }
+                    syncButton
                 })
         }
     }

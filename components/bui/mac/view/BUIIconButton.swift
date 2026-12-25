@@ -6,9 +6,10 @@
     import SwiftUI
 #else
     import SwiftUI
+    import UIKit
 #endif
 
-public struct CUIIconButton: View {
+public struct BUIIconButton: View {
     let action: @MainActor @Sendable () -> Void
     let icon: String
     let title: String
@@ -30,7 +31,8 @@ public struct CUIIconButton: View {
                     Image(url)
                         .resizable()
                         .frame(width: 18, height: 18)
-                } else {
+                }
+                else {
                     Text(title)
                 }
             #else
@@ -40,15 +42,14 @@ public struct CUIIconButton: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)
-                } else {
+                }
+                else {
                     Text(title)
                 }
             #endif
         }
             .help(title)
-            #if !os(Linux) && !os(Windows)
-                .accessibilityLabel(title)
-            #endif
+            .cuiAccessibilityLabel(title)
     }
 
     #if !os(Linux) && !os(Windows)
@@ -56,7 +57,7 @@ public struct CUIIconButton: View {
             #if os(macOS)
                 return NSImage(named: NSImage.Name(icon)).map(Image.init(nsImage:))
             #else
-                return Image(icon)
+                return UIImage(named: icon).map(Image.init(uiImage:))
             #endif
         }
     #endif

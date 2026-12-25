@@ -56,14 +56,14 @@ struct FBView: View {
     }
 
     private var weekBudgetSection: some View {
-        BUISettingsSection("Week budget") {
-            BUISettingsRow("Week budget") {
+        BUISettingsSection("Weekly budget") {
+            BUISettingsRow("Weekly budget") {
                 TextField("0", text: Binding(
                     get: { vm.weekBudget },
                     set: { fbSet(F.inputWeekBudget, $0) }
                 ))
                     .font(.body.bold())
-                    .cuiAccessibilityLabel("Week budget")
+                    .cuiAccessibilityLabel("Weekly budget")
             }
         }
     }

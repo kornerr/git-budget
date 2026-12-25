@@ -8,6 +8,7 @@ struct HSApp: App {
         WindowGroup {
             HSView(
                 FBView(appDelegate.impl.fbVM),
+                SyncButton(appDelegate.impl.syncVM),
                 appDelegate.impl.hsVM
             )
         }

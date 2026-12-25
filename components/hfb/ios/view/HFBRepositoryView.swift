@@ -38,6 +38,7 @@ struct HFBRepositoryView: View {
                         set: { hfbSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiMinimumScaleFactor(0.5)
                     .cuiTextInputAutocapitalization(false)
                     .autocorrectionDisabled()
             }
@@ -68,6 +69,7 @@ struct HFBRepositoryView: View {
                         set: { hfbSet(F.inputRepository, $0) }
                     )
                 )
+                    .cuiMinimumScaleFactor(0.5)
                     .cuiTextInputAutocapitalization(false)
                     .autocorrectionDisabled()
             }

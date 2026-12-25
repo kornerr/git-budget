@@ -40,6 +40,7 @@ struct HFBRepositoryView: View {
                         set: { hfbSet(F.inputUsername, $0) }
                     )
                 )
+                    .cuiMinimumScaleFactor(0.5)
                     .cuiTextInputAutocapitalization(false)
             }
             Divider()
@@ -65,6 +66,7 @@ struct HFBRepositoryView: View {
                         set: { hfbSet(F.inputRepository, $0) }
                     )
                 )
+                    .cuiMinimumScaleFactor(0.5)
             }
             Divider()
             CUIToggle(
