@@ -499,18 +499,20 @@ SyncComponent:
                     c.recentField == F.titleQueue &&
                     !c.titleQueue.isEmpty
                 then:
-                    c.title = syncPad(c.titleQueue[0], SYNC_TITLE_WIDTH)
+                    c.title = c.titleQueue[0]
         titleQueue:
             1. Upon clone:
                 if:
                     c.recentField == F.willClone
                 then:
                     c.titleQueue.append("Cloning")
+                    c.titleQueue.append(" ")
             2. Upon pull:
                 if:
                     c.recentField == F.willPull
                 then:
                     c.titleQueue.append("Pulling")
+                    c.titleQueue.append(" ")
             3. Upon successful synchronization:
                 if:
                     c.recentField == F.didSync &&

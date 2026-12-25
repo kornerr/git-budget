@@ -20,8 +20,12 @@ struct SyncButton: View {
             syncSet(F.didClick, true)
         } label: {
             HStack(spacing: vm.title.isEmpty ? 0 : nil) {
-                Text(vm.title)
-                    //.cuiContentTransition(.opacity)
+                Text(vm.title.isEmpty ? "" : SYNC_LONG_WORD)
+                    .cuiOpacity(0)
+                    .overlay(alignment: .trailing) {
+                        Text(vm.title)
+                            //.cuiContentTransition(.opacity)
+                    }
                 ZStack {
                     iconView
                         .cuiOpacity(vm.title.isEmpty ? 1 : 0)

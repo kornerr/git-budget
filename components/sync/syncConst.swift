@@ -1,1 +1,1 @@
-let SYNC_TITLE_WIDTH = 15
+let SYNC_LONG_WORD = "Synchronizing"

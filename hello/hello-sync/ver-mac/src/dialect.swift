@@ -1623,7 +1623,7 @@ func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
         c.recentField == F.titleQueue &&
         !c.titleQueue.isEmpty
     {
-        c.title = syncPad(c.titleQueue[0], SYNC_TITLE_WIDTH)
+        c.title = c.titleQueue[0]
         c.recentField = F.title
         return c
     }
@@ -1641,6 +1641,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         c.recentField == F.willClone
     {
         c.titleQueue.append("Cloning")
+        c.titleQueue.append(" ")
         c.recentField = F.titleQueue
         return c
     }
@@ -1650,6 +1651,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         c.recentField == F.willPull
     {
         c.titleQueue.append("Pulling")
+        c.titleQueue.append(" ")
         c.recentField = F.titleQueue
         return c
     }
