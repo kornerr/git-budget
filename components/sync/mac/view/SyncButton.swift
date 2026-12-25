@@ -20,7 +20,10 @@ struct SyncButton: View {
             syncSet(F.didClick, true)
         } label: {
             if !vm.title.isEmpty {
-                Text(vm.title)
+                HStack {
+                    Text(vm.title)
+                    ProgressView()
+                }
             }
             else {
                 iconView
