@@ -1636,7 +1636,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         c.recentField == F.didSync &&
         c.didSync
     {
-        c.titleQueue.append("        Success")
+        c.titleQueue.append("      Success")
         c.recentField = F.titleQueue
         return c
     }
@@ -1646,7 +1646,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         c.recentField == F.didSync &&
         !c.didSync
     {
-        c.titleQueue.append("          Error")
+        c.titleQueue.append("        Error")
         c.recentField = F.titleQueue
         return c
     }
