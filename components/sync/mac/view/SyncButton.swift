@@ -24,7 +24,6 @@ struct SyncButton: View {
                     .cuiOpacity(0)
                     .overlay(alignment: .trailing) {
                         Text(vm.title)
-                            //.cuiContentTransition(.opacity)
                     }
                 ZStack {
                     iconView
