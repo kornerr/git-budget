@@ -36,6 +36,7 @@ struct SyncButton: View {
                     }
             }
         }
+            .disabled(vm.isLoading)
             .help(vm.hint)
             .cuiAccessibilityLabel(vm.hint)
     }
