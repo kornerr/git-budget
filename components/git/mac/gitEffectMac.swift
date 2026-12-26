@@ -18,11 +18,21 @@ func gitOpenLocalRepoDir(
 
 func gitReportError(_ error: String) {
     Task { @MainActor in
+        let app = NSApplication.shared
+        guard let window = app.mainWindow ?? app.windows.first(where: \.canBecomeMain) else {
+            return
+        }
         let report = NSError(
             domain: GIT_APP_DIR,
             code: 1,
             userInfo: [NSLocalizedDescriptionKey: error]
         )
-        _ = NSApplication.shared.presentError(report)
+        app.presentError(
+            report,
+            modalFor: window,
+            delegate: nil,
+            didPresent: nil,
+            contextInfo: nil
+        )
     }
 }
