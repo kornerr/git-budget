@@ -19,12 +19,7 @@ struct SyncButton: View {
         Button {
             syncSet(F.didClick, true)
         } label: {
-            HStack(spacing: vm.title.isEmpty ? 0 : nil) {
-                Text(vm.title.isEmpty ? "" : SYNC_LONG_WORD)
-                    .cuiOpacity(0)
-                    .overlay(alignment: .trailing) {
-                        Text(vm.title)
-                    }
+            HStack {
                 ZStack {
                     iconView
                         .cuiOpacity(vm.isLoading ? 0 : 1)
@@ -32,8 +27,14 @@ struct SyncButton: View {
                         .cuiControlSize(.small)
                         .cuiOpacity(vm.isLoading ? 1 : 0)
                 }
+                    .cuiAnimation(.easeInOut(duration: 0.3), value: vm.isLoading)
+                Text(SYNC_LONG_WORD)
+                    .cuiOpacity(0)
+                    .overlay(alignment: .leading) {
+                        Text(vm.title)
+                            .cuiAnimation(.easeInOut(duration: 0.3), value: vm.title)
+                    }
             }
-                .cuiAnimation(.easeInOut(duration: 0.5), value: vm.title)
         }
             .help(vm.hint)
             .cuiAccessibilityLabel(vm.hint)
