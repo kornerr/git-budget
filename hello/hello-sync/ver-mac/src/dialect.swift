@@ -150,6 +150,7 @@ public struct F {
     public static let inputUsername = "inputUsername"
     public static let inputWeekBudget = "inputWeekBudget"
     public static let isDstDirEmpty = "isDstDirEmpty"
+    public static let isLoading = "isLoading"
     public static let loadedPassword = "loadedPassword"
     public static let loadedRepository = "loadedRepository"
     public static let loadedSkipCertValidation = "loadedSkipCertValidation"
@@ -785,6 +786,7 @@ public struct SyncContext: DialectContext {
     public var didTick = Bool()
     public var hint = String()
     public var iconName = String()
+    public var isLoading = Bool()
     public var timeout = Int()
     public var title = String()
     public var titleQueue = [String]()
@@ -816,6 +818,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "iconName") {
             return iconName as! T
+        }
+        else if (name == "isLoading") {
+            return isLoading as! T
         }
         else if (name == "timeout") {
             return timeout as! T
@@ -866,6 +871,9 @@ public struct SyncContext: DialectContext {
         }
         else if (name == "iconName") {
             iconName = value as! String
+        }
+        else if (name == "isLoading") {
+            isLoading = value as! Bool
         }
         else if (name == "timeout") {
             timeout = value as! Int
@@ -1605,6 +1613,33 @@ func syncShouldResetIconName(_ c: SyncContext) -> SyncContext {
     return c
 }
 
+func syncShouldResetIsLoading(_ c: SyncContext) -> SyncContext {
+    var c = c
+
+    /* 1. Upon click */
+    if
+        c.recentField == F.didClick
+    {
+        c.isLoading = true
+        c.recentField = F.isLoading
+        return c
+    }
+
+    /* 2. Upon titleQueue depletion */
+    if
+        c.recentField == F.titleQueue &&
+        c.titleQueue.isEmpty
+    {
+        c.isLoading = false
+        c.recentField = F.isLoading
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func syncShouldResetTimeout(_ c: SyncContext) -> SyncContext {
     var c = c
 
@@ -1809,6 +1844,7 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
         syncShouldResetDidLaunch,
         syncShouldResetHint,
         syncShouldResetIconName,
+        syncShouldResetIsLoading,
         syncShouldResetTimeout,
         syncShouldResetTitle,
         syncShouldResetTitleQueue,
@@ -1893,6 +1929,7 @@ func syncRegisterEffects(_ ctrl: DialectController) {
         F.didLaunch, { (c: SyncContext) in syncTimerSetup(syncVM()) },
         F.hint, { (c: SyncContext) in syncVM().hint = c.hint },
         F.iconName, { (c: SyncContext) in syncVM().iconName = c.iconName },
+        F.isLoading, { (c: SyncContext) in syncVM().isLoading = c.isLoading },
         F.timeout, { (c: SyncContext) in syncTimerReset(syncVM(), c.timeout) },
         F.title, { (c: SyncContext) in syncVM().title = c.title },
         F.willTeardown, { (c: SyncContext) in syncTimerTeardown(syncVM()) },

@@ -449,6 +449,7 @@ SyncContext:
         didTick: Bool
         hint: String
         iconName: String
+        isLoading: Bool
         timeout: Int
         title: String
         titleQueue: [String]
@@ -464,6 +465,7 @@ SyncComponent:
         - didLaunch: syncTimerSetup(syncVM())
         - hint: syncVM().hint = c.hint
         - iconName: syncVM().iconName = c.iconName
+        - isLoading: syncVM().isLoading = c.isLoading
         - timeout: syncTimerReset(syncVM(), c.timeout)
         - title: syncVM().title = c.title
         - willTeardown: syncTimerTeardown(syncVM())
@@ -487,6 +489,18 @@ SyncComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.iconName = "SyncIcon"
+        isLoading:
+            1. Upon click:
+                if:
+                    c.recentField == F.didClick
+                then:
+                    c.isLoading = true
+            2. Upon titleQueue depletion:
+                if:
+                    c.recentField == F.titleQueue &&
+                    c.titleQueue.isEmpty
+                then:
+                    c.isLoading = false
         timeout:
             1. Upon click:
                 if:

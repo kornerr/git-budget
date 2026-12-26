@@ -27,10 +27,10 @@ struct SyncButton: View {
                     }
                 ZStack {
                     iconView
-                        .cuiOpacity(vm.title.isEmpty ? 1 : 0)
+                        .cuiOpacity(vm.isLoading ? 0 : 1)
                     ProgressView()
                         .cuiControlSize(.small)
-                        .cuiOpacity(vm.title.isEmpty ? 0 : 1)
+                        .cuiOpacity(vm.isLoading ? 1 : 0)
                 }
             }
                 .cuiAnimation(.easeInOut(duration: 0.5), value: vm.title)
