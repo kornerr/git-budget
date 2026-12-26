@@ -26,8 +26,8 @@ FBContext:
 FBComponent:
     type: component
     oneliners:
-        - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
+        - didLaunch: fbSet(F.fileName, FB_FILE)
         - didSync: fbLoadSpents(c.fileName)
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: fbVM().reportedDayMonth = c.reportedDayMonth
@@ -172,11 +172,13 @@ GitComponent:
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitEnqueue(gitVM(), umbri.F.willClone, true)
+        - willClone: syncSet(F.willClone, true)
         - willCommit: gitEnqueue(gitVM(), umbri.F.willCommit, true)
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitEnqueue(gitVM(), umbri.F.willPull, true)
+        - willPull: syncSet(F.willPull, true)
         - willPush: gitEnqueue(gitVM(), umbri.F.willPush, true)
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitEnqueue(gitVM(), umbri.F.didSetup, true)
@@ -188,6 +190,17 @@ GitComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        didSync:
+            1. After clone completes:
+                if:
+                    c.recentField == F.resultClone
+                then:
+                    c.didSync = c.resultClone == 0
+            2. After pull completes:
+                if:
+                    c.recentField == F.resultPull
+                then:
+                    c.didSync = c.resultPull == 0
         error:
             1. Upon dst dir creation failure:
                 if:
@@ -237,17 +250,6 @@ GitComponent:
                     !c.didDeleteLocalRepoDir
                 then:
                     c.error = "Could not delete the local repository directory"
-        didSync:
-            1. After clone completes:
-                if:
-                    c.recentField == F.resultClone
-                then:
-                    c.didSync = c.resultClone == 0
-            2. After pull completes:
-                if:
-                    c.recentField == F.resultPull
-                then:
-                    c.didSync = c.resultPull == 0
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -340,16 +342,16 @@ HSComponent:
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
         - didClickPush: gitSet(F.willPush, true)
         - didConfirmDeleteLocalRepoDir: gitSet(F.willDeleteLocalRepoDir, true)
-        - password: hsVM().password = c.password
         - password: gitSet(F.password, c.password)
-        - repository: hsVM().repository = c.repository
+        - password: hsVM().password = c.password
         - repository: gitSet(F.repository, c.repository)
+        - repository: hsVM().repository = c.repository
         - selectedSidebarItemId: hsVM().selectedSidebarItemId = c.selectedSidebarItemId
         - sidebarItems: hsVM().sidebarItems = c.sidebarItems
-        - skipCertValidation: hsVM().skipCertValidation = c.skipCertValidation
         - skipCertValidation: gitSet(F.skipCertValidation, c.skipCertValidation)
-        - username: hsVM().username = c.username
+        - skipCertValidation: hsVM().skipCertValidation = c.skipCertValidation
         - username: gitSet(F.username, c.username)
+        - username: hsVM().username = c.username
         - willLoadRepoDetails: hsLoadRepoDetails()
         - willSaveRepositorySettings: hsSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password)
     shoulds:
@@ -444,17 +446,29 @@ SyncContext:
         didLaunch: Bool
         didSetup: Bool
         didSync: Bool
+        didTick: Bool
         hint: String
         iconName: String
+        isLoading: Bool
+        timeout: Int
         title: String
+        titleQueue: [String]
+        willClone: Bool
+        willPull: Bool
+        willStop: Bool
+        willTeardown: Bool
 
 SyncComponent:
     type: component
     oneliners:
         - didClick: gitSet(F.willSync, true)
+        - didLaunch: syncTimerSetup(syncVM())
         - hint: syncVM().hint = c.hint
         - iconName: syncVM().iconName = c.iconName
+        - isLoading: syncVM().isLoading = c.isLoading
+        - timeout: syncTimerReset(syncVM(), c.timeout)
         - title: syncVM().title = c.title
+        - willTeardown: syncTimerTeardown(syncVM())
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -475,24 +489,96 @@ SyncComponent:
                     c.recentField == F.didLaunch
                 then:
                     c.iconName = "SyncIcon"
-        title:
+        isLoading:
             1. Upon click:
                 if:
                     c.recentField == F.didClick
                 then:
-                    c.title = "Synchronizing"
-            2. Upon successful synchronization:
+                    c.isLoading = true
+            2. Upon titleQueue depletion:
+                if:
+                    c.recentField == F.titleQueue &&
+                    c.titleQueue.isEmpty
+                then:
+                    c.isLoading = false
+        timeout:
+            1. Upon click:
+                if:
+                    c.recentField == F.didClick &&
+                    c.timeout == 0
+                then:
+                    c.timeout = 1000
+            2. Upon titleQueue depletion:
+                if:
+                    c.recentField == F.titleQueue &&
+                    c.titleQueue.isEmpty
+                then:
+                    c.timeout = 0
+        title:
+            1. Upon titleQueue change:
+                if:
+                    c.recentField == F.titleQueue &&
+                    !c.titleQueue.isEmpty
+                then:
+                    c.title = c.titleQueue[0]
+            2. Upon depletion of titleQueue:
+                if:
+                    c.recentField == F.titleQueue &&
+                    c.titleQueue.isEmpty
+                then:
+                    c.title = "Synchronize"
+            3. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.title = "Synchronize"
+        titleQueue:
+            1. Upon clone:
+                if:
+                    c.recentField == F.willClone
+                then:
+                    c.titleQueue.append("Cloning")
+            2. Upon pull:
+                if:
+                    c.recentField == F.willPull
+                then:
+                    c.titleQueue.append("Pulling")
+            3. Upon successful synchronization:
                 if:
                     c.recentField == F.didSync &&
                     c.didSync
                 then:
-                    c.title = "Success"
-            3. Upon failed synchronization:
+                    c.titleQueue.append("Success")
+            4. Upon failed synchronization:
                 if:
                     c.recentField == F.didSync &&
                     !c.didSync
                 then:
-                    c.title = "Error"
+                    c.titleQueue.append("Error")
+            5. Upon timer tick remove except for the last one:
+                if:
+                    c.recentField == F.didTick &&
+                    c.titleQueue.count > 1
+                then:
+                    c.titleQueue.removeFirst()
+            6. Upon timer tick remove the last one if it's EOF:
+                if:
+                    c.recentField == F.didTick &&
+                    c.titleQueue.count == 1 &&
+                    c.willStop
+                then:
+                    c.titleQueue = []
+        willStop:
+            1. Upon synchronization finish:
+                if:
+                    c.recentField == F.didSync
+                then:
+                    c.willStop = true
+            2. Upon click:
+                if:
+                    c.recentField == F.didClick
+                then:
+                    c.willStop = false
 
 SummaryIn:
     type: struct

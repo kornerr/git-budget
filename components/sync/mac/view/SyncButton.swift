@@ -19,13 +19,24 @@ struct SyncButton: View {
         Button {
             syncSet(F.didClick, true)
         } label: {
-            if !vm.title.isEmpty {
-                Text(vm.title)
-            }
-            else {
-                iconView
+            HStack {
+                ZStack {
+                    iconView
+                        .cuiOpacity(vm.isLoading ? 0 : 1)
+                    ProgressView()
+                        .cuiControlSize(.small)
+                        .cuiOpacity(vm.isLoading ? 1 : 0)
+                }
+                    .cuiAnimation(.easeInOut(duration: 0.3), value: vm.isLoading)
+                Text(SYNC_LONG_WORD)
+                    .cuiOpacity(0)
+                    .overlay(alignment: .leading) {
+                        Text(vm.title)
+                            .cuiAnimation(.easeInOut(duration: 0.3), value: vm.title)
+                    }
             }
         }
+            .disabled(vm.isLoading)
             .help(vm.hint)
             .cuiAccessibilityLabel(vm.hint)
     }

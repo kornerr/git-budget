@@ -23,6 +23,7 @@ final class HSAppImpl {
     }
 
     func teardown() {
+        syncSet(F.willTeardown, true)
         hs.teardown(gitVM.queue)
     }
 }

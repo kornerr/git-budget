@@ -1,3 +1,4 @@
+import Dispatch
 #if os(Linux) || os(Windows)
     import SwiftCrossUI
 #else
@@ -7,6 +8,8 @@
 final class SyncVM: ObservableObject {
     @Published var hint = ""
     @Published var iconName = ""
+    @Published var isLoading = false
+    let timer = DispatchSource.makeTimerSource(queue: .main)
     @Published var title = ""
 
     static private(set) weak var shared: SyncVM?
