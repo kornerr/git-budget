@@ -1,1 +1,1 @@
-let SYNC_LONG_WORD = "Pulling12"
+let SYNC_LONG_WORD = "Synchronize"

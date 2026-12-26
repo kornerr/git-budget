@@ -1686,7 +1686,16 @@ func syncShouldResetTitle(_ c: SyncContext) -> SyncContext {
         c.recentField == F.titleQueue &&
         c.titleQueue.isEmpty
     {
-        c.title = ""
+        c.title = "Synchronize"
+        c.recentField = F.title
+        return c
+    }
+
+    /* 3. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.title = "Synchronize"
         c.recentField = F.title
         return c
     }

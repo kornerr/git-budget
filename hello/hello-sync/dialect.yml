@@ -526,7 +526,12 @@ SyncComponent:
                     c.recentField == F.titleQueue &&
                     c.titleQueue.isEmpty
                 then:
-                    c.title = ""
+                    c.title = "Synchronize"
+            3. Upon launch:
+                if:
+                    c.recentField == F.didLaunch
+                then:
+                    c.title = "Synchronize"
         titleQueue:
             1. Upon clone:
                 if:
