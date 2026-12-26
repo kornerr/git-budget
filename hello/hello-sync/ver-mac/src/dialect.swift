@@ -1104,6 +1104,32 @@ func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     return c
 }
 
+func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. After clone completes */
+    if
+        c.recentField == F.resultClone
+    {
+        c.didSync = c.resultClone == 0
+        c.recentField = F.didSync
+        return c
+    }
+
+    /* 2. After pull completes */
+    if
+        c.recentField == F.resultPull
+    {
+        c.didSync = c.resultPull == 0
+        c.recentField = F.didSync
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitShouldResetError(_ c: GitContext) -> GitContext {
     var c = c
 
@@ -1184,32 +1210,6 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
     {
         c.error = "Could not delete the local repository directory"
         c.recentField = F.error
-        return c
-    }
-
-
-    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
-    return c
-}
-
-func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
-    var c = c
-
-    /* 1. After clone completes */
-    if
-        c.recentField == F.resultClone
-    {
-        c.didSync = c.resultClone == 0
-        c.recentField = F.didSync
-        return c
-    }
-
-    /* 2. After pull completes */
-    if
-        c.recentField == F.resultPull
-    {
-        c.didSync = c.resultPull == 0
-        c.recentField = F.didSync
         return c
     }
 
@@ -1772,8 +1772,8 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
-        gitShouldResetError,
         gitShouldResetDidSync,
+        gitShouldResetError,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,
@@ -1821,8 +1821,8 @@ func syncRegisterShoulds(_ ctrl: DialectController) {
 
 func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
-        F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
+        F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
         F.didSync, { (c: FBContext) in fbLoadSpents(c.fileName) },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDayMonth, { (c: FBContext) in fbVM().reportedDayMonth = c.reportedDayMonth },
@@ -1847,14 +1847,14 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willAppendLogLine, { (c: GitContext) in gitAppendLogLine(c.dstDir, F.didAppendLogLine) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
-        F.willClone, { (c: GitContext) in syncSet(F.willClone, true) },
         F.willClone, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willClone, true) },
+        F.willClone, { (c: GitContext) in syncSet(F.willClone, true) },
         F.willCommit, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willCommit, true) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
         F.willDeleteLocalRepoDir, { (c: GitContext) in gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir) },
         F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
-        F.willPull, { (c: GitContext) in syncSet(F.willPull, true) },
         F.willPull, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willPull, true) },
+        F.willPull, { (c: GitContext) in syncSet(F.willPull, true) },
         F.willPush, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willPush, true) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.didSetup, true) },
@@ -1871,16 +1871,16 @@ func hsRegisterEffects(_ ctrl: DialectController) {
         F.didClickOpenLocalRepoDir, { (c: HSContext) in gitSet(F.willOpenLocalRepoDir, true) },
         F.didClickPush, { (c: HSContext) in gitSet(F.willPush, true) },
         F.didConfirmDeleteLocalRepoDir, { (c: HSContext) in gitSet(F.willDeleteLocalRepoDir, true) },
-        F.password, { (c: HSContext) in hsVM().password = c.password },
         F.password, { (c: HSContext) in gitSet(F.password, c.password) },
-        F.repository, { (c: HSContext) in hsVM().repository = c.repository },
+        F.password, { (c: HSContext) in hsVM().password = c.password },
         F.repository, { (c: HSContext) in gitSet(F.repository, c.repository) },
+        F.repository, { (c: HSContext) in hsVM().repository = c.repository },
         F.selectedSidebarItemId, { (c: HSContext) in hsVM().selectedSidebarItemId = c.selectedSidebarItemId },
         F.sidebarItems, { (c: HSContext) in hsVM().sidebarItems = c.sidebarItems },
-        F.skipCertValidation, { (c: HSContext) in hsVM().skipCertValidation = c.skipCertValidation },
         F.skipCertValidation, { (c: HSContext) in gitSet(F.skipCertValidation, c.skipCertValidation) },
-        F.username, { (c: HSContext) in hsVM().username = c.username },
+        F.skipCertValidation, { (c: HSContext) in hsVM().skipCertValidation = c.skipCertValidation },
         F.username, { (c: HSContext) in gitSet(F.username, c.username) },
+        F.username, { (c: HSContext) in hsVM().username = c.username },
         F.willLoadRepoDetails, { (c: HSContext) in hsLoadRepoDetails() },
         F.willSaveRepositorySettings, { (c: HSContext) in hsSaveRepoDetails(c.repository, c.skipCertValidation, c.username, c.password) },
 

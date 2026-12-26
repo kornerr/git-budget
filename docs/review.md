@@ -2017,47 +2017,26 @@ Sort keys in the mapped shoulds block, not label text.
 
 **Active · Auto**
 
-Sort oneliners by field, group duplicate-field effects and preserve their relative order.
+Sort each component's oneliners alphabetically by triggering field, then
+by the function called on the right-hand side. Include VM accessors in
+the same ordering.
 
 **Review check and exceptions**
 
-A stable sort preserves effects such as forwarding matched IDs before feedback or animation.
+Check every pair of adjacent entries, including those with the same
+trigger. For example, `gitEnqueue` precedes `syncSet`, and `gitSet`
+precedes `hsVM`. When the trigger and function are both the same, preserve
+the required call order. For `didClickCommit`, set `fileName` before
+`willCommit` (R160). Verify the generated callbacks follow the schema.
 
-**Example** (Git snapshots · selected matching lines `e275c18` · `hello/hello-color-memory/dialect.yml`)
+**Example** [hello-sync Dialect schema](../hello/hello-sync/dialect.yml)
 
-**Before**
-
-```text
-        - itemColors: renderSet(F.itemColors, c.itemColors)
-…
-        - matchedItemIds: renderSet(F.matchedItemIds, c.matchedItemIds)
-…
-        - matchedItemIds: hcmAnimateDisappearance(c.matchedItemIds)
-…
-        - itemColors: RenderVM.shared!.itemColors = c.itemColors
-…
-        - matchedItemIds: RenderVM.shared!.matchedItemIds = c.matchedItemIds
+```yaml
+        - willClone: gitEnqueue(gitVM(), umbri.F.willClone, true)
+        - willClone: syncSet(F.willClone, true)
 ```
 
-**After**
-
-```text
-        - hiddenItemIds: renderSet(F.hiddenItemIds, c.hiddenItemIds)
-…
-        - itemColors: renderSet(F.itemColors, c.itemColors)
-…
-        - matchedItemIds: renderSet(F.matchedItemIds, c.matchedItemIds)
-…
-        - matchedItemIds: hcmAnimateDisappearance(c.matchedItemIds)
-…
-        - hiddenItemIds: RenderVM.shared!.hiddenItemIds = c.hiddenItemIds
-…
-        - itemColors: RenderVM.shared!.itemColors = c.itemColors
-…
-        - matchedItemIds: RenderVM.shared!.matchedItemIds = c.matchedItemIds
-```
-
-**Evidence** `6098939` `e275c18` `9b07ff5`
+**Evidence** Git Budget · Chat · Alphabetical ordering within a shared trigger.
 
 ### R058 Branch labels
 
