@@ -14,6 +14,7 @@ FBContext:
         inputReportedDayMonth: String
         inputSpent: String
         inputWeekBudget: String
+        loadedSpent: Float
         loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
@@ -42,6 +43,15 @@ FBComponent:
                     c.didLaunch == false
                 then:
                     c.didLaunch = true
+        loadedSpent:
+            1. Upon loading spending for the reported day:
+                if:
+                    c.recentField == F.loadedSpents,
+                    case let timestamp = fbDayMonthToTimestamp(c.reportedDayMonth),
+                    timestamp != -1
+                then:
+                    let dt = fbYearMonthDay(timestamp)
+                    c.loadedSpent = c.loadedSpents.last { $0.dt == dt }?.spent ?? -1
         reportedDayMonth:
             1. Upon launching:
                 if:
@@ -61,17 +71,24 @@ FBComponent:
                     c.spent = c.inputSpent
             2. Upon loading spending for the reported day:
                 if:
-                    c.recentField == F.spents,
-                    case let amount = fbDaySpent(c.spents, c.reportedDayMonth),
-                    amount != -1
+                    c.recentField == F.loadedSpent &&
+                    c.loadedSpent != -1
                 then:
-                    c.spent = fbString(amount)
+                    c.spent = fbString(c.loadedSpent)
         spents:
             1. Upon loaded spents:
                 if:
                     c.recentField == F.loadedSpents
                 then:
                     c.spents = fbSpentsMap(c.loadedSpents)
+            2. Upon a change to the reported amount:
+                if:
+                    c.recentField == F.spent,
+                    case let timestamp = fbDayMonthToTimestamp(c.reportedDayMonth),
+                    timestamp != -1
+                then:
+                    let dt = fbYearMonthDay(timestamp)
+                    c.spents[dt] = FBSpent(dt: dt, spent: fbNumber(c.spent))
         summary:
             1. Upon summary-in change:
                 if:
