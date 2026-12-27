@@ -44,10 +44,6 @@ func fbDaySpent(
     return spents[fbYearMonthDay(timestamp)]?.spent ?? -1
 }
 
-func fbIsValidDayMonth(_ dayMonth: String) -> Bool {
-    return fbDayMonthToTimestamp(dayMonth) != -1
-}
-
 /// Monday is 1 and Sunday is 7
 func fbWeekday(_ timestamp: Int) -> Int {
     let date = Date(timeIntervalSince1970: TimeInterval(timestamp))

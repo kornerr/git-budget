@@ -984,7 +984,7 @@ func fbShouldResetReportedTimestamp(_ c: FBContext) -> FBContext {
 
     /* 1. Upon day-month change */
     if
-        c.recentField == c.reportedDayMonth
+        c.recentField == F.reportedDayMonth
     {
         c.reportedTimestamp = fbDayMonthToTimestamp(c.reportedDayMonth)
         c.recentField = F.reportedTimestamp
@@ -1067,7 +1067,10 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
 
     /* 1. When any summary input changes */
     if
-        c.recentField == F.reportedTimestamp ||
+        (
+            c.recentField == F.reportedTimestamp &&
+            c.reportedTimestamp != -1
+        ) ||
         c.recentField == F.spent ||
         c.recentField == F.spents ||
         c.recentField == F.weekBudget

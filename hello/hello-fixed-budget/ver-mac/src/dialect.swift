@@ -218,6 +218,7 @@ public struct FBContext: DialectContext {
     public var loadedSpents = [FBSpent]()
     public var loadedWeekBudget = String()
     public var reportedDayMonth = String()
+    public var reportedTimestamp = Int()
     public var spent = String()
     public var spents = [String: FBSpent]()
     public var summary = String()
@@ -256,6 +257,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "reportedDayMonth") {
             return reportedDayMonth as! T
+        }
+        else if (name == "reportedTimestamp") {
+            return reportedTimestamp as! T
         }
         else if (name == "spent") {
             return spent as! T
@@ -309,6 +313,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "reportedDayMonth") {
             reportedDayMonth = value as! String
+        }
+        else if (name == "reportedTimestamp") {
+            reportedTimestamp = value as! Int
         }
         else if (name == "spent") {
             spent = value as! String
@@ -841,6 +848,23 @@ func fbShouldResetReportedDayMonth(_ c: FBContext) -> FBContext {
     return c
 }
 
+func fbShouldResetReportedTimestamp(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon day-month change */
+    if
+        c.recentField == F.reportedDayMonth
+    {
+        c.reportedTimestamp = fbDayMonthToTimestamp(c.reportedDayMonth)
+        c.recentField = F.reportedTimestamp
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func fbShouldResetSpent(_ c: FBContext) -> FBContext {
     var c = c
 
@@ -856,7 +880,7 @@ func fbShouldResetSpent(_ c: FBContext) -> FBContext {
     /* 2. Upon loading spending for the reported day */
     if
         c.recentField == F.spents,
-        case let amount = fbDaySpent(c.spents, c.reportedDayMonth),
+        case let amount = fbDaySpent(c.spents, c.reportedTimestamp),
         amount != -1
     {
         c.spent = fbString(amount)
@@ -913,8 +937,8 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
     /* 1. When any summary input changes */
     if
         (
-            c.recentField == F.reportedDayMonth &&
-            fbIsValidDayMonth(c.reportedDayMonth)
+            c.recentField == F.reportedTimestamp &&
+            c.reportedTimestamp != -1
         ) ||
         c.recentField == F.spent ||
         c.recentField == F.spents ||
@@ -922,7 +946,7 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
     {
         var i = SummaryIn()
         i.reportedDayMonth = c.reportedDayMonth
-        i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+        i.reportedTimestamp = c.reportedTimestamp
         i.reportedWeekday = fbWeekday(i.reportedTimestamp)
         i.spent = fbNumber(c.spent)
         i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
@@ -1434,6 +1458,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
     [
         fbShouldResetDidLaunch,
         fbShouldResetReportedDayMonth,
+        fbShouldResetReportedTimestamp,
         fbShouldResetSpent,
         fbShouldResetSpents,
         fbShouldResetSummary,
@@ -1482,8 +1507,8 @@ func hfbRegisterShoulds(_ ctrl: DialectController) {
 
 func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
-        F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
+        F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
         F.didSync, { (c: FBContext) in fbLoadSpents(c.fileName) },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDayMonth, { (c: FBContext) in fbVM().reportedDayMonth = c.reportedDayMonth },
