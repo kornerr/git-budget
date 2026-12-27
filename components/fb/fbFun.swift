@@ -64,6 +64,10 @@ func fbSpentBefore(
     return total
 }
 
+func fbSpentsArray(_ spents: [String: FBSpent]) -> [FBSpent] {
+    return spents.values.sorted { $0.dt < $1.dt }
+}
+
 func fbSpentsMap(_ items: [FBSpent]) -> [String: FBSpent] {
     var spents = [String: FBSpent]()
     for item in items {

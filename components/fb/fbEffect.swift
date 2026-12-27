@@ -15,7 +15,7 @@ func fbSaveSpents(
     _ fileName: String,
     _ spents: [String: FBSpent]
 ) {
-    let items = spents.values.sorted { $0.dt < $1.dt }
+    let items = fbSpentsArray(spents)
     let contents = fbSerializeSpents(items)
     let ok = otherWriteFile(fbSpentsPath(fileName), contents)
     fbSet(F.didSaveSpents, ok)
