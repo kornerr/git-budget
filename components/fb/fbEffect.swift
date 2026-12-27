@@ -1,7 +1,8 @@
 import Foundation
 
 func fbLoadSpents(_ fileName: String) {
-    let contents = otherReadFile(fbSpentsPath(fileName))
+    let path = fbSpentsPath(fileName)
+    let contents = otherReadFile(path)
     fbSet(F.loadedSpents, fbParseSpents(contents))
 }
 
