@@ -25,19 +25,20 @@ FBContext:
         summaryIn: SummaryIn
         uniqueSpent: String
         weekBudget: String
+        willLoadSpents: Bool
 
 FBComponent:
     type: component
     oneliners:
         - didLaunch: fbLoadWeekBudget()
         - didLaunch: fbSet(F.fileName, FB_FILE)
-        - didSyncLocal: fbLoadSpents(c.fileName)
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: fbVM().reportedDayMonth = c.reportedDayMonth
         - spent: fbVM().spent = c.spent
         - spents: fbSaveSpents(c.fileName, c.spents)
         - summary: fbVM().summary = c.summary
         - weekBudget: fbVM().weekBudget = c.weekBudget
+        - willLoadSpents: fbLoadSpents(c.fileName)
     shoulds:
         didLaunch:
             1. Only once during the first setup:
@@ -137,6 +138,13 @@ FBComponent:
                     c.recentField == F.loadedWeekBudget
                 then:
                     c.weekBudget = c.loadedWeekBudget
+        willLoadSpents:
+            1. Upon local sync or file name assignment:
+                if:
+                    c.recentField == F.didSyncLocal ||
+                    c.recentField == F.fileName
+                then:
+                    c.willLoadSpents = true
 
 FBSpent:
     type: struct

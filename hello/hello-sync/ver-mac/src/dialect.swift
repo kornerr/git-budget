@@ -185,6 +185,7 @@ public struct F {
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willDeleteLocalRepoDir = "willDeleteLocalRepoDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
+    public static let willLoadSpents = "willLoadSpents"
     public static let willOpenLocalRepoDir = "willOpenLocalRepoDir"
     public static let willPull = "willPull"
     public static let willPush = "willPush"
@@ -233,6 +234,7 @@ public struct FBContext: DialectContext {
     public var summaryIn = SummaryIn()
     public var uniqueSpent = String()
     public var weekBudget = String()
+    public var willLoadSpents = Bool()
 
     public var recentField = ""
 
@@ -290,6 +292,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "weekBudget") {
             return weekBudget as! T
+        }
+        else if (name == "willLoadSpents") {
+            return willLoadSpents as! T
         }
 
         return "unknown-field-name" as! T
@@ -352,6 +357,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "weekBudget") {
             weekBudget = value as! String
+        }
+        else if (name == "willLoadSpents") {
+            willLoadSpents = value as! Bool
         }
 
     }
@@ -1145,6 +1153,24 @@ func fbShouldResetWeekBudget(_ c: FBContext) -> FBContext {
     {
         c.weekBudget = c.loadedWeekBudget
         c.recentField = F.weekBudget
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetWillLoadSpents(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon local sync or file name assignment */
+    if
+        c.recentField == F.didSyncLocal ||
+        c.recentField == F.fileName
+    {
+        c.willLoadSpents = true
+        c.recentField = F.willLoadSpents
         return c
     }
 
@@ -1986,6 +2012,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetSummaryIn,
         fbShouldResetUniqueSpent,
         fbShouldResetWeekBudget,
+        fbShouldResetWillLoadSpents,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! FBContext) }
@@ -2051,13 +2078,13 @@ func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
         F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
-        F.didSyncLocal, { (c: FBContext) in fbLoadSpents(c.fileName) },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDayMonth, { (c: FBContext) in fbVM().reportedDayMonth = c.reportedDayMonth },
         F.spent, { (c: FBContext) in fbVM().spent = c.spent },
         F.spents, { (c: FBContext) in fbSaveSpents(c.fileName, c.spents) },
         F.summary, { (c: FBContext) in fbVM().summary = c.summary },
         F.weekBudget, { (c: FBContext) in fbVM().weekBudget = c.weekBudget },
+        F.willLoadSpents, { (c: FBContext) in fbLoadSpents(c.fileName) },
 
     ])
 }

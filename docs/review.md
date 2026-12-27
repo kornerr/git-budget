@@ -5946,8 +5946,10 @@ for reading its own history. See R162 and R168.
 
 Exercise success and failure for both operations. Verify that FB receives
 `true` for success and `false` for failure. Check the history read
-separately. The current `didSyncLocal` oneliner calls `fbLoadSpents(c.fileName)`
-on either result, so a failed Sync can reload the local file.
+separately. HFB loads history directly on `didSyncLocal`. In HS, both
+`fileName` at launch and `didSyncLocal` trigger the `willLoadSpents` should.
+Its oneliner is the sole call site for `fbLoadSpents(c.fileName)` in HS.
+Both samples reload the local file on either sync result.
 
 FB sets `fileName` from `FB_FILE` on launch. Read `fb.log` from the shared
 checkout in `fbEffect.swift` using `otherReadFile`. Trace `loadedSpents`
