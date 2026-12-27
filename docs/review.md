@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 186 rules and decisions from the sibling `mj` project and
+This guide records 189 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -51,7 +51,8 @@ change or verification.
 - [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R171)
 - [Fixed budget](#fixed-budget) (R172–R178)
 - [Apple build configuration](#apple-build-configuration) (R179–R180)
-- [Git operations and Sync feedback](#git-operations-and-sync-feedback) (R181–R186)
+- [Git operations and Sync feedback](#git-operations-and-sync-feedback) (R181–R187)
+- [Spending history persistence](#spending-history-persistence) (R188–R189)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -248,8 +249,9 @@ Sort free functions in each component's Fun file alphabetically by function name
 
 Check Fun files independently of Aux files and class members. After a
 rename, compare the new name with both neighbors. For example, in
-`fbFun.swift` the order is `fbParseSpents`, `fbSpentBefore`, `fbSpentsMap`,
-`fbString`, `fbSummary`. See R055–R057 for the corresponding schema checks.
+`fbFun.swift` the order is `fbParseSpents`, `fbSerializeSpents`,
+`fbSpentBefore`, `fbSpentsArray`, `fbSpentsMap`, `fbString`, `fbSummary`.
+See R055–R057 for the corresponding schema checks.
 
 **Example** (Git snapshots · selected matching lines `30ab07e` · `components/hcm/hcmFun.swift`)
 
@@ -1764,9 +1766,11 @@ General Fun helpers are pure free calculations on built-ins and arrays, without 
 
 Preserve the HST historical placement rather than forcing an automatic relocation. The narrower HCM rule overrides a blanket user-type ban for that component.
 
-In Git Budget, keep calendar access in `fbAux.swift`, pure parsing,
-calculations and summary assembly in `fbFun.swift`, and line formatting
-in `fbLine.swift`. Keep file and preference I/O in `fbEffect.swift`.
+In Git Budget, keep calendar access and file path resolution in
+`fbAux.swift`. Keep pure parsing, serialization, collection conversion,
+calculations and summary assembly in `fbFun.swift`. Compose the displayed
+summary lines in `fbLine.swift`. Keep file and preference I/O in
+`fbEffect.swift` (R188–R189).
 Pure FB helpers can use generated value types such as `FBSpent`.
 The Git sample has one specific exception. `gitLogEntry()` in `gitFun.swift`
 owns the entire timestamp and UUID format, including reading the clock and
@@ -5425,9 +5429,12 @@ as `didLaunch` derives `willInitGit`. For an event that already names the
 operation, register the effect directly. Check that each supported
 operation has its callback before setup events run. Trace repeated
 requests through the generated code. Each must produce one result.
-For `didClickCommit`, preserve the two oneliners in order. Send
-`fileName = GIT_LOG_FILE` first, then `willCommit = true`. See R057,
-R060, R064, R152, R153, and R165.
+In HGP and HFB, preserve the two `didClickCommit` oneliners in order.
+Send `fileName = GIT_LOG_FILE` first, then `willCommit = true`.
+In HS the commit target is constant. Set Git's `fileName` to `FB_FILE`
+on Git's `didLaunch`. Trace two Sync clicks in one launch and verify
+that the bridge receives the filename once. FB initializes its own
+`fileName` on its own launch (R177). See R057, R060, R064 and R181.
 
 **Evidence** Git Budget `2d329c6` `a66ba27` `9639268` `2349b49` `75378b6`
 · Chat · Separate data fields and operation triggers.
@@ -5611,8 +5618,11 @@ its owning context. This is a hard single-source-of-truth requirement.
 Route all inputs, lifecycle events, and transitions that update the field
 through that site. Give inputs with different meanings their own event
 fields. For a derived field, its named should group owns the updates.
-Use separate branches for distinct events or for state-dependent outcomes
-of the same event. The first matching branch applies the update.
+Use separate branches for distinct inputs or outcomes that require
+different assignments.
+When several triggers request the same operation with the same inputs,
+combine them with `||` in one should and call the effect from one
+oneliner. The first matching branch applies the update.
 
 The same SSOT requirement applies to every mutable VM field in Swift
 and C. Exactly one authored line may write a given VM field. Count
@@ -5634,6 +5644,13 @@ group. Trace generated setter and queue code back to the authored update.
 Identify forwarded fields by their receiving context so the same key name
 can refer to independent fields. Flag setter wrappers that collapse
 distinct sources into one event. See R054, R060, R158, and R160.
+
+Count the call sites that schedule the same effect within a component.
+Two oneliners calling `fbLoadSpents(c.fileName)` violate SSOT even
+when the effect contains only one `fbSet(F.loadedSpents, …)`.
+In HS, trace `fileName` and `didSyncLocal` into `willLoadSpents`, then
+verify one registered load callback in generated Swift (R177).
+Calls to `gitEnqueue` for different bridge fields remain separate (R160).
 
 **Example** (Repository settings)
 
@@ -5762,7 +5779,9 @@ after each click in a disposable checkout.
 | Push | Send the current branch to its configured upstream | Use different local and upstream names. Check the remote tip and verify that a rejected reference update reports failure. |
 
 In `hello-sync`, the sidebar contains only Fixed budget and Repository.
-Sync handles Commit and Push automatically for `fb.log` (R184).
+Verify that index 1 opens Repository on both Apple targets. Remove obsolete
+manual button events, view links and generated callbacks together.
+Sync handles Commit and Push automatically for `fb.log` (R184, R187).
 
 **Review check**
 
@@ -5823,19 +5842,21 @@ selection to `-1` alone did not establish correct navigation.
 Keep editable amount fields as nonoptional strings through Dialect and
 the VM. Getters read the displayed input, and setters send the corresponding
 `input*` event. Convert with `fbNumber` when constructing calculation
-input. Preserve the user's text, including an empty field or a trailing
-decimal separator, through every recalculation.
+input. Summary recalculation must preserve the user's text, including
+an empty field or a trailing decimal separator. In HS, trace the
+separate write and readback through `spents` when checking formatting
+(R189).
 
 **Review check**
 
-The current Fixed Budget page stores and restores only the weekly budget
-through `FB_STORAGE_WEEK_BUDGET` and `loadedWeekBudget`. The
+The only budget value stored in `UserDefaults` is the weekly budget.
+Use `FB_STORAGE_WEEK_BUDGET` and `loadedWeekBudget`. The
 should for `weekBudget` handles loaded and typed values in separate branches.
 Save the original text only on `inputWeekBudget`. Check that restoring a
 preference causes no write and clearing it survives relaunch. The Reported
 section accepts the day and that day's spending. Derive accumulated spending
 from history through `fbSpentBefore`. Keep it out of the editable fields
-and VM. See R158, R168, and R178.
+and VM. Check HS file persistence separately (R188–R189).
 
 Try `15566,75` and `15566.75` under a Russian locale. Both must yield the
 same number. Check `1 234,56 ₽`, a negative amount, and an empty field.
@@ -5851,16 +5872,19 @@ Unparseable text contributes zero while the entered text remains visible.
 
 Keep editable `dd.MM` text in `reportedDayMonth`. Keep Foundation calendar
 types inside `fbAux.swift`. The generated schema needs no Foundation
-re-export. On launch, put yesterday's date in `reportedDayMonth`. Rebuild
-`SummaryIn` on a valid date edit or any `spent`, `spents`, or `weekBudget`
-event. Each rebuild reads `c.reportedDayMonth` directly and recalculates
-the timestamp and weekday.
+re-export. On launch, put yesterday's date in `reportedDayMonth`. In HFB
+and HS, call `fbDayMonthToTimestamp` once per `reportedDayMonth` event
+in the `reportedTimestamp` should. Reuse that timestamp for day
+lookup, weekday, week selection and the stored date key.
 
 **Review check**
 
-Trace `inputReportedDayMonth` to `reportedDayMonth`. Every edit reaches the
-text field. Keep date validation on the date trigger only. Do not fall
-back to the previous summary's date.
+Trace `inputReportedDayMonth → reportedDayMonth → reportedTimestamp`.
+Every edit reaches the text field. Rebuild `SummaryIn` on a valid
+`reportedTimestamp` event or any `spent`, `spents` or `weekBudget` event.
+Apply the `!= -1` condition only to the timestamp trigger. Copy the
+current text and timestamp from the context into `SummaryIn`. Flag
+reparsing the text there or falling back to the previous summary's date.
 
 | Case | Expected result |
 | --- | --- |
@@ -5869,7 +5893,7 @@ back to the previous summary's date.
 | Launch on 1 January | The field and summary show `31.12` of the preceding year. |
 | Cross a week boundary | Monday is 1, Friday 5, Saturday 6, and Sunday 7. |
 
-**Evidence** Git Budget `3a232d3` `f702143` ·
+**Evidence** Git Budget `3a232d3` `f702143` `c08a4e7` ·
 [Calendar helpers](../components/fb/fbAux.swift) ·
 [Reported date transitions](../hello/hello-fixed-budget/dialect.yml)
 
@@ -5937,27 +5961,45 @@ separator or placeholder.
 
 In HFB and HS, derive Git's `didSyncLocal` in one should with separate
 `resultClone` and `resultPull` branches. Each branch compares its own
-result with zero. Forward the resulting Boolean to FB through one
-oneliner. HS also forwards it to Sync in a separate oneliner (R184).
+result with zero. HS also emits `didSyncLocal = false` when directory
+creation fails before either operation starts. Forward the Boolean to
+FB through one oneliner. HS also forwards it to Sync in a separate
+oneliner (R184).
 Keep Git responsible for the operation result and FB responsible
 for reading its own history. See R162 and R168.
 
 **Review check**
 
-Exercise success and failure for both operations. Verify that FB receives
-`true` for success and `false` for failure. Check the history read
-separately. HFB loads history directly on `didSyncLocal`. In HS, both
-`fileName` at launch and `didSyncLocal` trigger the `willLoadSpents` should.
-Its oneliner is the sole call site for `fbLoadSpents(c.fileName)` in HS.
-Both samples reload the local file on either sync result.
+FB sets `fileName` from `FB_FILE` on launch. Check the triggers in the
+sample's own schema.
 
-FB sets `fileName` from `FB_FILE` on launch. Read `fb.log` from the shared
-checkout in `fbEffect.swift` using `otherReadFile`. Trace `loadedSpents`
-through `spents`, `summaryIn`, and `summary`. Verify that a second Sync
-refreshes the displayed amounts without another edit.
+| Sample | Launch | After local sync | After remote sync |
+| --- | --- | --- | --- |
+| HFB | Set the filename | Load directly on `didSyncLocal` | No automatic remote phase |
+| HS | Set the filename, then load | Reload on `didSyncLocal` | No additional load |
 
-**Evidence** Git Budget `5fe732d` `6759356` ·
-[Sync and FB transitions](../hello/hello-fixed-budget/dialect.yml) ·
+In HS use one `willLoadSpents` should and one effect oneliner (R168).
+
+```yaml
+        willLoadSpents:
+            1. Upon local sync or file name assignment:
+                if:
+                    c.recentField == F.didSyncLocal ||
+                    c.recentField == F.fileName
+                then:
+                    c.willLoadSpents = true
+```
+
+Verify that `willLoadSpents: fbLoadSpents(c.fileName)` runs once at HS
+startup even if setup repeats. Then test two consecutive successes and
+a failure. Both samples reload on every `didSyncLocal` event, including
+`false`. Trace each read through `loadedSpents`, `spents`, `summaryIn`
+and `summary`. Count reads separately from recalculations and writes
+(R064, R175, R189).
+
+**Evidence** Git Budget `d6ed7d1` `2ce2e83` `714f1f8` ·
+[HFB schema](../hello/hello-fixed-budget/dialect.yml) ·
+[HS schema](../hello/hello-sync/dialect.yml) ·
 [History loading](../components/fb/fbEffect.swift)
 
 ### R178 Spending records and the reported week
@@ -5981,10 +6023,12 @@ up to the first five available records, even when a weekday is missing.
 Without a limit, sum the entire array.
 
 For a report on Friday 1 January 2027, include only 28–31 December 2026.
-On Monday the array is empty. When history loads, use the
-reported day's full date to look up its amount in `spents`. A match
-updates `spent` through its own should. A missing date preserves the
-current text. Assign the full result of `fbWeekSpents` to `SummaryIn.spents`.
+On Monday the array is empty. On `spents`, look up the reported day with
+`fbDaySpent(c.spents, c.reportedTimestamp)`. A result of `-1` leaves
+`spent` alone. A match updates it through its own should. Calling the
+lookup in both the condition and assignment is acceptable. Keep this
+test local to the lookup so a missing entry still allows a summary.
+Assign the full result of `fbWeekSpents` to `SummaryIn.spents`.
 The reported day's amount enters the calculation once through
 `SummaryIn.spent`. See R174 and R175.
 
@@ -6142,16 +6186,23 @@ Test a result before the first tick and after several ticks. The operation
 must remain visible while waiting, and a fast result must still get its
 own display interval. Repeat Sync after success and failure.
 
-After a failed push, retry Sync without editing the file. A successful
-commit result still triggers Push when there is nothing new to commit.
-Verify that the original commit reaches the remote exactly once.
+Check the visible title sequence for each path. Keep the current
+operation visible across ticks until the next title is ready.
 
-Also test a file blocking checkout creation. At `a79c437`, this produced
-`didCreateDstDir = false` and an error without a clone or pull result.
-No title entered the queue, so the event that resets loading never fired.
-Flag a disabled button or a running timer after this failure.
+| Path | Visible titles before returning to `Synchronize` |
+| --- | --- |
+| Successful first Sync | Clone → Commit → Push → Success |
+| Successful later Sync | Pull → Commit → Push → Success |
+| File blocks directory creation | Error |
+| Clone or Pull fails | Clone → Error or Pull → Error |
+| Commit fails | Clone or Pull → Commit → Error |
+| Push fails | Clone or Pull → Commit → Push → Error |
 
-**Evidence** Git Budget `223fd65` `a79c437` ·
+Check that each path queues exactly one terminal title, drains the
+queue, pauses the timer and enables the button. A local success must
+leave the timer running through Commit and Push (R187).
+
+**Evidence** Git Budget `223fd65` `a79c437` `2ce2e83` ·
 [Git and Sync transitions](../hello/hello-sync/dialect.yml)
 
 ### R185 Sync timer lifecycle
@@ -6190,7 +6241,7 @@ Keep the hint available for help and accessibility.
 
 Reserve the rendered width of `SYNC_LONG_WORD` in the label's font and
 overlay the actual title with leading alignment. Keep spaces used for
-alignment out of Dialect. Measure the button across idle, both operations
+alignment out of Dialect. Measure the button across idle, all four operations
 and both outcomes. Check that the sizing text stays invisible. Drive the
 indicator animation from `isLoading` and the title animation from
 `title`. Check each independently, including when a toolkit renders
@@ -6200,6 +6251,114 @@ state changes immediately. See R078 and R159.
 [Sync button](../components/sync/mac/view/SyncButton.swift) ·
 [Sizing word](../components/sync/syncConst.swift) ·
 [Opacity adapter](../components/cui/cuiOpacity.swift)
+
+### R187 Commit results and remote synchronization
+
+**Scoped · Runtime**
+
+Gitbri reports the result of each Git operation. The Swift Git component
+derives `didSyncLocal` and `didSyncRemote`. In HS, match `recentField`
+before reading the corresponding result. A previous operation's result
+can still be zero when the current operation fails.
+
+| HS event | Required transition |
+| --- | --- |
+| `didSyncLocal == false` | End this attempt without Commit or Push |
+| `didSyncLocal == true` | Request Commit for `fb.log` |
+| `resultCommit != 0` | Set `didSyncRemote = false` and skip Push |
+| `resultCommit == 0` | Request Push, including when the tree was unchanged |
+| `resultPush` | Set `didSyncRemote = (resultPush == 0)` and forward it to Sync |
+
+**Review check**
+
+An unchanged tree leaves the output tree pointer null. Check that
+`gitbriWillCommit` skips the signature, commit and index writes, then
+publishes `0`. Keep that same success value for a newly created commit.
+The experimental `44` result was removed. Neither local outcome proves
+that the remote has received the branch.
+
+Use a disposable checkout and remote. Let Commit succeed, make Push
+fail and record the local commit ID. Restore access and retry Sync
+without editing. Verify that local HEAD stays at that ID and the remote
+branch reaches it. Also test an already synchronized branch. Both tips
+must stay unchanged. Keep manual Commit and Push independent in HGP
+and HFB (R171).
+
+**Evidence** Git Budget `5e9749a` `2ce2e83` `e88eb85` ·
+[Commit preparation](../components/gitbri/gitbriAux.h) ·
+[Bridge effects](../components/gitbri/gitbriEffect.h) ·
+[Sync transitions](../hello/hello-sync/dialect.yml)
+
+## Spending history persistence
+
+### R188 Spending history format and chronological ordering
+
+**Scoped · Review**
+
+Keep the inverse operations separate in `fbFun.swift`. The array carries
+record order. The dictionary provides one record per date.
+
+| Conversion | Helper | Contract |
+| --- | --- | --- |
+| File text → array | `fbParseSpents` | Preserve input order and repeated dates |
+| Array → dictionary | `fbSpentsMap` | Key by `dt`, keeping the last entry for each date |
+| Dictionary → array | `fbSpentsArray` | Sort values by ascending `yyyy-MM-dd` |
+| Array → file text | `fbSerializeSpents` | Emit records in the supplied order |
+
+Use `FB_LINE_DATE_T` and `FB_LINE_SPENT_T` from `fbConst.swift`. Build
+the templates from the same prefixes used by the parser. Replace
+`%DATE%` and `%SPENT%` with `replacingOccurrences`. Write the date first,
+then the amount with a decimal point and two fractional digits. End each
+line with a newline.
+
+**Review check**
+
+Round-trip an array with out-of-order dates, a duplicate, zero and
+a negative amount. Check that parsing the serialized text preserves
+those records to two decimals. Run the same data through the dictionary
+and verify the last value per date in chronological order. An empty
+array serializes to an empty string. See R006, R050 and R178.
+
+**Evidence** Git Budget `c08a4e7` ·
+[History conversions](../components/fb/fbFun.swift) ·
+[File templates](../components/fb/fbConst.swift)
+
+### R189 Spending edits and automatic saves
+
+**Scoped · Runtime**
+
+In HS, trace `inputSpent → spent → uniqueSpent → spents`. Update
+`uniqueSpent` only when the text changes. Use `fbYearMonthDay` on
+`reportedTimestamp` for the key and `fbNumber` on `uniqueSpent` for
+the amount. Update that day's record and retain all other dates.
+The separate `loadedSpents` branch rebuilds the map (R178).
+
+Keep the single `spents: fbSaveSpents(c.fileName, c.spents)` oneliner.
+It runs for loaded history as well as edits. A matching record can
+feed formatted text back through `spent`. Verify that the queue settles
+once the text is unchanged. Allow summary recalculation (R175).
+HFB shares the effect definitions but does not schedule this save.
+
+**Review check**
+
+Resolve the checkout path in `fbSpentsPath` in `fbAux.swift`. In
+`fbLoadSpents`, bind the path to a local value before calling
+`otherReadFile`. In `fbSaveSpents`, convert the map to a sorted array,
+serialize it and replace the file with `otherWriteFile`. Publish its
+Boolean result through `didSaveSpents`. Check local persistence and
+remote completion separately (R177, R187).
+
+Test in an isolated checkout. Start with several days, edit before
+the first Sync, then relaunch and compare the file with the displayed
+amount. Repeat an edit for the same day. Also enter the same amount
+for two dates and inspect both keys. The `uniqueSpent` comparison
+uses only the text. Check the empty map separately because writing it
+clears the file. Verify that a failed write reports `false`.
+
+**Evidence** Git Budget `c08a4e7` `714f1f8` ·
+[Budget transitions](../hello/hello-sync/dialect.yml) ·
+[History effects](../components/fb/fbEffect.swift) ·
+[Path resolution](../components/fb/fbAux.swift)
 
 ## Git Budget macOS clone verification record
 
