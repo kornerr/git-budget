@@ -1315,9 +1315,9 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
 func gitShouldResetFileName(_ c: GitContext) -> GitContext {
     var c = c
 
-    /* 1. Upon sync */
+    /* 1. Upon launch */
     if
-        c.recentField == F.willSync
+        c.recentField == F.didLaunch
     {
         c.fileName = FB_FILE
         c.recentField = F.fileName

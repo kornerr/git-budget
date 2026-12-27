@@ -289,9 +289,9 @@ GitComponent:
                 then:
                     c.error = "Could not delete the local repository directory"
         fileName:
-            1. Upon sync:
+            1. Upon launch:
                 if:
-                    c.recentField == F.willSync
+                    c.recentField == F.didLaunch
                 then:
                     c.fileName = FB_FILE
         willCheckDstDir:
