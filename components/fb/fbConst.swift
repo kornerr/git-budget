@@ -11,6 +11,8 @@ let FB_FILE = "fb.log"
 let FB_PREFIX_DATE = "DA "
 let FB_PREFIX_SPENT = "SP "
 
+let FB_LINE_DATE_T = "\(FB_PREFIX_DATE)%DATE%"
+let FB_LINE_SPENT_T = "\(FB_PREFIX_SPENT)%SPENT%"
 let FB_LINE_WEEKEND_T = "Выходные: %SPENT% / %LEFT% %PERCENT%%"
 let FB_LINE_WORKDAY_T = "Будни: %SPENT% / %LEFT% %PERCENT%%"
 let FB_LINE_WORKDAY_OVER_T = "Будни: %LEFT% %PERCENT%%"

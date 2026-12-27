@@ -47,8 +47,8 @@ func fbSerializeSpents(_ items: [FBSpent]) -> String {
     var contents = ""
     for item in items {
         let amount = String(format: "%.2f", item.spent)
-        contents += "\(FB_PREFIX_DATE)\(item.dt)\n"
-        contents += "\(FB_PREFIX_SPENT)\(amount)\n"
+        contents += FB_LINE_DATE_T.replacingOccurrences(of: "%DATE%", with: item.dt) + "\n"
+        contents += FB_LINE_SPENT_T.replacingOccurrences(of: "%SPENT%", with: amount) + "\n"
     }
     return contents
 }
