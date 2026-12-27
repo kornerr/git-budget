@@ -1,15 +1,7 @@
 import Foundation
 
 func fbLoadSpents(_ fileName: String) {
-    let urls = FileManager.default.urls(
-        for: .applicationSupportDirectory,
-        in: .userDomainMask
-    )
-    let url = urls.first?
-        .appendingPathComponent(GIT_APP_DIR, isDirectory: true)
-        .appendingPathComponent(GIT_REPO, isDirectory: true)
-        .appendingPathComponent(fileName)
-    let contents = otherReadFile(url?.path ?? "")
+    let contents = otherReadFile(fbSpentsPath(fileName))
     fbSet(F.loadedSpents, fbParseSpents(contents))
 }
 
@@ -22,9 +14,9 @@ func fbSaveSpents(
     _ fileName: String,
     _ spents: [String: FBSpent]
 ) {
-
-    let ok = otherWriteFile()
-
+    let items = spents.values.sorted { $0.dt < $1.dt }
+    let contents = fbSerializeSpents(items)
+    let ok = otherWriteFile(fbSpentsPath(fileName), contents)
     fbSet(F.didSaveSpents, ok)
 }
 

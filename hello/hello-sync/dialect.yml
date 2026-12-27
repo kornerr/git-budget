@@ -8,6 +8,7 @@ FBContext:
     type: context
     fields:
         didLaunch: Bool
+        didSaveSpents: Bool
         didSetup: Bool
         didSync: Bool
         fileName: String

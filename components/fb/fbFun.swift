@@ -43,6 +43,16 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
     return items
 }
 
+func fbSerializeSpents(_ items: [FBSpent]) -> String {
+    var contents = ""
+    for item in items {
+        let amount = String(format: "%.2f", item.spent)
+        contents += "\(FB_PREFIX_DATE)\(item.dt)\n"
+        contents += "\(FB_PREFIX_SPENT)\(amount)\n"
+    }
+    return contents
+}
+
 func fbSpentBefore(
     _ items: [FBSpent],
     _ maxCount: Int = Int.max

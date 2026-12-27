@@ -44,6 +44,18 @@ func fbDaySpent(
     return spents[fbYearMonthDay(timestamp)]?.spent ?? -1
 }
 
+func fbSpentsPath(_ fileName: String) -> String {
+    let urls = FileManager.default.urls(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask
+    )
+    let url = urls.first?
+        .appendingPathComponent(GIT_APP_DIR, isDirectory: true)
+        .appendingPathComponent(GIT_REPO, isDirectory: true)
+        .appendingPathComponent(fileName)
+    return url?.path ?? ""
+}
+
 /// Monday is 1 and Sunday is 7
 func fbWeekday(_ timestamp: Int) -> Int {
     let date = Date(timeIntervalSince1970: TimeInterval(timestamp))

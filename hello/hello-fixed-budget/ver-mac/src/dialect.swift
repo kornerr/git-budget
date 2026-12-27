@@ -131,6 +131,7 @@ public struct F {
     public static let didDeleteLocalRepoDir = "didDeleteLocalRepoDir"
     public static let didLaunch = "didLaunch"
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
+    public static let didSaveSpents = "didSaveSpents"
     public static let didSetup = "didSetup"
     public static let didSync = "didSync"
     public static let dstDir = "dstDir"
@@ -209,6 +210,7 @@ public struct SummaryIn {
 
 public struct FBContext: DialectContext {
     public var didLaunch = Bool()
+    public var didSaveSpents = Bool()
     public var didSetup = Bool()
     public var didSync = Bool()
     public var fileName = String()
@@ -230,6 +232,9 @@ public struct FBContext: DialectContext {
     public func field<T>(_ name: String) -> T {
         if (name == "didLaunch") {
             return didLaunch as! T
+        }
+        else if (name == "didSaveSpents") {
+            return didSaveSpents as! T
         }
         else if (name == "didSetup") {
             return didSetup as! T
@@ -286,6 +291,9 @@ public struct FBContext: DialectContext {
     ) {
         if (name == "didLaunch") {
             didLaunch = value as! Bool
+        }
+        else if (name == "didSaveSpents") {
+            didSaveSpents = value as! Bool
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
