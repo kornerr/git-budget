@@ -36,9 +36,8 @@ func fbDayMonthToTimestamp(_ dayMonth: String) -> Int {
 
 func fbDaySpent(
     _ spents: [String: FBSpent],
-    _ dayMonth: String
+    _ timestamp: Int
 ) -> Float {
-    let timestamp = fbDayMonthToTimestamp(dayMonth)
     if timestamp == -1 {
         return -1
     }

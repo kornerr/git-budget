@@ -17,6 +17,7 @@ FBContext:
         loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
+        reportedTimestamp: Int
         spent: String
         spents: [String: FBSpent]
         summary: String
@@ -53,6 +54,12 @@ FBComponent:
                     c.recentField == F.inputReportedDayMonth
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
+        reportedTimestamp:
+            1. Upon day-month change:
+                if:
+                    c.recentField == c.reportedDayMonth
+                then:
+                    c.reportedTimestamp = fbDayMonthToTimestamp(c.reportedDayMonth)
         spent:
             1. Upon editing the spent amount:
                 if:
@@ -62,9 +69,9 @@ FBComponent:
             2. Upon loading spending for the reported day:
                 if:
                     c.recentField == F.spents,
-                    case let amount = fbDaySpent(c.spents, c.reportedDayMonth),
-                    amount != -1
+                    fbDaySpent(c.spents, c.reportedTimestamp) != -1
                 then:
+                    let amount = fbDaySpent(c.spents, c.reportedTimestamp)
                     c.spent = fbString(amount)
         spents:
             1. Upon loaded spents:
@@ -85,17 +92,14 @@ FBComponent:
         summaryIn:
             1. When any summary input changes:
                 if:
-                    (
-                        c.recentField == F.reportedDayMonth &&
-                        fbIsValidDayMonth(c.reportedDayMonth)
-                    ) ||
+                    c.recentField == F.reportedTimestamp ||
                     c.recentField == F.spent ||
                     c.recentField == F.spents ||
                     c.recentField == F.weekBudget
                 then:
                     var i = SummaryIn()
                     i.reportedDayMonth = c.reportedDayMonth
-                    i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+                    i.reportedTimestamp = c.reportedTimestamp
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     i.spent = fbNumber(c.spent)
                     i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
