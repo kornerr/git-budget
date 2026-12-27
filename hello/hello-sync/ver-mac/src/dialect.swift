@@ -176,6 +176,7 @@ public struct F {
     public static let timeout = "timeout"
     public static let title = "title"
     public static let titleQueue = "titleQueue"
+    public static let uniqueSpent = "uniqueSpent"
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
@@ -232,6 +233,7 @@ public struct FBContext: DialectContext {
     public var spents = [String: FBSpent]()
     public var summary = String()
     public var summaryIn = SummaryIn()
+    public var uniqueSpent = String()
     public var weekBudget = String()
 
     public var recentField = ""
@@ -281,6 +283,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "summaryIn") {
             return summaryIn as! T
+        }
+        else if (name == "uniqueSpent") {
+            return uniqueSpent as! T
         }
         else if (name == "weekBudget") {
             return weekBudget as! T
@@ -337,6 +342,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "summaryIn") {
             summaryIn = value as! SummaryIn
+        }
+        else if (name == "uniqueSpent") {
+            uniqueSpent = value as! String
         }
         else if (name == "weekBudget") {
             weekBudget = value as! String
@@ -1036,6 +1044,18 @@ func fbShouldResetSpents(_ c: FBContext) -> FBContext {
         return c
     }
 
+    /* 2. Upon unique spent change */
+    if
+        c.recentField == F.uniqueSpent
+    {
+        var f = FBSpent()
+        f.dt = fbYearMonthDay(c.reportedTimestamp)
+        f.spent = fbNumber(c.uniqueSpent)
+        c.spents[f.dt] = f
+        c.recentField = F.spents
+        return c
+    }
+
 
     c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
     return c
@@ -1084,6 +1104,24 @@ func fbShouldResetSummaryIn(_ c: FBContext) -> FBContext {
         i.weeklyBudget = fbNumber(c.weekBudget)
         c.summaryIn = i
         c.recentField = F.summaryIn
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func fbShouldResetUniqueSpent(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon changing spent to a different value */
+    if
+        c.recentField == F.spent &&
+        c.uniqueSpent != c.spent
+    {
+        c.uniqueSpent = c.spent
+        c.recentField = F.uniqueSpent
         return c
     }
 
@@ -1831,6 +1869,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetSpents,
         fbShouldResetSummary,
         fbShouldResetSummaryIn,
+        fbShouldResetUniqueSpent,
         fbShouldResetWeekBudget,
 
     ].forEach { f in

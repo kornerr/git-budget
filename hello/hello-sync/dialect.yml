@@ -22,6 +22,7 @@ FBContext:
         spents: [String: FBSpent]
         summary: String
         summaryIn: SummaryIn
+        uniqueSpent: String
         weekBudget: String
 
 FBComponent:
@@ -79,6 +80,14 @@ FBComponent:
                     c.recentField == F.loadedSpents
                 then:
                     c.spents = fbSpentsMap(c.loadedSpents)
+            2. Upon unique spent change:
+                if:
+                    c.recentField == F.uniqueSpent
+                then:
+                    var f = FBSpent()
+                    f.dt = fbYearMonthDay(c.reportedTimestamp)
+                    f.spent = fbNumber(c.uniqueSpent)
+                    c.spents[f.dt] = f
         summary:
             1. Upon summary-in change:
                 if:
@@ -108,6 +117,13 @@ FBComponent:
                     i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
                     i.weeklyBudget = fbNumber(c.weekBudget)
                     c.summaryIn = i
+        uniqueSpent:
+            1. Upon changing spent to a different value:
+                if:
+                    c.recentField == F.spent &&
+                    c.uniqueSpent != c.spent
+                then:
+                    c.uniqueSpent = c.spent
         weekBudget:
             1. Upon editing the week budget:
                 if:
