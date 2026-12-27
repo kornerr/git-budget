@@ -260,7 +260,7 @@ GitComponent:
             6. Upon commit failure:
                 if:
                     c.recentField == F.resultCommit &&
-                    c.resultCommit != 0
+                    c.resultCommit < 0
                 then:
                     c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
             7. Upon push failure:
