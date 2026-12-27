@@ -147,13 +147,13 @@ FBSpent:
 GitContext:
     type: context
     fields:
-        didAppendLogLine: Bool
         didCreateDstDir: Bool
         didDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didOpenLocalRepoDir: Bool
         didSetup: Bool
         didSyncLocal: Bool
+        didSyncRemote: Bool
         dstDir: String
         error: String
         fileName: String
@@ -167,7 +167,6 @@ GitContext:
         resultPush: Int
         skipCertValidation: Bool
         username: String
-        willAppendLogLine: Bool
         willCheckDstDir: Bool
         willCheckIfDstDirEmpty: Bool
         willClone: Bool
@@ -186,6 +185,7 @@ GitComponent:
     oneliners:
         - didSyncLocal: fbSet(F.didSyncLocal, c.didSyncLocal)
         - didSyncLocal: syncSet(F.didSyncLocal, c.didSyncLocal)
+        - didSyncRemote: syncSet(F.didSyncRemote, c.didSyncRemote)
         - dstDir: gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir)
         - error: gitReportError(c.error)
         - fileName: gitEnqueue(gitVM(), umbri.F.fileName, c.fileName)
@@ -193,18 +193,19 @@ GitComponent:
         - repository: gitEnqueue(gitVM(), umbri.F.repository, c.repository)
         - skipCertValidation: gitEnqueue(gitVM(), umbri.F.skipCertValidation, c.skipCertValidation)
         - username: gitEnqueue(gitVM(), umbri.F.username, c.username)
-        - willAppendLogLine: gitAppendLogLine(c.dstDir, F.didAppendLogLine)
         - willCheckDstDir: gitCheckDstDir(c.dstDir)
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitEnqueue(gitVM(), umbri.F.willClone, true)
         - willClone: syncSet(F.willClone, true)
         - willCommit: gitEnqueue(gitVM(), umbri.F.willCommit, true)
+        - willCommit: syncSet(F.willCommit, true)
         - willCreateDstDir: gitCreateDstDir(c.dstDir)
         - willDeleteLocalRepoDir: gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir)
         - willOpenLocalRepoDir: gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir)
         - willPull: gitEnqueue(gitVM(), umbri.F.willPull, true)
         - willPull: syncSet(F.willPull, true)
         - willPush: gitEnqueue(gitVM(), umbri.F.willPush, true)
+        - willPush: syncSet(F.willPush, true)
         - willResolveDstDir: gitResolveDstDir()
         - willSetupGit: gitEnqueue(gitVM(), umbri.F.didSetup, true)
     shoulds:
@@ -226,6 +227,24 @@ GitComponent:
                     c.recentField == F.resultPull
                 then:
                     c.didSyncLocal = c.resultPull == 0
+            3. Upon dst dir creation failure:
+                if:
+                    c.recentField == F.didCreateDstDir &&
+                    !c.didCreateDstDir
+                then:
+                    c.didSyncLocal = false
+        didSyncRemote:
+            1. After push completes:
+                if:
+                    c.recentField == F.resultPush
+                then:
+                    c.didSyncRemote = c.resultPush == 0
+            2. Upon commit failure:
+                if:
+                    c.recentField == F.resultCommit &&
+                    c.resultCommit != 0
+                then:
+                    c.didSyncRemote = false
         error:
             1. Upon dst dir creation failure:
                 if:
@@ -245,36 +264,36 @@ GitComponent:
                     c.resultPull != 0
                 then:
                     c.error = "Could not pull repository (libgit2 error \(c.resultPull))"
-            4. Upon log append failure:
-                if:
-                    c.recentField == F.didAppendLogLine &&
-                    !c.didAppendLogLine
-                then:
-                    c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
-            5. Upon opening the local repository directory failing:
+            4. Upon opening the local repository directory failing:
                 if:
                     c.recentField == F.didOpenLocalRepoDir &&
                     !c.didOpenLocalRepoDir
                 then:
                     c.error = "Could not open the local repository directory"
-            6. Upon commit failure:
+            5. Upon commit failure:
                 if:
                     c.recentField == F.resultCommit &&
                     c.resultCommit != 0
                 then:
                     c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
-            7. Upon push failure:
+            6. Upon push failure:
                 if:
                     c.recentField == F.resultPush &&
                     c.resultPush != 0
                 then:
                     c.error = "Could not push repository (libgit2 error \(c.resultPush))"
-            8. Upon local repository deletion failure:
+            7. Upon local repository deletion failure:
                 if:
                     c.recentField == F.didDeleteLocalRepoDir &&
                     !c.didDeleteLocalRepoDir
                 then:
                     c.error = "Could not delete the local repository directory"
+        fileName:
+            1. Upon sync:
+                if:
+                    c.recentField == F.willSync
+                then:
+                    c.fileName = FB_FILE
         willCheckDstDir:
             1. Upon sync:
                 if:
@@ -301,6 +320,13 @@ GitComponent:
                     c.isDstDirEmpty
                 then:
                     c.willClone = true
+        willCommit:
+            1. Upon successful local sync:
+                if:
+                    c.recentField == F.didSyncLocal &&
+                    c.didSyncLocal
+                then:
+                    c.willCommit = true
         willCreateDstDir:
             1. Upon no dst dir:
                 if:
@@ -315,6 +341,13 @@ GitComponent:
                     !c.isDstDirEmpty
                 then:
                     c.willPull = true
+        willPush:
+            1. Upon successful commit:
+                if:
+                    c.recentField == F.resultCommit &&
+                    c.resultCommit == 0
+                then:
+                    c.willPush = true
         willResolveDstDir:
             1. Upon launch:
                 if:
@@ -331,11 +364,8 @@ GitComponent:
 HSContext:
     type: context
     fields:
-        didClickAddLine: Bool
-        didClickCommit: Bool
         didClickDeleteLocalRepoDir: Bool
         didClickOpenLocalRepoDir: Bool
-        didClickPush: Bool
         didConfirmDeleteLocalRepoDir: Bool
         didLaunch: Bool
         didSetup: Bool
@@ -360,12 +390,8 @@ HSContext:
 HSComponent:
     type: component
     oneliners:
-        - didClickAddLine: gitSet(F.willAppendLogLine, true)
-        - didClickCommit: gitSet(F.fileName, GIT_LOG_FILE)
-        - didClickCommit: gitSet(F.willCommit, true)
         - didClickDeleteLocalRepoDir: hsConfirmDeleteLocalRepoDir()
         - didClickOpenLocalRepoDir: gitSet(F.willOpenLocalRepoDir, true)
-        - didClickPush: gitSet(F.willPush, true)
         - didConfirmDeleteLocalRepoDir: gitSet(F.willDeleteLocalRepoDir, true)
         - password: gitSet(F.password, c.password)
         - password: hsVM().password = c.password
@@ -471,6 +497,7 @@ SyncContext:
         didLaunch: Bool
         didSetup: Bool
         didSyncLocal: Bool
+        didSyncRemote: Bool
         didTick: Bool
         hint: String
         iconName: String
@@ -479,7 +506,9 @@ SyncContext:
         title: String
         titleQueue: [String]
         willClone: Bool
+        willCommit: Bool
         willPull: Bool
+        willPush: Bool
         willStop: Bool
         willTeardown: Bool
 
@@ -562,31 +591,47 @@ SyncComponent:
                 if:
                     c.recentField == F.willClone
                 then:
-                    c.titleQueue.append("Cloning")
+                    c.titleQueue.append("Clone")
             2. Upon pull:
                 if:
                     c.recentField == F.willPull
                 then:
-                    c.titleQueue.append("Pulling")
-            3. Upon successful synchronization:
+                    c.titleQueue.append("Pull")
+            3. Upon commit:
                 if:
-                    c.recentField == F.didSyncLocal &&
-                    c.didSyncLocal
+                    c.recentField == F.willCommit
+                then:
+                    c.titleQueue.append("Commit")
+            4. Upon push:
+                if:
+                    c.recentField == F.willPush
+                then:
+                    c.titleQueue.append("Push")
+            5. Upon successful remote sync:
+                if:
+                    c.recentField == F.didSyncRemote &&
+                    c.didSyncRemote
                 then:
                     c.titleQueue.append("Success")
-            4. Upon failed synchronization:
+            6. Upon failed local sync:
                 if:
                     c.recentField == F.didSyncLocal &&
                     !c.didSyncLocal
                 then:
                     c.titleQueue.append("Error")
-            5. Upon timer tick remove except for the last one:
+            7. Upon failed remote sync:
+                if:
+                    c.recentField == F.didSyncRemote &&
+                    !c.didSyncRemote
+                then:
+                    c.titleQueue.append("Error")
+            8. Upon timer tick remove except for the last one:
                 if:
                     c.recentField == F.didTick &&
                     c.titleQueue.count > 1
                 then:
                     c.titleQueue.removeFirst()
-            6. Upon timer tick remove the last one if it's EOF:
+            9. Upon timer tick remove the last one if it's EOF:
                 if:
                     c.recentField == F.didTick &&
                     c.titleQueue.count == 1 &&
@@ -594,12 +639,18 @@ SyncComponent:
                 then:
                     c.titleQueue = []
         willStop:
-            1. Upon synchronization finish:
+            1. Upon remote sync completion:
                 if:
-                    c.recentField == F.didSyncLocal
+                    c.recentField == F.didSyncRemote
                 then:
                     c.willStop = true
-            2. Upon click:
+            2. Upon failed local sync:
+                if:
+                    c.recentField == F.didSyncLocal &&
+                    !c.didSyncLocal
+                then:
+                    c.willStop = true
+            3. Upon click:
                 if:
                     c.recentField == F.didClick
                 then:

@@ -37,9 +37,6 @@ struct HSView: View {
                     fbView
                 }
                 else if vm.selectedSidebarItemId == 1 {
-                    HSPushView(vm)
-                }
-                else if vm.selectedSidebarItemId == 2 {
                     HSRepositoryView(vm)
                 }
             }

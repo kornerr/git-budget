@@ -5751,7 +5751,7 @@ the staging helper into the effect's sequence of calls.
 
 **Scoped · Runtime**
 
-In `hello-git-push`, `hello-fixed-budget`, and `hello-sync`, each button
+In `hello-git-push` and `hello-fixed-budget`, each button
 requests one operation. Check the working tree, index, local and remote branches
 after each click in a disposable checkout.
 
@@ -5760,6 +5760,9 @@ after each click in a disposable checkout.
 | Add line | Append one local timestamp and `uuid-<uuid>` to `log.txt` | Try a missing file and existing text with and without a final newline. The index and branch tips stay unchanged. |
 | Commit | Commit only the requested file on the current branch | Stage an unrelated file first. It stays staged and outside the commit. A second click without edits creates no commit. |
 | Push | Send the current branch to its configured upstream | Use different local and upstream names. Check the remote tip and verify that a rejected reference update reports failure. |
+
+In `hello-sync`, the sidebar contains only Fixed budget and Repository.
+Sync handles Commit and Push automatically for `fb.log` (R184).
 
 **Review check**
 
@@ -6124,8 +6127,10 @@ and R177.
 | --- | --- |
 | Launch | Publish the idle title `Synchronize`, hint `Sync` and icon name `SyncIcon` |
 | `didClick` | Request Git's `willSync`, set `isLoading`, clear `willStop` and start the timer |
-| Git's `willClone` or `willPull` | Forward the matching event to Sync and queue `Cloning` or `Pulling` |
-| `didSyncLocal` | Append `Success` or `Error` and set `willStop` |
+| Git's `willClone` or `willPull` | Forward the matching event to Sync and queue `Clone` or `Pull` |
+| `didSyncLocal` | On success, commit `fb.log`. On failure, queue `Error` and set `willStop` |
+| Git's `willCommit` or `willPush` | Forward the matching event to Sync and queue `Commit` or `Push` |
+| `didSyncRemote` | Queue `Success` after a successful push or `Error` on commit or push failure, then set `willStop` |
 | `didTick` | Advance one entry when another is ready. Keep the last entry until `willStop` permits removal |
 | Queue empties | Restore `Synchronize`, clear `isLoading` and set `timeout` to zero |
 
@@ -6134,6 +6139,10 @@ and R177.
 Test a result before the first tick and after several ticks. The operation
 must remain visible while waiting, and a fast result must still get its
 own display interval. Repeat Sync after success and failure.
+
+After a failed push, retry Sync without editing the file. A successful
+commit result still triggers Push when there is nothing new to commit.
+Verify that the original commit reaches the remote exactly once.
 
 Also test a file blocking checkout creation. At `a79c437`, this produced
 `didCreateDstDir = false` and an error without a clone or pull result.

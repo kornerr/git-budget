@@ -1,4 +1,4 @@
-let HS_SIDEBAR_ITEMS = ["Fixed budget", "Push", "Repository"]
+let HS_SIDEBAR_ITEMS = ["Fixed budget", "Repository"]
 
 // Keep these keys stable so saved preferences survive field renames
 let HS_STORAGE_PASSWORD = "Password"
