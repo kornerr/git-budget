@@ -1264,7 +1264,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
     /* 6. Upon commit failure */
     if
         c.recentField == F.resultCommit &&
-        c.resultCommit < 0
+        c.resultCommit != 0
     {
         c.error = "Could not commit \(c.fileName) (libgit2 error \(c.resultCommit))"
         c.recentField = F.error

@@ -1,6 +1,0 @@
-#ifndef GITBRI_CONST_H
-#define GITBRI_CONST_H
-
-#define GITBRI_NOTHING_TO_COMMIT 44
-
-#endif // GITBRI_CONST_H

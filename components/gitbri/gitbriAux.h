@@ -32,11 +32,8 @@ int gitbriCommitPrepare(
     git_oid treeId;
     int r = git_treebuilder_insert(NULL, builder, fileName, &entry->id, entry->mode);
     r = r < 0 ? r : git_treebuilder_write(&treeId, builder);
-    if (r < 0) {
+    if (r < 0 || (base && git_oid_equal(&treeId, git_tree_id(base)))) {
         return r;
-    }
-    if (base && git_oid_equal(&treeId, git_tree_id(base))) {
-        return GITBRI_NOTHING_TO_COMMIT;
     }
     return git_tree_lookup(tree, repo, &treeId);
 }

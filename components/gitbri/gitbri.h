@@ -2,7 +2,6 @@
 #define GITBRI_H
 
 #include "DialectController.h"
-#include "gitbriConst.h"
 #include "gitbriEffect.h"
 
 // Component
