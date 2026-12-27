@@ -8,6 +8,7 @@ FBContext:
     type: context
     fields:
         didLaunch: Bool
+        didSaveSpents: Bool
         didSetup: Bool
         didSync: Bool
         fileName: String
@@ -17,10 +18,12 @@ FBContext:
         loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
+        reportedTimestamp: Int
         spent: String
         spents: [String: FBSpent]
         summary: String
         summaryIn: SummaryIn
+        uniqueSpent: String
         weekBudget: String
 
 FBComponent:
@@ -32,6 +35,7 @@ FBComponent:
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: fbVM().reportedDayMonth = c.reportedDayMonth
         - spent: fbVM().spent = c.spent
+        - spents: fbSaveSpents(c.fileName, c.spents)
         - summary: fbVM().summary = c.summary
         - weekBudget: fbVM().weekBudget = c.weekBudget
     shoulds:
@@ -53,6 +57,12 @@ FBComponent:
                     c.recentField == F.inputReportedDayMonth
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
+        reportedTimestamp:
+            1. Upon day-month change:
+                if:
+                    c.recentField == F.reportedDayMonth
+                then:
+                    c.reportedTimestamp = fbDayMonthToTimestamp(c.reportedDayMonth)
         spent:
             1. Upon editing the spent amount:
                 if:
@@ -62,9 +72,9 @@ FBComponent:
             2. Upon loading spending for the reported day:
                 if:
                     c.recentField == F.spents,
-                    case let amount = fbDaySpent(c.spents, c.reportedDayMonth),
-                    amount != -1
+                    fbDaySpent(c.spents, c.reportedTimestamp) != -1
                 then:
+                    let amount = fbDaySpent(c.spents, c.reportedTimestamp)
                     c.spent = fbString(amount)
         spents:
             1. Upon loaded spents:
@@ -72,6 +82,14 @@ FBComponent:
                     c.recentField == F.loadedSpents
                 then:
                     c.spents = fbSpentsMap(c.loadedSpents)
+            2. Upon unique spent change:
+                if:
+                    c.recentField == F.uniqueSpent
+                then:
+                    var f = FBSpent()
+                    f.dt = fbYearMonthDay(c.reportedTimestamp)
+                    f.spent = fbNumber(c.uniqueSpent)
+                    c.spents[f.dt] = f
         summary:
             1. Upon summary-in change:
                 if:
@@ -86,8 +104,8 @@ FBComponent:
             1. When any summary input changes:
                 if:
                     (
-                        c.recentField == F.reportedDayMonth &&
-                        fbIsValidDayMonth(c.reportedDayMonth)
+                        c.recentField == F.reportedTimestamp &&
+                        c.reportedTimestamp != -1
                     ) ||
                     c.recentField == F.spent ||
                     c.recentField == F.spents ||
@@ -95,12 +113,19 @@ FBComponent:
                 then:
                     var i = SummaryIn()
                     i.reportedDayMonth = c.reportedDayMonth
-                    i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+                    i.reportedTimestamp = c.reportedTimestamp
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     i.spent = fbNumber(c.spent)
                     i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)
                     i.weeklyBudget = fbNumber(c.weekBudget)
                     c.summaryIn = i
+        uniqueSpent:
+            1. Upon changing spent to a different value:
+                if:
+                    c.recentField == F.spent &&
+                    c.uniqueSpent != c.spent
+                then:
+                    c.uniqueSpent = c.spent
         weekBudget:
             1. Upon editing the week budget:
                 if:

@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 180 rules and decisions from the sibling `mj` project and
+This guide records 186 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -51,6 +51,7 @@ change or verification.
 - [Git Budget prototype and app conventions](#git-budget-prototype-and-app-conventions) (R148–R171)
 - [Fixed budget](#fixed-budget) (R172–R178)
 - [Apple build configuration](#apple-build-configuration) (R179–R180)
+- [Git operations and Sync feedback](#git-operations-and-sync-feedback) (R181–R186)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -1478,6 +1479,12 @@ Code inside a component may dereference only that component's VM instances. Rend
 
 Resolve references and enclosing owner. Distinguish instance access from imported type references and Dialect effects.
 
+In Git Budget, `AppImpl` retains each VM before setup. Compose views at
+the app entry point and pass them to the host view. For example, both
+HS targets pass `FBView`, `SyncButton`, then `HSVM` to `HSView`. Check that
+changing the sidebar selection reuses the same Sync VM and timer. See R061
+and R185.
+
 **Example** (Illustrative · Render drawing inputs)
 
 **Before**
@@ -1569,6 +1576,11 @@ If implementations differ across platforms or languages, place them in their pla
 **Review check and exceptions**
 
 Explicit shared adapters with internal `#if` may be common owners, e.g. cuiDesktopSize and CUIObservedObject.
+
+For Git Budget, link the common `gitEffect.swift` and only the target's
+native effect file. Keep AppKit and UIKit presentation in their respective
+platform files. Share queue and bridge code across targets that provide
+the same dependencies. Keep guards where a target lacks the bridge.
 
 **Example** (Representative file layout · Render constants)
 
@@ -2028,6 +2040,9 @@ trigger. For example, `gitEnqueue` precedes `syncSet`, and `gitSet`
 precedes `hsVM`. When the trigger and function are both the same, preserve
 the required call order. For `didClickCommit`, set `fileName` before
 `willCommit` (R160). Verify the generated callbacks follow the schema.
+Check actual data dependencies before introducing an ordering event.
+For example, `fbLoadWeekBudget()` reads preferences independently of
+`fileName`. Both belong on `didLaunch`. Only `fbLoadSpents` needs the name.
 
 **Example** [hello-sync Dialect schema](../hello/hello-sync/dialect.yml)
 
@@ -2152,11 +2167,18 @@ shoulds:
 
 **Active · Config**
 
-Declare required VM arguments and pass RenderVM.shared! explicitly in Swift YAML oneliners. The generator supplies RenderVM.shared!! in Kotlin.
+Declare required VM arguments and pass the instance explicitly from the
+oneliner. In Git Budget, use the component's nonoptional accessor where
+defined (`fbVM()`, `gitVM()`, `hsVM()`, `syncVM()`). Keep the force unwrap
+inside that accessor in the VM file. In the mj Render example, Swift uses
+`RenderVM.shared!` and the generator supplies `RenderVM.shared!!` in Kotlin.
 
 **Review check and exceptions**
 
 Flag a shared singleton default at helper declaration and missing required call arguments.
+An effect or Aux helper that needs the VM receives it as an argument.
+When setup or teardown only needs the Git queue, pass `gitVM.queue` from
+`AppImpl`. See R041 and R181.
 
 **Example** (Git diff `ec48880` · `hello/hello-selection/dialect.yml`)
 
@@ -2737,9 +2759,13 @@ mirrors `minimumScaleFactor(_ factor: CGFloat)`. The Repository views
 choose `.cuiMinimumScaleFactor(0.5)`, and the adapter passes `factor` to
 SwiftUI.
 
-Implement native behavior where needed. Review whether a no-op is
-appropriate when a toolkit lacks support. Examples include
-`accessibilityHidden` and `controlSize` on Linux.
+Review each proposed no-op against the behavior the caller needs.
+Distinguish optional animation from required visibility. SwiftCrossUI
+can render the final state immediately when `cuiAnimation` returns
+`self`. A no-op `cuiOpacity` would expose both the icon and spinner and
+the hidden sizing text. Check the native widget after updates (R186).
+When removing an unused modifier, remove its target links and obsolete
+call sites too.
 
 Preserve both states of a switchable modifier. For example,
 [`cuiTextSelection(_ isEnabled: Bool)`](../components/cui/cuiTextSelection.swift)
@@ -4437,6 +4463,11 @@ Link identical icons, Gradle wrapper files and gradlew to a canonical copy. Use 
 
 Validate Git link mode and target packaging. Android minSdk 23 and the OGS orientation change are app settings, not global constraints.
 
+For Git Budget app icon changes, check the 1024 × 1024 RGB
+[`AppIcon.png`](../res/AppIcon.png) for a white background without alpha.
+Check the matching macOS and Windows resources. Preserve transparency in
+the separate toolbar artwork (R159).
+
 **Example** (Git snapshots · selected matching lines `9ca57de` · `hello/hello-raylib/ver-android/gradlew`)
 
 **Before**
@@ -4522,6 +4553,14 @@ Verify generated output, actual symlinks, C and Swift importer builds and native
 **Review check and exceptions**
 
 Skip native builds/generation when the user explicitly requests source only. Do not report successful runtime from a manifest parse or screenshot.
+
+For a device-only Sync stall, reproduce on the affected device. Record
+whether the UI still responds and whether the transfer advances. Compare
+a fresh clone with a pull, small with larger transfers, and the same Wi-Fi
+network with and without VPN when available. Record byte counts and the
+last event. The [December iPhone observation](../README.md) near 16 KB
+is evidence for that connection only. A successful simulator run or a
+responsive UI alone cannot establish that the device transfer completed.
 
 For Windows, use a native target of the intended architecture. SSH can
 run the build and inspect the executable. Verify a WinUI launch in the
@@ -5129,7 +5168,7 @@ and [context copy](../../dialect/hello/hello-cdk/ver-mac/src/dialect.h#L203).
 Expose the C bridge to Swift as one module named `umbri`. Keep the reusable
 headers in `components/diabri` and `components/gitbri`. Link files from
 their owners into sibling directories under `ver-mac/src` and, for Fixed
-Budget on iOS, `ver-ios/c`. Use `umbri.h` as the umbrella header and
+Budget and Sync on iOS, `ver-ios/c`. Use `umbri.h` as the umbrella header and
 `umbri.c` as the single C compilation entry.
 
 **Review check and exceptions**
@@ -5144,7 +5183,7 @@ Keep the Apple-only `@_exported import umbri` at the Git component root in
 [`git.swift`](../components/git/git.swift). Build the generated Swift
 oneliners that use `umbri.F` to verify visibility. Keep libgit2 calls in C.
 The macOS Clone and Push samples support `LIBGIT2_PREFIX` for a custom
-installation. Fixed Budget uses the package in R180. See R045, R046,
+installation. Fixed Budget and Sync use the package in R180. See R045, R046,
 and R131.
 
 **Evidence** Git Budget `6bf6815` `b0f0ae0` `f4b50ce` `de5ffaa` `9639268`
@@ -5290,15 +5329,14 @@ a builder that called the `textRow` function.
 
 **Scoped · Review**
 
-In `hello-git-clone`, `hello-git-push`, and `hello-fixed-budget`, the
-Repository view sends user edits through Dialect `input*` fields.
-Bind reads to the derived `repository`,
-`username`, `password`, and `skipCertValidation` values published by
+In all four Git samples, the Repository view sends user edits through
+Dialect `input*` fields. Bind reads to the derived `repository`, `username`,
+`password`, and `skipCertValidation` values published by
 the app's VM. Keep `input*` values in Dialect. The repository input accepts
-both Git URLs and local paths. Only `didClickSync` requests Sync from
-the Repository UI.
+both Git URLs and local paths. Editing or restoring settings must never
+start a Sync. See R159 for the toolbar event in each sample.
 
-- HFB alone uses `willSaveRepositorySettings`. Each `inputPassword`,
+- HFB and HS use `willSaveRepositorySettings`. Each `inputPassword`,
   `inputRepository`, `inputSkipCertValidation`, or `inputUsername` event
   triggers its single oneliner to save all four derived values.
 - HGC and HGP save all four derived values only on `didClickSave`.
@@ -5326,20 +5364,33 @@ bindings, and storage keys.
 
 **Scoped · Review**
 
-Keep Connection and Authentication in separate `*SettingsSection` views
-with rounded backgrounds and row dividers. Use the app's `*SettingsRow`
-for the labeled text fields, `CUIToggle` for the certificate option,
-and `.cuiTFBorderlessRightAligned()` for the text field appearance.
-Keep the prominent Save button in HGC and HGP. Omit it in HFB, where
-edits persist immediately (R158). Keep the icon-only Sync action in the
-primary toolbar position through CUI.
+Keep toolkit adapters in CUI, reusable budget controls in BUI and
+stateful Sync behavior in Sync. Use the sample's settings sections and
+rows in HGC and HGP. HFB and HS share the desktop BUI rows and sections.
+Keep rounded backgrounds, row dividers and `.cuiTFBorderlessRightAligned()`
+in desktop settings groups. Use `CUIToggle` for the certificate option.
+Keep Save prominent in HGC and HGP. HFB and HS save on edit (R158).
 
-HGC hosts Sync in Repository. HGP and HFB each host it once on the
-shared detail container so every sidebar selection uses the same
-`didClickSync` dispatch. Check that changing selection leaves exactly
-one Sync action visible. See R168.
+| Sample | Toolbar owner | Button and input |
+| --- | --- | --- |
+| HGC | Repository | `BUIIconButton` sends `didClickSync` |
+| HGP and HFB | Shared detail container | `BUIIconButton` sends `didClickSync` |
+| HS | Shared detail container | Injected `SyncButton` sends Sync's `didClick` |
+
+Use the primary toolbar action. Keep the icon button's title as its
+fallback, help and accessible name.
+Check that switching sidebar items never duplicates the action. See
+R041, R168 and R186.
 
 **Review check and exceptions**
+
+For HFB and HS, compare the macOS and iOS labels and placeholders for
+Location, Username and Password. Keep Authentication separate from the
+location and certificate toggle. Verify long locations and usernames
+with `.cuiMinimumScaleFactor(0.5)`. Disable automatic capitalization for
+the username. On iOS, check the native grouped `Form`, inline title,
+interactive keyboard dismissal and disabled autocorrection for both
+location and username. See R182 for the Local repository menu.
 
 Apply R045, R077, R078, and R157 to the shared views and adapters. Keep
 the accessible Sync name and verify the asset in the built target. Use
@@ -5358,10 +5409,11 @@ packaging the assets.
 
 Forward `dstDir`, `repository`, `username`, `password`, and `skipCertValidation`
 as each Swift field changes. Include `fileName` for apps with Commit. Use
-one schema oneliner per field, calling `gitbriSet` with the qualified
-`umbri.F` identifier and the appropriate `dialectValue*` constructor.
-Forward operation requests (`willClone`, `willPull`, `willCommit`,
-`willPush`) with `dialectValueBool(true)`. Forward actual Boolean settings
+one bridge oneliner per field with the qualified `umbri.F` identifier.
+HGC and HGP call `gitbriSet` directly. HFB and HS call `gitEnqueue`,
+which constructs the C value on the Git queue (R181). Forward operation
+requests (`willClone`, `willPull`, `willCommit`, `willPush`) as `true`,
+converted to `dialectValueBool(true)` at the C boundary. Forward Boolean settings
 such as `skipCertValidation` with their current value. C Dialect runs each
 requested operation and publishes the matching integer `result*` through
 the callback registered with `umbriSetupGitbriFieldCallback`.
@@ -5406,7 +5458,7 @@ strings, shared helpers, and redundant declarations.
 **Scoped · Runtime**
 
 Resolve the checkout path once on Git launch using Application Support,
-`GIT_APP_DIR`, and `GIT_REPO`. The three macOS samples have distinct
+`GIT_APP_DIR`, and `GIT_REPO`. The four Git-enabled macOS samples have distinct
 bundle IDs and share `org.gitjs.budget/repo` under Application Support.
 Keep this path independent of the bundle ID. Publish `dstDir` through
 Dialect and pass that path to the existence, creation, and emptiness
@@ -5421,7 +5473,7 @@ After successful creation, check the directory again. Clone only into an
 empty destination. Count hidden entries such as `.git`. Retry after a
 failed clone and repeat Sync after a successful clone.
 
-| Result of the emptiness check | hello-git-clone | hello-git-push and hello-fixed-budget |
+| Result of the emptiness check | hello-git-clone | hello-git-push, hello-fixed-budget and hello-sync |
 | --- | --- | --- |
 | `true` | Clone | Clone |
 | `false` | Stop | Pull from the current branch's configured upstream |
@@ -5429,7 +5481,8 @@ failed clone and repeat Sync after a successful clone.
 For Pull, check that a branch behind its upstream fast-forwards, an
 up-to-date or ahead branch stays in place, and divergence returns
 `GIT_ENONFASTFORWARD`. A populated non-repository must survive a failed
-Pull. Verify that `F.error` reaches the native macOS error dialog.
+Pull. Verify that `F.error` reaches the platform error UI (R183). Test a
+failed directory creation separately from a failed clone (R184).
 
 `gitIsDstDirEmpty` also returns `false` on a listing failure. Check this
 case separately and flag silent failures. The user should receive an
@@ -5698,8 +5751,8 @@ the staging helper into the effect's sequence of calls.
 
 **Scoped · Runtime**
 
-In `hello-git-push` and `hello-fixed-budget`, each button requests one
-operation. Check the working tree, index, local branch, and remote branch
+In `hello-git-push`, `hello-fixed-budget`, and `hello-sync`, each button
+requests one operation. Check the working tree, index, local and remote branches
 after each click in a disposable checkout.
 
 | Action | Expected change | Regression check |
@@ -5730,29 +5783,31 @@ authentication. See R050, R160, R169, and R170.
 
 **Scoped · Review**
 
-In `hello-fixed-budget`, HFB owns navigation and repository settings.
+HFB and HS each own their sample's navigation and repository settings.
 FB owns the budget page's inputs, calculations, preferences, and summary.
 Keep budget helpers under `components/fb` with the `fb` prefix. Compose
 `FBView` with `FBVM` at the app entry point and pass the view as the first
-argument to `HFBView`. Check that the app retains the VM before FB setup
+argument to `HFBView` or `HSView`. Check that the app retains the VM before FB setup
 publishes its initial values. See R041, R049, R050, and R062.
 
 **Review check**
 
 Use `BUISettingsSection` and `BUISettingsRow` from `components/bui` in the
 shared desktop budget view and both HFB and HS desktop repository views.
-Keep the native iOS forms. Apply bold type to editable budget
-values in `FBView`. Check that labels and Repository values retain their
-regular weight. Show the read-only `vm.summary` in its own section with
-vertical padding between Reported and the single Week budget row.
+The desktop first section is Reported. The iOS `Form` starts with Day
+and Spent in an untitled section. Check interactive keyboard dismissal,
+right-aligned bold budget values, and regular labels and Repository values.
+Show the read-only `vm.summary` in its own section with vertical padding
+between the reported inputs and the single Weekly budget row.
 Apply `.cuiTextSelection(true)` to the summary. Check that the user can
 select and copy the formatted lines without editing them. See R078.
 
-On macOS and iOS, verify that `HFBAppImpl` sets up FB, HFB, then Git.
-HFB creates the bridge and registers result callbacks before publishing
-`didSetup`, so restored settings can reach C. Check that the delegate's
-termination hook calls `impl.teardown()` and reaches `umbriTeardown()`
-through HFB. See R152 and R153.
+On macOS and iOS, check setup order. HFB uses FB → HFB → Git.
+HS uses FB → HS → Git → Sync. The app component queues bridge setup
+before publishing `didSetup`. Check queue ordering and teardown in R181
+and R185. When reviewing iOS navigation, exercise Back → Repository →
+Back. Verify the visible sidebar and detail, since mapping a cleared
+selection to `-1` alone did not establish correct navigation.
 
 **Evidence** Git Budget `c1177c9` `3a232d3` `6759356` `2cf64df` ·
 [App composition](../hello/hello-fixed-budget/ver-mac/src/HFBApp.swift) ·
@@ -5877,10 +5932,11 @@ separator or placeholder.
 
 **Scoped · Runtime**
 
-In Fixed Budget, derive Git's `didSync` in one should with separate
+In HFB and HS, derive Git's `didSync` in one should with separate
 `resultClone` and `resultPull` branches. Each branch compares its own
 result with zero. Forward the resulting Boolean to FB through one
-oneliner. Keep Git responsible for the operation result and FB responsible
+oneliner. HS also forwards it to Sync in a separate oneliner (R184).
+Keep Git responsible for the operation result and FB responsible
 for reading its own history. See R162 and R168.
 
 **Review check**
@@ -5933,7 +5989,7 @@ The reported day's amount enters the calculation once through
 
 ## Apple build configuration
 
-### R179 SDK framework order
+### R179 SDK framework order and generated project settings
 
 **Active · Auto**
 
@@ -5947,15 +6003,19 @@ Compare the source manifests. In Fixed Budget, `CoreFoundation.framework`
 precedes `Security.framework` in XcodeGen, matching the macOS linker
 settings. Preserve any documented linker ordering dependency.
 
+Keep persistent iOS target settings such as `DEVELOPMENT_TEAM` in the
+app's `project.yml`. Run `util/prepare-ios` and verify the regenerated
+project retains them. Keep signing choices scoped to the target.
+
 **Evidence** [iOS project](../hello/hello-fixed-budget/ver-ios/project.yml) ·
 [macOS package](../hello/hello-fixed-budget/ver-mac/Package.swift)
 
-### R180 Fixed Budget libgit2 dependency on Apple platforms
+### R180 Fixed Budget and Sync libgit2 dependency on Apple platforms
 
 **Scoped · Config**
 
 Use the same tagged release of `Formkunft/swift-libgit2` for Fixed Budget
-on macOS and iOS. Attach its `Clibgit2` product to the `umbri` C target.
+and Sync on macOS and iOS. Attach its `Clibgit2` product to the `umbri` C target.
 Keep the Swift app dependent on `umbri`. See R152.
 
 **Review check**
@@ -5976,6 +6036,159 @@ checks separately (R131).
 **Evidence** Git Budget `b37dc22` `b46b652` ·
 [macOS manifest](../hello/hello-fixed-budget/ver-mac/Package.swift) ·
 [iOS configuration](../hello/hello-fixed-budget/ver-ios/project.yml)
+
+## Git operations and Sync feedback
+
+### R181 Serialize Git bridge work and return results on the main queue
+
+**Scoped · Review**
+
+In the Apple HFB and HS targets, `GitVM` owns one serial queue. Pass
+that queue to app component setup and teardown. Enqueue `umbriSetup()`
+and callback registration before sending the app's `didSetup`. This
+orders the bridge ahead of restored settings without making the UI wait.
+
+**Review check**
+
+Trace settings, Git initialization, operation requests and teardown on
+the same queue. Check that `gitEnqueue(gitVM(), …)` captures Swift values
+and constructs the C arguments inside the queued work. Read the integer
+result inside each C callback. Pass the field and value to `gitQueueBack`
+for `gitSet` on the main queue. Keep C pointers inside the callback.
+
+Exercise a slow operation. Check UI responsiveness and result delivery
+separately. Verify that termination schedules `umbriTeardown()` after the
+last submitted operation. See R049, R061, R131 and R160.
+
+**Evidence** Git Budget `5b0f116` `ed4f76a` ·
+[Git queue](../components/git/gitVM.swift) ·
+[Bridge setup](../components/hs/hs.swift) ·
+[Result delivery](../components/git/gitAux.swift)
+
+### R182 Local repository actions and confirmation
+
+**Scoped · Runtime**
+
+In HFB and HS, the Local repository menu offers `Show in Finder` and
+`Delete...` on macOS. On iOS, keep the full row tappable and offer only
+`Delete...`. The app component owns the confirmation. Git owns the
+filesystem operation.
+
+**Review check**
+
+Use a disposable checkout with a nested file and a sibling directory.
+Verify that opening the menu, requesting deletion and cancelling leave
+the checkout intact. Only the destructive confirmation sends
+`didConfirmDeleteLocalRepoDir`, which requests Git's
+`willDeleteLocalRepoDir`. Check that `gitDeleteDstDir` calls
+`gitDeleteDir` on the resolved destination, reports the result once
+and leaves the sibling and remote intact. Confirm a subsequent Sync
+can clone again. See R162 and R168.
+
+**Evidence** Git Budget `e9238b4` `ed4f76a` ·
+[macOS confirmation](../components/hs/mac/hsEffectMac.swift) ·
+[iOS confirmation](../components/hs/ios/hsEffectIOS.swift) ·
+[Directory helper](../components/git/gitAux.swift)
+
+### R183 Keep Git error presentation asynchronous
+
+**Scoped · Runtime**
+
+Present Git errors on the main actor. On macOS, attach the error sheet
+to the app window with `presentError(_:modalFor:delegate:didPresent:contextInfo:)`.
+Wrapping synchronous `presentError(_:)` in a main-actor task still delayed
+the Sync timer in testing. On iOS, present the Git alert from the active
+scene. Deletion confirmation has its own lifecycle (R182).
+
+**Review check**
+
+In HS, force a pull failure and leave the error sheet open. Verify
+`didTick` advances the title to Error, then restores the idle button
+and stops the timer before dismissal. Dismiss the sheet and try Sync
+again. See R184–R186.
+
+**Evidence** Git Budget `a79c437` ·
+[macOS error sheet](../components/git/mac/gitEffectMac.swift) ·
+[iOS error alert](../components/git/ios/gitEffectIOS.swift)
+
+### R184 Sync status follows the operation and its result
+
+**Scoped · Runtime**
+
+In `hello-sync`, keep the feedback sequence in Sync's Dialect shoulds.
+Git selects the operation after checking the checkout. The button
+reports one click and reads the published state. See R057, R162, R168
+and R177.
+
+| Event | Expected behavior |
+| --- | --- |
+| Launch | Publish the idle title `Synchronize`, hint `Sync` and icon name `SyncIcon` |
+| `didClick` | Request Git's `willSync`, set `isLoading`, clear `willStop` and start the timer |
+| Git's `willClone` or `willPull` | Forward the matching event to Sync and queue `Cloning` or `Pulling` |
+| `didSync` | Append `Success` or `Error` and set `willStop` |
+| `didTick` | Advance one entry when another is ready. Keep the last entry until `willStop` permits removal |
+| Queue empties | Restore `Synchronize`, clear `isLoading` and set `timeout` to zero |
+
+**Review check**
+
+Test a result before the first tick and after several ticks. The operation
+must remain visible while waiting, and a fast result must still get its
+own display interval. Repeat Sync after success and failure.
+
+Also test a file blocking checkout creation. At `a79c437`, this produced
+`didCreateDstDir = false` and an error without a clone or pull result.
+No title entered the queue, so the event that resets loading never fired.
+Flag a disabled button or a running timer after this failure.
+
+**Evidence** Git Budget `223fd65` `a79c437` ·
+[Git and Sync transitions](../hello/hello-sync/dialect.yml)
+
+### R185 Sync timer lifecycle
+
+**Scoped · Runtime**
+
+Keep one reusable main-queue timer in `SyncVM`. The component's `setup()`
+reports `didSetup`. The first `didLaunch` calls `syncTimerSetup` to register
+the `didTick` handler and activate the timer once. The handler only reports
+the tick. Dialect owns the timing decisions and queue changes.
+
+**Review check**
+
+Call Sync setup twice and check for one launch. Verify that a positive
+`timeout` reschedules the first and repeating deadlines in milliseconds.
+Zero pauses delivery with `.never`. Restart the same timer on the next
+click. Only `willTeardown` calls `syncTimerTeardown` to cancel it. Verify
+that ticks cease on pause and teardown. Keep the app's timer teardown
+before the request to shut down the Git bridge.
+
+**Evidence** Git Budget `a79c437` ·
+[Sync effects](../components/sync/syncEffect.swift) ·
+[Sync VM](../components/sync/syncVM.swift) ·
+[App lifecycle](../hello/hello-sync/ver-mac/src/HSAppImpl.swift)
+
+### R186 Sync button visibility and stable label width
+
+**Scoped · Review**
+
+Use `vm.isLoading` for both button disabling and the complementary
+opacities of the icon and small spinner. Keep both in one `ZStack`.
+The idle title is nonempty, so title presence cannot identify loading.
+Keep the hint available for help and accessibility.
+
+**Review check**
+
+Reserve the rendered width of `SYNC_LONG_WORD` in the label's font and
+overlay the actual title with leading alignment. Keep spaces used for
+alignment out of Dialect. Measure the button across idle, both operations
+and both outcomes. Check that the sizing text stays invisible. Drive the
+indicator animation from `isLoading` and the title animation from
+`title`. Check each independently, including when a toolkit renders
+state changes immediately. See R078 and R159.
+
+**Evidence** Git Budget `a79c437` ·
+[Sync button](../components/sync/mac/view/SyncButton.swift) ·
+[Sizing word](../components/sync/syncConst.swift) ·
+[Opacity adapter](../components/cui/cuiOpacity.swift)
 
 ## Git Budget macOS clone verification record
 

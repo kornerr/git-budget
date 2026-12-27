@@ -8,6 +8,7 @@ FBContext:
     type: context
     fields:
         didLaunch: Bool
+        didSaveSpents: Bool
         didSetup: Bool
         didSync: Bool
         fileName: String
@@ -17,6 +18,7 @@ FBContext:
         loadedSpents: [FBSpent]
         loadedWeekBudget: String
         reportedDayMonth: String
+        reportedTimestamp: Int
         spent: String
         spents: [String: FBSpent]
         summary: String
@@ -26,8 +28,8 @@ FBContext:
 FBComponent:
     type: component
     oneliners:
-        - didLaunch: fbSet(F.fileName, FB_FILE)
         - didLaunch: fbLoadWeekBudget()
+        - didLaunch: fbSet(F.fileName, FB_FILE)
         - didSync: fbLoadSpents(c.fileName)
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: fbVM().reportedDayMonth = c.reportedDayMonth
@@ -53,6 +55,12 @@ FBComponent:
                     c.recentField == F.inputReportedDayMonth
                 then:
                     c.reportedDayMonth = c.inputReportedDayMonth
+        reportedTimestamp:
+            1. Upon day-month change:
+                if:
+                    c.recentField == F.reportedDayMonth
+                then:
+                    c.reportedTimestamp = fbDayMonthToTimestamp(c.reportedDayMonth)
         spent:
             1. Upon editing the spent amount:
                 if:
@@ -62,7 +70,7 @@ FBComponent:
             2. Upon loading spending for the reported day:
                 if:
                     c.recentField == F.spents,
-                    case let amount = fbDaySpent(c.spents, c.reportedDayMonth),
+                    case let amount = fbDaySpent(c.spents, c.reportedTimestamp),
                     amount != -1
                 then:
                     c.spent = fbString(amount)
@@ -86,8 +94,8 @@ FBComponent:
             1. When any summary input changes:
                 if:
                     (
-                        c.recentField == F.reportedDayMonth &&
-                        fbIsValidDayMonth(c.reportedDayMonth)
+                        c.recentField == F.reportedTimestamp &&
+                        c.reportedTimestamp != -1
                     ) ||
                     c.recentField == F.spent ||
                     c.recentField == F.spents ||
@@ -95,7 +103,7 @@ FBComponent:
                 then:
                     var i = SummaryIn()
                     i.reportedDayMonth = c.reportedDayMonth
-                    i.reportedTimestamp = fbDayMonthToTimestamp(i.reportedDayMonth)
+                    i.reportedTimestamp = c.reportedTimestamp
                     i.reportedWeekday = fbWeekday(i.reportedTimestamp)
                     i.spent = fbNumber(c.spent)
                     i.spents = fbWeekSpents(c.spents, i.reportedTimestamp, i.reportedWeekday)

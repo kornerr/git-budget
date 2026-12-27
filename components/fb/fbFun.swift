@@ -43,6 +43,16 @@ func fbParseSpents(_ contents: String) -> [FBSpent] {
     return items
 }
 
+func fbSerializeSpents(_ items: [FBSpent]) -> String {
+    var contents = ""
+    for item in items {
+        let amount = String(format: "%.2f", item.spent)
+        contents += FB_LINE_DATE_T.replacingOccurrences(of: "%DATE%", with: item.dt) + "\n"
+        contents += FB_LINE_SPENT_T.replacingOccurrences(of: "%SPENT%", with: amount) + "\n"
+    }
+    return contents
+}
+
 func fbSpentBefore(
     _ items: [FBSpent],
     _ maxCount: Int = Int.max
@@ -52,6 +62,10 @@ func fbSpentBefore(
         total += item.spent
     }
     return total
+}
+
+func fbSpentsArray(_ spents: [String: FBSpent]) -> [FBSpent] {
+    return spents.values.sorted { $0.dt < $1.dt }
 }
 
 func fbSpentsMap(_ items: [FBSpent]) -> [String: FBSpent] {
