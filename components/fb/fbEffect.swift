@@ -1,15 +1,5 @@
 import Foundation
 
-func fbLoadWeekBudget() {
-    let ud = UserDefaults.standard
-    fbSet(F.loadedWeekBudget, ud.string(forKey: FB_STORAGE_WEEK_BUDGET) ?? "")
-}
-
-func fbSaveWeekBudget(_ weekBudget: String) {
-    let ud = UserDefaults.standard
-    ud.set(weekBudget, forKey: FB_STORAGE_WEEK_BUDGET)
-}
-
 func fbLoadSpents(_ fileName: String) {
     let urls = FileManager.default.urls(
         for: .applicationSupportDirectory,
@@ -21,4 +11,14 @@ func fbLoadSpents(_ fileName: String) {
         .appendingPathComponent(fileName)
     let contents = otherReadFile(url?.path ?? "")
     fbSet(F.loadedSpents, fbParseSpents(contents))
+}
+
+func fbLoadWeekBudget() {
+    let ud = UserDefaults.standard
+    fbSet(F.loadedWeekBudget, ud.string(forKey: FB_STORAGE_WEEK_BUDGET) ?? "")
+}
+
+func fbSaveWeekBudget(_ weekBudget: String) {
+    let ud = UserDefaults.standard
+    ud.set(weekBudget, forKey: FB_STORAGE_WEEK_BUDGET)
 }
