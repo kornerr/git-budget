@@ -18,6 +18,16 @@ func fbLoadWeekBudget() {
     fbSet(F.loadedWeekBudget, ud.string(forKey: FB_STORAGE_WEEK_BUDGET) ?? "")
 }
 
+func fbSaveSpents(
+    _ fileName: String,
+    _ spents: [String: FBSpent]
+) {
+
+    let ok = otherWriteFile()
+
+    fbSet(F.didSaveSpents, ok)
+}
+
 func fbSaveWeekBudget(_ weekBudget: String) {
     let ud = UserDefaults.standard
     ud.set(weekBudget, forKey: FB_STORAGE_WEEK_BUDGET)

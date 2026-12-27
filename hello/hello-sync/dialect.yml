@@ -34,6 +34,7 @@ FBComponent:
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: fbVM().reportedDayMonth = c.reportedDayMonth
         - spent: fbVM().spent = c.spent
+        - spents: fbSaveSpents(c.fileName, c.spents)
         - summary: fbVM().summary = c.summary
         - weekBudget: fbVM().weekBudget = c.weekBudget
     shoulds:
