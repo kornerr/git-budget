@@ -5932,7 +5932,7 @@ separator or placeholder.
 
 **Scoped · Runtime**
 
-In HFB and HS, derive Git's `didSync` in one should with separate
+In HFB and HS, derive Git's `didSyncLocal` in one should with separate
 `resultClone` and `resultPull` branches. Each branch compares its own
 result with zero. Forward the resulting Boolean to FB through one
 oneliner. HS also forwards it to Sync in a separate oneliner (R184).
@@ -5943,7 +5943,7 @@ for reading its own history. See R162 and R168.
 
 Exercise success and failure for both operations. Verify that FB receives
 `true` for success and `false` for failure. Check the history read
-separately. The current `didSync` oneliner calls `fbLoadSpents(c.fileName)`
+separately. The current `didSyncLocal` oneliner calls `fbLoadSpents(c.fileName)`
 on either result, so a failed Sync can reload the local file.
 
 FB sets `fileName` from `FB_FILE` on launch. Read `fb.log` from the shared
@@ -6125,7 +6125,7 @@ and R177.
 | Launch | Publish the idle title `Synchronize`, hint `Sync` and icon name `SyncIcon` |
 | `didClick` | Request Git's `willSync`, set `isLoading`, clear `willStop` and start the timer |
 | Git's `willClone` or `willPull` | Forward the matching event to Sync and queue `Cloning` or `Pulling` |
-| `didSync` | Append `Success` or `Error` and set `willStop` |
+| `didSyncLocal` | Append `Success` or `Error` and set `willStop` |
 | `didTick` | Advance one entry when another is ready. Keep the last entry until `willStop` permits removal |
 | Queue empties | Restore `Synchronize`, clear `isLoading` and set `timeout` to zero |
 
