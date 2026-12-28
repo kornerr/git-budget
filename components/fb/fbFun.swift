@@ -15,13 +15,13 @@ func fbLeftPercent(
 }
 
 func fbMergeSpents(
-    _ downloaded: [String: FBSpent],
-    _ loaded: [String: FBSpent],
-    _ spents: [String: FBSpent]
+    _ remote: [String: FBSpent],
+    _ local: [String: FBSpent],
+    _ runtime: [String: FBSpent]
 ) -> [String: FBSpent] {
-    var merged = downloaded
-    for (date, item) in spents {
-        if loaded[date]?.spent != item.spent {
+    var merged = remote
+    for (date, item) in runtime {
+        if local[date]?.spent != item.spent {
             merged[date] = item
         }
     }
