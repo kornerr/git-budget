@@ -1,6 +1,6 @@
 # Code review guide
 
-This guide records 189 rules and decisions from the sibling `mj` project and
+This guide records 190 rules and decisions from the sibling `mj` project and
 subsequent Git Budget development.
 Review changed code against the applicable rules and cite the rule ID in each
 finding. Use the scope and exception notes to decide whether a rule applies to
@@ -53,6 +53,7 @@ change or verification.
 - [Apple build configuration](#apple-build-configuration) (R179–R180)
 - [Git operations and Sync feedback](#git-operations-and-sync-feedback) (R181–R187)
 - [Spending history persistence](#spending-history-persistence) (R188–R189)
+- [Dialect trigger forwarding](#dialect-trigger-forwarding) (R190)
 - [Git Budget macOS clone verification record](#git-budget-macos-clone-verification-record)
 - [Git Budget Windows verification record](#git-budget-windows-verification-record)
 
@@ -5648,7 +5649,7 @@ distinct sources into one event. See R054, R060, R158, and R160.
 Count the call sites that schedule the same effect within a component.
 Two oneliners calling `fbLoadSpents(c.fileName)` violate SSOT even
 when the effect contains only one `fbSet(F.loadedSpents, …)`.
-In HS, trace `fileName` and `didSyncLocal` into `willLoadSpents`, then
+In HS, trace `fileName` and successful `didSaveSpents` into `willLoadSpents`, then
 verify one registered load callback in generated Swift (R177).
 Calls to `gitEnqueue` for different bridge fields remain separate (R160).
 
@@ -5962,9 +5963,9 @@ separator or placeholder.
 In HFB and HS, derive Git's `didSyncLocal` in one should with separate
 `resultClone` and `resultPull` branches. Each branch compares its own
 result with zero. HS also emits `didSyncLocal = false` when directory
-creation fails before either operation starts. Forward the Boolean to
-FB through one oneliner. HS also forwards it to Sync in a separate
-oneliner (R184).
+creation fails before either operation starts. HFB forwards `didSyncLocal`
+to FB. HS forwards it to Sync and derives `willCommit` on success.
+HS forwards `willCommit` to FB before queuing the Git commit (R184, R190).
 Keep Git responsible for the operation result and FB responsible
 for reading its own history. See R162 and R168.
 
@@ -5976,15 +5977,18 @@ sample's own schema.
 | Sample | Launch | After local sync | After remote sync |
 | --- | --- | --- | --- |
 | HFB | Set the filename | Load directly on `didSyncLocal` | No automatic remote phase |
-| HS | Set the filename, then load | Reload on `didSyncLocal` | No additional load |
+| HS | Set the filename, then load | Save on `willCommit`, reload on successful `didSaveSpents` | No additional load |
 
 In HS use one `willLoadSpents` should and one effect oneliner (R168).
 
 ```yaml
         willLoadSpents:
-            1. Upon local sync or file name assignment:
+            1. Upon saving spents or file name assignment:
                 if:
-                    c.recentField == F.didSyncLocal ||
+                    (
+                        c.recentField == F.didSaveSpents &&
+                        c.didSaveSpents
+                    ) ||
                     c.recentField == F.fileName
                 then:
                     c.willLoadSpents = true
@@ -5992,8 +5996,9 @@ In HS use one `willLoadSpents` should and one effect oneliner (R168).
 
 Verify that `willLoadSpents: fbLoadSpents(c.fileName)` runs once at HS
 startup even if setup repeats. Then test two consecutive successes and
-a failure. Both samples reload on every `didSyncLocal` event, including
-`false`. Trace each read through `loadedSpents`, `spents`, `summaryIn`
+a failure. HFB reloads on every `didSyncLocal` event, including `false`.
+In HS a failed local sync must leave in-memory edits intact.
+Trace each read through `loadedSpents`, `spents`, `summaryIn`
 and `summary`. Count reads separately from recalculations and writes
 (R064, R175, R189).
 
@@ -6333,8 +6338,8 @@ In HS, trace `inputSpent → spent → uniqueSpent → spents`. Update
 the amount. Update that day's record and retain all other dates.
 The separate `loadedSpents` branch rebuilds the map (R178).
 
-Keep the single `spents: fbSaveSpents(c.fileName, c.spents)` oneliner.
-It runs for loaded history as well as edits. A matching record can
+Keep edits in memory until `willCommit: fbSaveSpents(c.fileName, c.spents)`.
+Loading history and editing a value must leave the file untouched. A matching record can
 feed formatted text back through `spent`. Verify that the queue settles
 once the text is unchanged. Allow summary recalculation (R175).
 HFB shares the effect definitions but does not schedule this save.
@@ -6359,6 +6364,38 @@ clears the file. Verify that a failed write reports `false`.
 [Budget transitions](../hello/hello-sync/dialect.yml) ·
 [History effects](../components/fb/fbEffect.swift) ·
 [Path resolution](../components/fb/fbAux.swift)
+
+## Dialect trigger forwarding
+
+### R190 Preserve trigger names in oneliners
+
+**Active · Review**
+
+When an oneliner forwards a trigger to another component, keep the same
+field name and meaning at both ends. If a result calls for a different
+action, derive that action in a should and forward it under its own name.
+
+**Review check**
+
+Compare the trigger on the left with the receiving field key on the right.
+Flag `willCommit: fbSet(F.didSyncLocal, true)`. A commit request and a
+local sync result describe different events, even when one follows the other.
+
+In HS, Git's `willCommit` should responds to a successful `didSyncLocal`.
+Git then forwards the request to FB, which runs its save effect.
+
+```yaml
+# GitComponent
+- willCommit: fbSet(F.willCommit, true)
+
+# FBComponent
+- willCommit: fbSaveSpents(c.fileName, c.spents)
+```
+
+The name match applies to forwarded fields. An effect function can name
+the work it performs. See R057, R064, R160 and R177.
+
+**Evidence** [HS schema](../hello/hello-sync/dialect.yml) · Chat
 
 ## Git Budget macOS clone verification record
 

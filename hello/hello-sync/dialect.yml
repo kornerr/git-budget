@@ -10,7 +10,6 @@ FBContext:
         didLaunch: Bool
         didSaveSpents: Bool
         didSetup: Bool
-        didSyncLocal: Bool
         fileName: String
         inputReportedDayMonth: String
         inputSpent: String
@@ -25,6 +24,7 @@ FBContext:
         summaryIn: SummaryIn
         uniqueSpent: String
         weekBudget: String
+        willCommit: Bool
         willLoadSpents: Bool
 
 FBComponent:
@@ -35,9 +35,9 @@ FBComponent:
         - inputWeekBudget: fbSaveWeekBudget(c.inputWeekBudget)
         - reportedDayMonth: fbVM().reportedDayMonth = c.reportedDayMonth
         - spent: fbVM().spent = c.spent
-        - spents: fbSaveSpents(c.fileName, c.spents)
         - summary: fbVM().summary = c.summary
         - weekBudget: fbVM().weekBudget = c.weekBudget
+        - willCommit: fbSaveSpents(c.fileName, c.spents)
         - willLoadSpents: fbLoadSpents(c.fileName)
     shoulds:
         didLaunch:
@@ -139,9 +139,12 @@ FBComponent:
                 then:
                     c.weekBudget = c.loadedWeekBudget
         willLoadSpents:
-            1. Upon local sync or file name assignment:
+            1. Upon saving spents or file name assignment:
                 if:
-                    c.recentField == F.didSyncLocal ||
+                    (
+                        c.recentField == F.didSaveSpents &&
+                        c.didSaveSpents
+                    ) ||
                     c.recentField == F.fileName
                 then:
                     c.willLoadSpents = true
@@ -191,7 +194,6 @@ GitContext:
 GitComponent:
     type: component
     oneliners:
-        - didSyncLocal: fbSet(F.didSyncLocal, c.didSyncLocal)
         - didSyncLocal: syncSet(F.didSyncLocal, c.didSyncLocal)
         - didSyncRemote: syncSet(F.didSyncRemote, c.didSyncRemote)
         - dstDir: gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir)
@@ -205,6 +207,7 @@ GitComponent:
         - willCheckIfDstDirEmpty: gitCheckIfDstDirEmpty(c.dstDir)
         - willClone: gitEnqueue(gitVM(), umbri.F.willClone, true)
         - willClone: syncSet(F.willClone, true)
+        - willCommit: fbSet(F.willCommit, true)
         - willCommit: gitEnqueue(gitVM(), umbri.F.willCommit, true)
         - willCommit: syncSet(F.willCommit, true)
         - willCreateDstDir: gitCreateDstDir(c.dstDir)

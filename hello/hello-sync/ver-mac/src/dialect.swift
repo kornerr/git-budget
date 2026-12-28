@@ -219,7 +219,6 @@ public struct FBContext: DialectContext {
     public var didLaunch = Bool()
     public var didSaveSpents = Bool()
     public var didSetup = Bool()
-    public var didSyncLocal = Bool()
     public var fileName = String()
     public var inputReportedDayMonth = String()
     public var inputSpent = String()
@@ -234,6 +233,7 @@ public struct FBContext: DialectContext {
     public var summaryIn = SummaryIn()
     public var uniqueSpent = String()
     public var weekBudget = String()
+    public var willCommit = Bool()
     public var willLoadSpents = Bool()
 
     public var recentField = ""
@@ -247,9 +247,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
-        }
-        else if (name == "didSyncLocal") {
-            return didSyncLocal as! T
         }
         else if (name == "fileName") {
             return fileName as! T
@@ -293,6 +290,9 @@ public struct FBContext: DialectContext {
         else if (name == "weekBudget") {
             return weekBudget as! T
         }
+        else if (name == "willCommit") {
+            return willCommit as! T
+        }
         else if (name == "willLoadSpents") {
             return willLoadSpents as! T
         }
@@ -312,9 +312,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
-        }
-        else if (name == "didSyncLocal") {
-            didSyncLocal = value as! Bool
         }
         else if (name == "fileName") {
             fileName = value as! String
@@ -357,6 +354,9 @@ public struct FBContext: DialectContext {
         }
         else if (name == "weekBudget") {
             weekBudget = value as! String
+        }
+        else if (name == "willCommit") {
+            willCommit = value as! Bool
         }
         else if (name == "willLoadSpents") {
             willLoadSpents = value as! Bool
@@ -1164,9 +1164,12 @@ func fbShouldResetWeekBudget(_ c: FBContext) -> FBContext {
 func fbShouldResetWillLoadSpents(_ c: FBContext) -> FBContext {
     var c = c
 
-    /* 1. Upon local sync or file name assignment */
+    /* 1. Upon saving spents or file name assignment */
     if
-        c.recentField == F.didSyncLocal ||
+        (
+            c.recentField == F.didSaveSpents &&
+            c.didSaveSpents
+        ) ||
         c.recentField == F.fileName
     {
         c.willLoadSpents = true
@@ -2081,9 +2084,9 @@ func fbRegisterEffects(_ ctrl: DialectController) {
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDayMonth, { (c: FBContext) in fbVM().reportedDayMonth = c.reportedDayMonth },
         F.spent, { (c: FBContext) in fbVM().spent = c.spent },
-        F.spents, { (c: FBContext) in fbSaveSpents(c.fileName, c.spents) },
         F.summary, { (c: FBContext) in fbVM().summary = c.summary },
         F.weekBudget, { (c: FBContext) in fbVM().weekBudget = c.weekBudget },
+        F.willCommit, { (c: FBContext) in fbSaveSpents(c.fileName, c.spents) },
         F.willLoadSpents, { (c: FBContext) in fbLoadSpents(c.fileName) },
 
     ])
@@ -2091,7 +2094,6 @@ func fbRegisterEffects(_ ctrl: DialectController) {
 
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
-        F.didSyncLocal, { (c: GitContext) in fbSet(F.didSyncLocal, c.didSyncLocal) },
         F.didSyncLocal, { (c: GitContext) in syncSet(F.didSyncLocal, c.didSyncLocal) },
         F.didSyncRemote, { (c: GitContext) in syncSet(F.didSyncRemote, c.didSyncRemote) },
         F.dstDir, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir) },
@@ -2105,6 +2107,7 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willClone, true) },
         F.willClone, { (c: GitContext) in syncSet(F.willClone, true) },
+        F.willCommit, { (c: GitContext) in fbSet(F.willCommit, true) },
         F.willCommit, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willCommit, true) },
         F.willCommit, { (c: GitContext) in syncSet(F.willCommit, true) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
