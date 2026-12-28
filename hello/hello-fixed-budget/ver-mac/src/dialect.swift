@@ -133,7 +133,7 @@ public struct F {
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
     public static let didSaveSpents = "didSaveSpents"
     public static let didSetup = "didSetup"
-    public static let didSync = "didSync"
+    public static let didSyncLocal = "didSyncLocal"
     public static let dstDir = "dstDir"
     public static let dt = "dt"
     public static let error = "error"
@@ -212,7 +212,7 @@ public struct FBContext: DialectContext {
     public var didLaunch = Bool()
     public var didSaveSpents = Bool()
     public var didSetup = Bool()
-    public var didSync = Bool()
+    public var didSyncLocal = Bool()
     public var fileName = String()
     public var inputReportedDayMonth = String()
     public var inputSpent = String()
@@ -239,8 +239,8 @@ public struct FBContext: DialectContext {
         else if (name == "didSetup") {
             return didSetup as! T
         }
-        else if (name == "didSync") {
-            return didSync as! T
+        else if (name == "didSyncLocal") {
+            return didSyncLocal as! T
         }
         else if (name == "fileName") {
             return fileName as! T
@@ -298,8 +298,8 @@ public struct FBContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
-        else if (name == "didSync") {
-            didSync = value as! Bool
+        else if (name == "didSyncLocal") {
+            didSyncLocal = value as! Bool
         }
         else if (name == "fileName") {
             fileName = value as! String
@@ -351,7 +351,7 @@ public struct GitContext: DialectContext {
     public var didLaunch = Bool()
     public var didOpenLocalRepoDir = Bool()
     public var didSetup = Bool()
-    public var didSync = Bool()
+    public var didSyncLocal = Bool()
     public var dstDir = String()
     public var error = String()
     public var fileName = String()
@@ -400,8 +400,8 @@ public struct GitContext: DialectContext {
         else if (name == "didSetup") {
             return didSetup as! T
         }
-        else if (name == "didSync") {
-            return didSync as! T
+        else if (name == "didSyncLocal") {
+            return didSyncLocal as! T
         }
         else if (name == "dstDir") {
             return dstDir as! T
@@ -507,8 +507,8 @@ public struct GitContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
-        else if (name == "didSync") {
-            didSync = value as! Bool
+        else if (name == "didSyncLocal") {
+            didSyncLocal = value as! Bool
         }
         else if (name == "dstDir") {
             dstDir = value as! String
@@ -1101,15 +1101,15 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
     return c
 }
 
-func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
+func gitShouldResetDidSyncLocal(_ c: GitContext) -> GitContext {
     var c = c
 
     /* 1. After clone completes */
     if
         c.recentField == F.resultClone
     {
-        c.didSync = c.resultClone == 0
-        c.recentField = F.didSync
+        c.didSyncLocal = c.resultClone == 0
+        c.recentField = F.didSyncLocal
         return c
     }
 
@@ -1117,8 +1117,8 @@ func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
     if
         c.recentField == F.resultPull
     {
-        c.didSync = c.resultPull == 0
-        c.recentField = F.didSync
+        c.didSyncLocal = c.resultPull == 0
+        c.recentField = F.didSyncLocal
         return c
     }
 
@@ -1482,7 +1482,7 @@ func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
         gitShouldResetError,
-        gitShouldResetDidSync,
+        gitShouldResetDidSyncLocal,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,
@@ -1517,7 +1517,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
         F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
-        F.didSync, { (c: FBContext) in fbLoadSpents(c.fileName) },
+        F.didSyncLocal, { (c: FBContext) in fbLoadSpents(c.fileName) },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDayMonth, { (c: FBContext) in fbVM().reportedDayMonth = c.reportedDayMonth },
         F.spent, { (c: FBContext) in fbVM().spent = c.spent },
@@ -1529,7 +1529,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
 
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
-        F.didSync, { (c: GitContext) in fbSet(F.didSync, c.didSync) },
+        F.didSyncLocal, { (c: GitContext) in fbSet(F.didSyncLocal, c.didSyncLocal) },
         F.dstDir, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.fileName, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.fileName, c.fileName) },

@@ -119,13 +119,9 @@ func registerOneliners<T>(
 
 // Context field names for static type check
 public struct F {
-    public static let didAppendLogLine = "didAppendLogLine"
     public static let didClick = "didClick"
-    public static let didClickAddLine = "didClickAddLine"
-    public static let didClickCommit = "didClickCommit"
     public static let didClickDeleteLocalRepoDir = "didClickDeleteLocalRepoDir"
     public static let didClickOpenLocalRepoDir = "didClickOpenLocalRepoDir"
-    public static let didClickPush = "didClickPush"
     public static let didConfirmDeleteLocalRepoDir = "didConfirmDeleteLocalRepoDir"
     public static let didCreateDstDir = "didCreateDstDir"
     public static let didDeleteLocalRepoDir = "didDeleteLocalRepoDir"
@@ -133,7 +129,8 @@ public struct F {
     public static let didOpenLocalRepoDir = "didOpenLocalRepoDir"
     public static let didSaveSpents = "didSaveSpents"
     public static let didSetup = "didSetup"
-    public static let didSync = "didSync"
+    public static let didSyncLocal = "didSyncLocal"
+    public static let didSyncRemote = "didSyncRemote"
     public static let didTick = "didTick"
     public static let dstDir = "dstDir"
     public static let dt = "dt"
@@ -181,7 +178,6 @@ public struct F {
     public static let username = "username"
     public static let weekBudget = "weekBudget"
     public static let weeklyBudget = "weeklyBudget"
-    public static let willAppendLogLine = "willAppendLogLine"
     public static let willCheckDstDir = "willCheckDstDir"
     public static let willCheckIfDstDirEmpty = "willCheckIfDstDirEmpty"
     public static let willClone = "willClone"
@@ -189,6 +185,7 @@ public struct F {
     public static let willCreateDstDir = "willCreateDstDir"
     public static let willDeleteLocalRepoDir = "willDeleteLocalRepoDir"
     public static let willLoadRepoDetails = "willLoadRepoDetails"
+    public static let willLoadSpents = "willLoadSpents"
     public static let willOpenLocalRepoDir = "willOpenLocalRepoDir"
     public static let willPull = "willPull"
     public static let willPush = "willPush"
@@ -222,7 +219,6 @@ public struct FBContext: DialectContext {
     public var didLaunch = Bool()
     public var didSaveSpents = Bool()
     public var didSetup = Bool()
-    public var didSync = Bool()
     public var fileName = String()
     public var inputReportedDayMonth = String()
     public var inputSpent = String()
@@ -237,6 +233,8 @@ public struct FBContext: DialectContext {
     public var summaryIn = SummaryIn()
     public var uniqueSpent = String()
     public var weekBudget = String()
+    public var willCommit = Bool()
+    public var willLoadSpents = Bool()
 
     public var recentField = ""
 
@@ -249,9 +247,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "didSetup") {
             return didSetup as! T
-        }
-        else if (name == "didSync") {
-            return didSync as! T
         }
         else if (name == "fileName") {
             return fileName as! T
@@ -295,6 +290,12 @@ public struct FBContext: DialectContext {
         else if (name == "weekBudget") {
             return weekBudget as! T
         }
+        else if (name == "willCommit") {
+            return willCommit as! T
+        }
+        else if (name == "willLoadSpents") {
+            return willLoadSpents as! T
+        }
 
         return "unknown-field-name" as! T
     }
@@ -311,9 +312,6 @@ public struct FBContext: DialectContext {
         }
         else if (name == "didSetup") {
             didSetup = value as! Bool
-        }
-        else if (name == "didSync") {
-            didSync = value as! Bool
         }
         else if (name == "fileName") {
             fileName = value as! String
@@ -357,18 +355,24 @@ public struct FBContext: DialectContext {
         else if (name == "weekBudget") {
             weekBudget = value as! String
         }
+        else if (name == "willCommit") {
+            willCommit = value as! Bool
+        }
+        else if (name == "willLoadSpents") {
+            willLoadSpents = value as! Bool
+        }
 
     }
 }
 
 public struct GitContext: DialectContext {
-    public var didAppendLogLine = Bool()
     public var didCreateDstDir = Bool()
     public var didDeleteLocalRepoDir = Bool()
     public var didLaunch = Bool()
     public var didOpenLocalRepoDir = Bool()
     public var didSetup = Bool()
-    public var didSync = Bool()
+    public var didSyncLocal = Bool()
+    public var didSyncRemote = Bool()
     public var dstDir = String()
     public var error = String()
     public var fileName = String()
@@ -382,7 +386,6 @@ public struct GitContext: DialectContext {
     public var resultPush = Int()
     public var skipCertValidation = Bool()
     public var username = String()
-    public var willAppendLogLine = Bool()
     public var willCheckDstDir = Bool()
     public var willCheckIfDstDirEmpty = Bool()
     public var willClone = Bool()
@@ -399,10 +402,7 @@ public struct GitContext: DialectContext {
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didAppendLogLine") {
-            return didAppendLogLine as! T
-        }
-        else if (name == "didCreateDstDir") {
+        if (name == "didCreateDstDir") {
             return didCreateDstDir as! T
         }
         else if (name == "didDeleteLocalRepoDir") {
@@ -417,8 +417,11 @@ public struct GitContext: DialectContext {
         else if (name == "didSetup") {
             return didSetup as! T
         }
-        else if (name == "didSync") {
-            return didSync as! T
+        else if (name == "didSyncLocal") {
+            return didSyncLocal as! T
+        }
+        else if (name == "didSyncRemote") {
+            return didSyncRemote as! T
         }
         else if (name == "dstDir") {
             return dstDir as! T
@@ -458,9 +461,6 @@ public struct GitContext: DialectContext {
         }
         else if (name == "username") {
             return username as! T
-        }
-        else if (name == "willAppendLogLine") {
-            return willAppendLogLine as! T
         }
         else if (name == "willCheckDstDir") {
             return willCheckDstDir as! T
@@ -506,10 +506,7 @@ public struct GitContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didAppendLogLine") {
-            didAppendLogLine = value as! Bool
-        }
-        else if (name == "didCreateDstDir") {
+        if (name == "didCreateDstDir") {
             didCreateDstDir = value as! Bool
         }
         else if (name == "didDeleteLocalRepoDir") {
@@ -524,8 +521,11 @@ public struct GitContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
-        else if (name == "didSync") {
-            didSync = value as! Bool
+        else if (name == "didSyncLocal") {
+            didSyncLocal = value as! Bool
+        }
+        else if (name == "didSyncRemote") {
+            didSyncRemote = value as! Bool
         }
         else if (name == "dstDir") {
             dstDir = value as! String
@@ -565,9 +565,6 @@ public struct GitContext: DialectContext {
         }
         else if (name == "username") {
             username = value as! String
-        }
-        else if (name == "willAppendLogLine") {
-            willAppendLogLine = value as! Bool
         }
         else if (name == "willCheckDstDir") {
             willCheckDstDir = value as! Bool
@@ -610,11 +607,8 @@ public struct GitContext: DialectContext {
 }
 
 public struct HSContext: DialectContext {
-    public var didClickAddLine = Bool()
-    public var didClickCommit = Bool()
     public var didClickDeleteLocalRepoDir = Bool()
     public var didClickOpenLocalRepoDir = Bool()
-    public var didClickPush = Bool()
     public var didConfirmDeleteLocalRepoDir = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
@@ -639,20 +633,11 @@ public struct HSContext: DialectContext {
     public var recentField = ""
 
     public func field<T>(_ name: String) -> T {
-        if (name == "didClickAddLine") {
-            return didClickAddLine as! T
-        }
-        else if (name == "didClickCommit") {
-            return didClickCommit as! T
-        }
-        else if (name == "didClickDeleteLocalRepoDir") {
+        if (name == "didClickDeleteLocalRepoDir") {
             return didClickDeleteLocalRepoDir as! T
         }
         else if (name == "didClickOpenLocalRepoDir") {
             return didClickOpenLocalRepoDir as! T
-        }
-        else if (name == "didClickPush") {
-            return didClickPush as! T
         }
         else if (name == "didConfirmDeleteLocalRepoDir") {
             return didConfirmDeleteLocalRepoDir as! T
@@ -722,20 +707,11 @@ public struct HSContext: DialectContext {
         _ name: String,
         _ value: Any
     ) {
-        if (name == "didClickAddLine") {
-            didClickAddLine = value as! Bool
-        }
-        else if (name == "didClickCommit") {
-            didClickCommit = value as! Bool
-        }
-        else if (name == "didClickDeleteLocalRepoDir") {
+        if (name == "didClickDeleteLocalRepoDir") {
             didClickDeleteLocalRepoDir = value as! Bool
         }
         else if (name == "didClickOpenLocalRepoDir") {
             didClickOpenLocalRepoDir = value as! Bool
-        }
-        else if (name == "didClickPush") {
-            didClickPush = value as! Bool
         }
         else if (name == "didConfirmDeleteLocalRepoDir") {
             didConfirmDeleteLocalRepoDir = value as! Bool
@@ -805,7 +781,8 @@ public struct SyncContext: DialectContext {
     public var didClick = Bool()
     public var didLaunch = Bool()
     public var didSetup = Bool()
-    public var didSync = Bool()
+    public var didSyncLocal = Bool()
+    public var didSyncRemote = Bool()
     public var didTick = Bool()
     public var hint = String()
     public var iconName = String()
@@ -814,7 +791,9 @@ public struct SyncContext: DialectContext {
     public var title = String()
     public var titleQueue = [String]()
     public var willClone = Bool()
+    public var willCommit = Bool()
     public var willPull = Bool()
+    public var willPush = Bool()
     public var willStop = Bool()
     public var willTeardown = Bool()
 
@@ -830,8 +809,11 @@ public struct SyncContext: DialectContext {
         else if (name == "didSetup") {
             return didSetup as! T
         }
-        else if (name == "didSync") {
-            return didSync as! T
+        else if (name == "didSyncLocal") {
+            return didSyncLocal as! T
+        }
+        else if (name == "didSyncRemote") {
+            return didSyncRemote as! T
         }
         else if (name == "didTick") {
             return didTick as! T
@@ -857,8 +839,14 @@ public struct SyncContext: DialectContext {
         else if (name == "willClone") {
             return willClone as! T
         }
+        else if (name == "willCommit") {
+            return willCommit as! T
+        }
         else if (name == "willPull") {
             return willPull as! T
+        }
+        else if (name == "willPush") {
+            return willPush as! T
         }
         else if (name == "willStop") {
             return willStop as! T
@@ -883,8 +871,11 @@ public struct SyncContext: DialectContext {
         else if (name == "didSetup") {
             didSetup = value as! Bool
         }
-        else if (name == "didSync") {
-            didSync = value as! Bool
+        else if (name == "didSyncLocal") {
+            didSyncLocal = value as! Bool
+        }
+        else if (name == "didSyncRemote") {
+            didSyncRemote = value as! Bool
         }
         else if (name == "didTick") {
             didTick = value as! Bool
@@ -910,8 +901,14 @@ public struct SyncContext: DialectContext {
         else if (name == "willClone") {
             willClone = value as! Bool
         }
+        else if (name == "willCommit") {
+            willCommit = value as! Bool
+        }
         else if (name == "willPull") {
             willPull = value as! Bool
+        }
+        else if (name == "willPush") {
+            willPush = value as! Bool
         }
         else if (name == "willStop") {
             willStop = value as! Bool
@@ -1164,6 +1161,27 @@ func fbShouldResetWeekBudget(_ c: FBContext) -> FBContext {
     return c
 }
 
+func fbShouldResetWillLoadSpents(_ c: FBContext) -> FBContext {
+    var c = c
+
+    /* 1. Upon saving spents or file name assignment */
+    if
+        (
+            c.recentField == F.didSaveSpents &&
+            c.didSaveSpents
+        ) ||
+        c.recentField == F.fileName
+    {
+        c.willLoadSpents = true
+        c.recentField = F.willLoadSpents
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     var c = c
 
@@ -1182,15 +1200,15 @@ func gitShouldResetDidLaunch(_ c: GitContext) -> GitContext {
     return c
 }
 
-func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
+func gitShouldResetDidSyncLocal(_ c: GitContext) -> GitContext {
     var c = c
 
     /* 1. After clone completes */
     if
         c.recentField == F.resultClone
     {
-        c.didSync = c.resultClone == 0
-        c.recentField = F.didSync
+        c.didSyncLocal = c.resultClone == 0
+        c.recentField = F.didSyncLocal
         return c
     }
 
@@ -1198,8 +1216,45 @@ func gitShouldResetDidSync(_ c: GitContext) -> GitContext {
     if
         c.recentField == F.resultPull
     {
-        c.didSync = c.resultPull == 0
-        c.recentField = F.didSync
+        c.didSyncLocal = c.resultPull == 0
+        c.recentField = F.didSyncLocal
+        return c
+    }
+
+    /* 3. Upon dst dir creation failure */
+    if
+        c.recentField == F.didCreateDstDir &&
+        !c.didCreateDstDir
+    {
+        c.didSyncLocal = false
+        c.recentField = F.didSyncLocal
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetDidSyncRemote(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. After push completes */
+    if
+        c.recentField == F.resultPush
+    {
+        c.didSyncRemote = c.resultPush == 0
+        c.recentField = F.didSyncRemote
+        return c
+    }
+
+    /* 2. Upon commit failure */
+    if
+        c.recentField == F.resultCommit &&
+        c.resultCommit != 0
+    {
+        c.didSyncRemote = false
+        c.recentField = F.didSyncRemote
         return c
     }
 
@@ -1241,17 +1296,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
-    /* 4. Upon log append failure */
-    if
-        c.recentField == F.didAppendLogLine &&
-        !c.didAppendLogLine
-    {
-        c.error = "Could not append to \(GIT_LOG_FILE) in the local checkout"
-        c.recentField = F.error
-        return c
-    }
-
-    /* 5. Upon opening the local repository directory failing */
+    /* 4. Upon opening the local repository directory failing */
     if
         c.recentField == F.didOpenLocalRepoDir &&
         !c.didOpenLocalRepoDir
@@ -1261,7 +1306,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
-    /* 6. Upon commit failure */
+    /* 5. Upon commit failure */
     if
         c.recentField == F.resultCommit &&
         c.resultCommit != 0
@@ -1271,7 +1316,7 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
-    /* 7. Upon push failure */
+    /* 6. Upon push failure */
     if
         c.recentField == F.resultPush &&
         c.resultPush != 0
@@ -1281,13 +1326,30 @@ func gitShouldResetError(_ c: GitContext) -> GitContext {
         return c
     }
 
-    /* 8. Upon local repository deletion failure */
+    /* 7. Upon local repository deletion failure */
     if
         c.recentField == F.didDeleteLocalRepoDir &&
         !c.didDeleteLocalRepoDir
     {
         c.error = "Could not delete the local repository directory"
         c.recentField = F.error
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetFileName(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon launch */
+    if
+        c.recentField == F.didLaunch
+    {
+        c.fileName = FB_FILE
+        c.recentField = F.fileName
         return c
     }
 
@@ -1359,6 +1421,24 @@ func gitShouldResetWillClone(_ c: GitContext) -> GitContext {
     return c
 }
 
+func gitShouldResetWillCommit(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon successful local sync */
+    if
+        c.recentField == F.didSyncLocal &&
+        c.didSyncLocal
+    {
+        c.willCommit = true
+        c.recentField = F.willCommit
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
 func gitShouldResetWillCreateDstDir(_ c: GitContext) -> GitContext {
     var c = c
 
@@ -1387,6 +1467,24 @@ func gitShouldResetWillPull(_ c: GitContext) -> GitContext {
     {
         c.willPull = true
         c.recentField = F.willPull
+        return c
+    }
+
+
+    c.recentField = DIALECT_CONTEXT_RECENT_FIELD_NONE
+    return c
+}
+
+func gitShouldResetWillPush(_ c: GitContext) -> GitContext {
+    var c = c
+
+    /* 1. Upon successful commit */
+    if
+        c.recentField == F.resultCommit &&
+        c.resultCommit == 0
+    {
+        c.willPush = true
+        c.recentField = F.willPush
         return c
     }
 
@@ -1782,7 +1880,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     if
         c.recentField == F.willClone
     {
-        c.titleQueue.append("Cloning")
+        c.titleQueue.append("Clone")
         c.recentField = F.titleQueue
         return c
     }
@@ -1791,32 +1889,60 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
     if
         c.recentField == F.willPull
     {
-        c.titleQueue.append("Pulling")
+        c.titleQueue.append("Pull")
         c.recentField = F.titleQueue
         return c
     }
 
-    /* 3. Upon successful synchronization */
+    /* 3. Upon commit */
     if
-        c.recentField == F.didSync &&
-        c.didSync
+        c.recentField == F.willCommit
+    {
+        c.titleQueue.append("Commit")
+        c.recentField = F.titleQueue
+        return c
+    }
+
+    /* 4. Upon push */
+    if
+        c.recentField == F.willPush
+    {
+        c.titleQueue.append("Push")
+        c.recentField = F.titleQueue
+        return c
+    }
+
+    /* 5. Upon successful remote sync */
+    if
+        c.recentField == F.didSyncRemote &&
+        c.didSyncRemote
     {
         c.titleQueue.append("Success")
         c.recentField = F.titleQueue
         return c
     }
 
-    /* 4. Upon failed synchronization */
+    /* 6. Upon failed local sync */
     if
-        c.recentField == F.didSync &&
-        !c.didSync
+        c.recentField == F.didSyncLocal &&
+        !c.didSyncLocal
     {
         c.titleQueue.append("Error")
         c.recentField = F.titleQueue
         return c
     }
 
-    /* 5. Upon timer tick remove except for the last one */
+    /* 7. Upon failed remote sync */
+    if
+        c.recentField == F.didSyncRemote &&
+        !c.didSyncRemote
+    {
+        c.titleQueue.append("Error")
+        c.recentField = F.titleQueue
+        return c
+    }
+
+    /* 8. Upon timer tick remove except for the last one */
     if
         c.recentField == F.didTick &&
         c.titleQueue.count > 1
@@ -1826,7 +1952,7 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
         return c
     }
 
-    /* 6. Upon timer tick remove the last one if it's EOF */
+    /* 9. Upon timer tick remove the last one if it's EOF */
     if
         c.recentField == F.didTick &&
         c.titleQueue.count == 1 &&
@@ -1845,16 +1971,26 @@ func syncShouldResetTitleQueue(_ c: SyncContext) -> SyncContext {
 func syncShouldResetWillStop(_ c: SyncContext) -> SyncContext {
     var c = c
 
-    /* 1. Upon synchronization finish */
+    /* 1. Upon remote sync completion */
     if
-        c.recentField == F.didSync
+        c.recentField == F.didSyncRemote
     {
         c.willStop = true
         c.recentField = F.willStop
         return c
     }
 
-    /* 2. Upon click */
+    /* 2. Upon failed local sync */
+    if
+        c.recentField == F.didSyncLocal &&
+        !c.didSyncLocal
+    {
+        c.willStop = true
+        c.recentField = F.willStop
+        return c
+    }
+
+    /* 3. Upon click */
     if
         c.recentField == F.didClick
     {
@@ -1879,6 +2015,7 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
         fbShouldResetSummaryIn,
         fbShouldResetUniqueSpent,
         fbShouldResetWeekBudget,
+        fbShouldResetWillLoadSpents,
 
     ].forEach { f in
         ctrl.registerFunction { c in f(c as! FBContext) }
@@ -1888,13 +2025,17 @@ func fbRegisterShoulds(_ ctrl: DialectController) {
 func gitRegisterShoulds(_ ctrl: DialectController) {
     [
         gitShouldResetDidLaunch,
-        gitShouldResetDidSync,
+        gitShouldResetDidSyncLocal,
+        gitShouldResetDidSyncRemote,
         gitShouldResetError,
+        gitShouldResetFileName,
         gitShouldResetWillCheckDstDir,
         gitShouldResetWillCheckIfDstDirEmpty,
         gitShouldResetWillClone,
+        gitShouldResetWillCommit,
         gitShouldResetWillCreateDstDir,
         gitShouldResetWillPull,
+        gitShouldResetWillPush,
         gitShouldResetWillResolveDstDir,
         gitShouldResetWillSetupGit,
 
@@ -1940,21 +2081,21 @@ func fbRegisterEffects(_ ctrl: DialectController) {
     let _: FBContext? = registerOneliners(ctrl, [
         F.didLaunch, { (c: FBContext) in fbLoadWeekBudget() },
         F.didLaunch, { (c: FBContext) in fbSet(F.fileName, FB_FILE) },
-        F.didSync, { (c: FBContext) in fbLoadSpents(c.fileName) },
         F.inputWeekBudget, { (c: FBContext) in fbSaveWeekBudget(c.inputWeekBudget) },
         F.reportedDayMonth, { (c: FBContext) in fbVM().reportedDayMonth = c.reportedDayMonth },
         F.spent, { (c: FBContext) in fbVM().spent = c.spent },
-        F.spents, { (c: FBContext) in fbSaveSpents(c.fileName, c.spents) },
         F.summary, { (c: FBContext) in fbVM().summary = c.summary },
         F.weekBudget, { (c: FBContext) in fbVM().weekBudget = c.weekBudget },
+        F.willCommit, { (c: FBContext) in fbSaveSpents(c.fileName, c.spents) },
+        F.willLoadSpents, { (c: FBContext) in fbLoadSpents(c.fileName) },
 
     ])
 }
 
 func gitRegisterEffects(_ ctrl: DialectController) {
     let _: GitContext? = registerOneliners(ctrl, [
-        F.didSync, { (c: GitContext) in fbSet(F.didSync, c.didSync) },
-        F.didSync, { (c: GitContext) in syncSet(F.didSync, c.didSync) },
+        F.didSyncLocal, { (c: GitContext) in syncSet(F.didSyncLocal, c.didSyncLocal) },
+        F.didSyncRemote, { (c: GitContext) in syncSet(F.didSyncRemote, c.didSyncRemote) },
         F.dstDir, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.dstDir, c.dstDir) },
         F.error, { (c: GitContext) in gitReportError(c.error) },
         F.fileName, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.fileName, c.fileName) },
@@ -1962,18 +2103,20 @@ func gitRegisterEffects(_ ctrl: DialectController) {
         F.repository, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.repository, c.repository) },
         F.skipCertValidation, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.skipCertValidation, c.skipCertValidation) },
         F.username, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.username, c.username) },
-        F.willAppendLogLine, { (c: GitContext) in gitAppendLogLine(c.dstDir, F.didAppendLogLine) },
         F.willCheckDstDir, { (c: GitContext) in gitCheckDstDir(c.dstDir) },
         F.willCheckIfDstDirEmpty, { (c: GitContext) in gitCheckIfDstDirEmpty(c.dstDir) },
         F.willClone, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willClone, true) },
         F.willClone, { (c: GitContext) in syncSet(F.willClone, true) },
+        F.willCommit, { (c: GitContext) in fbSet(F.willCommit, true) },
         F.willCommit, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willCommit, true) },
+        F.willCommit, { (c: GitContext) in syncSet(F.willCommit, true) },
         F.willCreateDstDir, { (c: GitContext) in gitCreateDstDir(c.dstDir) },
         F.willDeleteLocalRepoDir, { (c: GitContext) in gitDeleteDstDir(c.dstDir, F.didDeleteLocalRepoDir) },
         F.willOpenLocalRepoDir, { (c: GitContext) in gitOpenLocalRepoDir(c.dstDir, F.didOpenLocalRepoDir) },
         F.willPull, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willPull, true) },
         F.willPull, { (c: GitContext) in syncSet(F.willPull, true) },
         F.willPush, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.willPush, true) },
+        F.willPush, { (c: GitContext) in syncSet(F.willPush, true) },
         F.willResolveDstDir, { (c: GitContext) in gitResolveDstDir() },
         F.willSetupGit, { (c: GitContext) in gitEnqueue(gitVM(), umbri.F.didSetup, true) },
 
@@ -1982,12 +2125,8 @@ func gitRegisterEffects(_ ctrl: DialectController) {
 
 func hsRegisterEffects(_ ctrl: DialectController) {
     let _: HSContext? = registerOneliners(ctrl, [
-        F.didClickAddLine, { (c: HSContext) in gitSet(F.willAppendLogLine, true) },
-        F.didClickCommit, { (c: HSContext) in gitSet(F.fileName, GIT_LOG_FILE) },
-        F.didClickCommit, { (c: HSContext) in gitSet(F.willCommit, true) },
         F.didClickDeleteLocalRepoDir, { (c: HSContext) in hsConfirmDeleteLocalRepoDir() },
         F.didClickOpenLocalRepoDir, { (c: HSContext) in gitSet(F.willOpenLocalRepoDir, true) },
-        F.didClickPush, { (c: HSContext) in gitSet(F.willPush, true) },
         F.didConfirmDeleteLocalRepoDir, { (c: HSContext) in gitSet(F.willDeleteLocalRepoDir, true) },
         F.password, { (c: HSContext) in gitSet(F.password, c.password) },
         F.password, { (c: HSContext) in hsVM().password = c.password },
