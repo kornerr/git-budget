@@ -6338,7 +6338,7 @@ In HS, trace `inputSpent → spent → uniqueSpent → spents`. Update
 the amount. Update that day's record and retain all other dates.
 The separate `loadedSpents` branch rebuilds the map (R178).
 
-Keep edits in memory until `willCommit: fbSaveSpents(c.fileName, c.spents)`.
+Keep edits in memory until `willCommit: fbSaveSpents(c.fileName, c.loadedSpents, c.spents)`.
 Loading history and editing a value must leave the file untouched. A matching record can
 feed formatted text back through `spent`. Verify that the queue settles
 once the text is unchanged. Allow summary recalculation (R175).
@@ -6348,8 +6348,12 @@ HFB shares the effect definitions but does not schedule this save.
 
 Resolve the checkout path in `fbSpentsPath` in `fbAux.swift`. In
 `fbLoadSpents`, bind the path to a local value before calling
-`otherReadFile`. In `fbSaveSpents`, convert the map to a sorted array,
-serialize it and replace the file with `otherWriteFile`. Publish its
+`otherReadFile`. In `fbSaveSpents`, read the file after Clone or Pull.
+Start `fbMergeSpents` with that downloaded history. Overlay each local
+amount that differs from the last loaded value for its date, including
+new local dates. Keep remote changes and deletions for untouched dates.
+Convert the merged map to a sorted array, serialize it and replace the
+file with `otherWriteFile`. Publish its
 Boolean result through `didSaveSpents`. Check local persistence and
 remote completion separately (R177, R187).
 
@@ -6357,8 +6361,10 @@ Test in an isolated checkout. Start with several days, edit before
 the first Sync, then relaunch and compare the file with the displayed
 amount. Repeat an edit for the same day. Also enter the same amount
 for two dates and inspect both keys. The `uniqueSpent` comparison
-uses only the text. Check the empty map separately because writing it
-clears the file. Verify that a failed write reports `false`.
+uses only the text. Verify that a fresh clone with an empty in-memory
+map preserves the downloaded history. Edit the same date on two clients
+and check that the local edit wins when the second client syncs.
+Verify that a failed write reports `false`.
 
 **Evidence** Git Budget `c08a4e7` `714f1f8` ·
 [Budget transitions](../hello/hello-sync/dialect.yml) ·
@@ -6389,7 +6395,7 @@ Git then forwards the request to FB, which runs its save effect.
 - willCommit: fbSet(F.willCommit, true)
 
 # FBComponent
-- willCommit: fbSaveSpents(c.fileName, c.spents)
+- willCommit: fbSaveSpents(c.fileName, c.loadedSpents, c.spents)
 ```
 
 The name match applies to forwarded fields. An effect function can name

@@ -2086,7 +2086,7 @@ func fbRegisterEffects(_ ctrl: DialectController) {
         F.spent, { (c: FBContext) in fbVM().spent = c.spent },
         F.summary, { (c: FBContext) in fbVM().summary = c.summary },
         F.weekBudget, { (c: FBContext) in fbVM().weekBudget = c.weekBudget },
-        F.willCommit, { (c: FBContext) in fbSaveSpents(c.fileName, c.spents) },
+        F.willCommit, { (c: FBContext) in fbSaveSpents(c.fileName, c.loadedSpents, c.spents) },
         F.willLoadSpents, { (c: FBContext) in fbLoadSpents(c.fileName) },
 
     ])

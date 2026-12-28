@@ -13,11 +13,15 @@ func fbLoadWeekBudget() {
 
 func fbSaveSpents(
     _ fileName: String,
+    _ loadedSpents: [FBSpent],
     _ spents: [String: FBSpent]
 ) {
-    let items = fbSpentsArray(spents)
+    let path = fbSpentsPath(fileName)
+    let downloaded = fbParseSpents(otherReadFile(path))
+    let merged = fbMergeSpents(fbSpentsMap(downloaded), fbSpentsMap(loadedSpents), spents)
+    let items = fbSpentsArray(merged)
     let contents = fbSerializeSpents(items)
-    let ok = otherWriteFile(fbSpentsPath(fileName), contents)
+    let ok = otherWriteFile(path, contents)
     fbSet(F.didSaveSpents, ok)
 }
 

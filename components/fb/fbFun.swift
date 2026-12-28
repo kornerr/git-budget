@@ -14,6 +14,20 @@ func fbLeftPercent(
     return left / targetBudget * 100
 }
 
+func fbMergeSpents(
+    _ downloaded: [String: FBSpent],
+    _ loaded: [String: FBSpent],
+    _ spents: [String: FBSpent]
+) -> [String: FBSpent] {
+    var merged = downloaded
+    for (date, item) in spents {
+        if loaded[date]?.spent != item.spent {
+            merged[date] = item
+        }
+    }
+    return merged
+}
+
 func fbNumber(_ text: String) -> Float {
     var normalized = ""
     for ch in text {
