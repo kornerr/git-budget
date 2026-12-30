@@ -37,7 +37,7 @@ FBComponent:
         - spent: fbVM().spent = c.spent
         - summary: fbVM().summary = c.summary
         - weekBudget: fbVM().weekBudget = c.weekBudget
-        - willCommit: fbSaveSpents(c.fileName, c.spents)
+        - willCommit: fbSaveSpents(c.fileName, c.loadedSpents, c.spents)
         - willLoadSpents: fbLoadSpents(c.fileName)
     shoulds:
         didLaunch:

@@ -14,6 +14,20 @@ func fbLeftPercent(
     return left / targetBudget * 100
 }
 
+func fbMergeSpents(
+    _ remote: [String: FBSpent],
+    _ local: [String: FBSpent],
+    _ runtime: [String: FBSpent]
+) -> [String: FBSpent] {
+    var merged = remote
+    for (date, item) in runtime {
+        if local[date]?.spent != item.spent {
+            merged[date] = item
+        }
+    }
+    return merged
+}
+
 func fbNumber(_ text: String) -> Float {
     var normalized = ""
     for ch in text {
